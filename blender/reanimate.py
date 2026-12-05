@@ -96,12 +96,15 @@ if RENDER:
     bpy.ops.mesh.primitive_grid_add(x_subdivisions=20, y_subdivisions=20, size=6)
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
     scene.collection.objects.link(cam); scene.camera = cam
-    cam.data.type = 'ORTHO'; cam.data.ortho_scale = 2.4
-    views = {'side': ((4, 0, 1.0), (0, 0, 1.0)), 'front': ((0, -4, 1.0), (0, 0, 1.0)), 'q': ((2.6, -2.8, 1.25), (0, 0, 0.95))}
+    cam.data.type = 'ORTHO'; cam.data.ortho_scale = float(argv[argv.index('--scale') + 1]) if '--scale' in argv else 2.4
+    views = {'side': ((4, 0, 1.0), (0, 0, 1.0)), 'front': ((0, -4, 1.0), (0, 0, 1.0)), 'q': ((2.6, -2.8, 1.25), (0, 0, 0.95)), 'tall': ((3.2, -3.4, 1.7), (0, 0, 1.55))}
+    ONLY = argv[argv.index('--only') + 1].split(',') if '--only' in argv else None
     for name in an.actions:
+        if ONLY and name not in ONLY:
+            continue
         ad.action = an.actions[name]
         n = an.info[name]['frames']
-        view = 'front' if name.startswith('Slide') else 'side'
+        view = argv[argv.index('--view') + 1] if '--view' in argv else ('front' if name.startswith('Slide') else 'side')
         for i in range(6):
             fr = round(i * n / 6)
             scene.frame_set(fr)

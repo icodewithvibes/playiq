@@ -494,6 +494,45 @@ def build(rig):
         (1.0, R0),
     ], False), loop=False)
 
+    # -------- finishes at the rim ----------------------------------------------------
+    def legs(up, fwd, L, R, spec, width=0.08):
+        """in the air (or taking off): L / R = (y, z, pitch, planted) - y < 0 is in front of the body"""
+        return dict(hip=(0.0, fwd, up), spec=spec,
+                    feet={'L': (width, L[0], L[1], L[2], 8, 0.12, L[3]), 'R': (-width, R[0], R[1], R[2], 8, 0.12, R[3])})
+    GUARD_L = {'upper_arm_L': {'X': -62, 'Y': -34}, 'forearm_L': {'X': -58, 'Z': -20}, 'hand_L': {'X': -10}}
+    BALL_R = {'upper_arm_R': {'X': -40, 'Y': 14}, 'forearm_R': {'X': -110, 'Z': -24}, 'hand_R': {'X': -20},
+              'upper_arm_L': {'X': -46, 'Y': -8}, 'forearm_L': {'X': -100, 'Z': 30}, 'hand_L': {'X': -10}}      # ball protected at the right hip
+    LIFT_R = {'upper_arm_R': {'X': -128}, 'forearm_R': {'X': -70}, 'hand_R': {'X': -40},
+              'upper_arm_L': {'X': -110, 'Y': -12}, 'forearm_L': {'X': -70, 'Z': -24}}
+    ROLL_R = merge({'upper_arm_R': {'X': -172, 'Y': -4}, 'forearm_R': {'X': -4}, 'hand_R': {'X': 26}}, GUARD_L)   # finger roll at the top
+    # right-handed layup: gather, left foot plants, right knee drives up, lay it in at the top
+    an.clip('Layup', 36, keyposes([
+        (0.0, R0),
+        (0.16, stance(width=0.08, crouch=0.17, yaw=8, stagger=0.34, fwd=-0.06, spec=merge(BALL_R, {'spine': {'X': 20}, 'neck': {'X': -14}}))),
+        (0.32, legs(0.03, -0.12, (-0.04, 0.0, 30, 1.0), (-0.26, 0.24, 10, 0.0), merge(LIFT_R, {'spine': {'X': 8}, 'neck': {'X': -12}}))),
+        (0.5, legs(0.54, -0.18, (0.2, 0.42, 40, 0.0), (-0.22, 0.74, 6, 0.0), merge(ROLL_R, {'spine': {'X': -2}, 'chest': {'X': -4}, 'neck': {'X': -14}}))),
+        (0.68, legs(0.3, -0.14, (0.06, 0.23, 22, 0.0), (-0.06, 0.32, 12, 0.0), merge(ROLL_R, {'spine': {'X': 4}, 'neck': {'X': -8}}))),
+        (0.82, stance(width=0.1, crouch=0.2, yaw=8, stagger=0.1, spec=merge(READY, {'spine': {'X': 16}, 'neck': {'X': -10}}))),
+        (1.0, R0),
+    ], False), loop=False, release=0.5)
+
+    LOAD2 = both({'upper_arm_L': {'X': -30, 'Y': 12}, 'forearm_L': {'X': -118, 'Z': -34}, 'hand_L': {'X': 10}})
+    UP2 = both({'upper_arm_L': {'X': -150, 'Y': -4}, 'forearm_L': {'X': -56}, 'hand_L': {'X': -30}})
+    HIGH2 = both({'upper_arm_L': {'X': -174, 'Y': -6}, 'forearm_L': {'X': -12}, 'hand_L': {'X': -24}})
+    SLAM2 = both({'upper_arm_L': {'X': -124, 'Y': -6}, 'forearm_L': {'X': -8}, 'hand_L': {'X': 44}})
+    HANG2 = both({'upper_arm_L': {'X': -170, 'Y': -10}, 'forearm_L': {'X': -4}, 'hand_L': {'X': 10}})
+    # two-foot power dunk: load, explode, ball high, slam it through, hang, drop
+    an.clip('Dunk', 40, keyposes([
+        (0.0, R0),
+        (0.16, stance(width=0.12, crouch=0.34, yaw=8, fwd=0.04, spec=merge(LOAD2, {'spine': {'X': 30}, 'neck': {'X': -22}}))),
+        (0.3, legs(0.16, -0.05, (0.0, 0.06, 40, 1.0), (0.0, 0.06, 40, 1.0), merge(UP2, {'spine': {'X': 6}, 'neck': {'X': -14}}), width=0.1)),
+        (0.45, legs(0.82, -0.12, (0.3, 0.74, 42, 0.0), (0.26, 0.7, 40, 0.0), merge(HIGH2, {'spine': {'X': -6}, 'chest': {'X': -8}, 'neck': {'X': -14}}), width=0.1)),
+        (0.53, legs(0.76, -0.16, (0.22, 0.64, 32, 0.0), (0.2, 0.62, 30, 0.0), merge(SLAM2, {'spine': {'X': 16}, 'neck': {'X': -6}}), width=0.1)),
+        (0.66, legs(0.6, -0.08, (0.08, 0.44, 14, 0.0), (0.06, 0.42, 14, 0.0), merge(HANG2, {'spine': {'X': 2}, 'neck': {'X': -10}}), width=0.1)),
+        (0.82, stance(width=0.12, crouch=0.27, yaw=8, spec=merge(READY, {'spine': {'X': 18}, 'neck': {'X': -8}}))),
+        (1.0, R0),
+    ], False), loop=False, release=0.5)
+
     # -------- reactions -------------------------------------------------------------
     PUMP_UP = merge(both({'upper_arm_L': {'X': -20, 'Y': -10}, 'forearm_L': {'X': -60}}),
                     {'upper_arm_R': {'X': -158, 'Y': 16}, 'forearm_R': {'X': -38}, 'hand_R': {'X': -10}})
