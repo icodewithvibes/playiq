@@ -1505,13 +1505,15 @@ function frame() {
   if (mode !== 'watch') { if (mode === 'run') { updateUser(dt); if (window.__autopilot != null) { const e = scriptPos(selPos, t); user.p = [e[0] + window.__autopilot, e[1]]; } } offP[selPos] = [...user.p]; }  // __autopilot: test hook (offset in ft)
 
   // one-shot animations (pass / shot), timed so the release matches the ball
+  // clip time of the release; a step's opening pause counts toward the wait (it starts the frame after the step changes)
+  const SHOT_REL = 0.67, held = hold.left > 0 ? hold.left : (mode === 'watch' && $('#holdSteps').checked && !edPreviewing && k !== hold.k && playTime < total - .01 ? HOLD : 0);
   if (playing && k >= 1) {
     const prev = play.phases[k - 1];
     if (ph.shot) {
-      const f = offF[ph.ball], ttr = (0.35 - u) * ph.dur / pace;
-      if (u < 0.35 && ttr <= 0.67 && f.trig !== 's' + k) { f.trig = 's' + k; lastShooter = ph.ball; setState(f, 'shoot', { restart: true, lock: true, timeScale: clamp(0.67 / Math.max(ttr, .05), .8, 3), fade: .12 }); }
+      const f = offF[ph.ball], ttr = held + (0.35 - u) * ph.dur / pace;
+      if (u < 0.35 && ttr <= SHOT_REL && f.trig !== 's' + k) { f.trig = 's' + k; lastShooter = ph.ball; setState(f, 'shoot', { restart: true, lock: true, timeScale: clamp(SHOT_REL / Math.max(ttr, .05), .8, 3), fade: .12 }); }
     } else if (prev.ball !== ph.ball) {
-      const f = offF[prev.ball], ttr = (0.5 - u) * ph.dur / pace;
+      const f = offF[prev.ball], ttr = held + (0.5 - u) * ph.dur / pace;
       if (u < 0.5 && ttr <= 0.37 && f.trig !== 'p' + k) { f.trig = 'p' + k; setState(f, 'pass', { restart: true, lock: true, timeScale: clamp(0.37 / Math.max(ttr, .05), .8, 3), fade: .1 }); }
     }
   }
