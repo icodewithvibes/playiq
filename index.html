@@ -409,6 +409,7 @@
       <div class="tip" style="margin-bottom:10px"><b>Give each player a main spot</b>, tap the other numbers they can play, and pick a spot for each play if it’s different. Players open each play at the spot you picked.</div>
       <div class="poscover" id="posCover"></div>
       <div id="teamList"></div>
+      <div class="tip" id="teamCode" style="display:none;margin-bottom:8px"></div>
       <h4>Add a player</h4>
       <div class="help" style="margin-bottom:6px">No email needed – pick a simple username and a starter password, and tell the player.</div>
       <div class="row"><input type="text" id="npName" placeholder="Name (e.g. Jaylen)" style="flex:1;width:auto"><input type="text" id="npNum" placeholder="#" maxlength="2" style="width:50px"></div>
@@ -680,10 +681,11 @@ function loadPlays() {
   } catch (e) {}
   return clone(DEFAULT_PLAYS).map(normalizePlay);
 }
-const savePlays = () => localStorage.setItem('bps_plays', JSON.stringify(plays));
+const cpush = (fn, ...a) => { try { fn(...a); } catch (e) {} };
+const savePlays = () => { localStorage.setItem('bps_plays', JSON.stringify(plays)); cpush(cloudPushTeam); };
 let plays = loadPlays();
 const loadAttempts = () => { try { return JSON.parse(localStorage.getItem('bps_attempts')) || []; } catch (e) { return []; } };
-const saveAttempts = a => localStorage.setItem('bps_attempts', JSON.stringify(a));
+const saveAttempts = a => { localStorage.setItem('bps_attempts', JSON.stringify(a)); cpush(cloudPushAttempts, a); };
 
 // ---------------------------------------------------------------------------
 // State
@@ -1269,7 +1271,7 @@ function applyKits() {
 try { await Promise.race([document.fonts.load(`100px Graduate`), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
 applyKits();
 $('#rosterRow').innerHTML = [1, 2, 3, 4, 5].map(n => `<label class="help">${POS[n][0]} <input type="text" data-n="${n}" value="${escapeHtml(roster[n])}" maxlength="2" style="width:46px"></label>`).join('');
-$$('#rosterRow input').forEach(i => i.onchange = () => { roster[i.dataset.n] = i.value.replace(/\D/g, '').slice(0, 2) || i.dataset.n; localStorage.setItem('piq_roster', JSON.stringify(roster)); applyKits(); });
+$$('#rosterRow input').forEach(i => i.onchange = () => { roster[i.dataset.n] = i.value.replace(/\D/g, '').slice(0, 2) || i.dataset.n; localStorage.setItem('piq_roster', JSON.stringify(roster)); cpush(cloudPushTeam); applyKits(); });
 
 const spotRing = new THREE.Mesh(new THREE.RingGeometry(3.6, 4.0, 48), new THREE.MeshBasicMaterial({ color: 0x34c47f, transparent: true, opacity: .8 }));
 spotRing.rotation.x = -Math.PI / 2; spotRing.position.y = 0.05; scene.add(spotRing);
@@ -2701,7 +2703,7 @@ $('#edDelPlay').onclick = () => {
 // (passwords are salted + hashed). Coach can add players and assign positions.
 // ---------------------------------------------------------------------------
 const loadUsers = () => { try { return JSON.parse(localStorage.getItem('piq_users')) || []; } catch (e) { return []; } };
-const saveUsers = u => localStorage.setItem('piq_users', JSON.stringify(u));
+const saveUsers = u => { localStorage.setItem('piq_users', JSON.stringify(u)); cpush(cloudPushUsers, u); };
 const normUser = s => String(s || '').trim().toLowerCase().replace(/\s+/g, '');
 let me = null;
 const curName = () => me ? me.name : 'Player';
@@ -2722,7 +2724,152 @@ async function makeUser({ name, user, pw, role = 'player', pos = null, num = '' 
   return { id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name.trim(), user: normUser(user), salt, hash: await hashPw(pw, salt), role, pos, num: String(num || '').replace(/\D/g, '').slice(0, 2), created: new Date().toISOString(), toured: false };
 }
 const initials = u => u.num || (u.name || '?').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-const validUserName = u => /^[a-z0-9._-]{3,20}$/.test(u);
+const validUserName = u => /^[a-z0-9_-]{3,20}$/.test(u);
+// ---------------------------------------------------------------------------
+// Cloud sync (Firebase): accounts work on any phone or computer, and the playbook,
+// game recaps, jersey numbers, player spots and results stay the same everywhere.
+// This device keeps a copy, so the app still opens without internet.
+// ---------------------------------------------------------------------------
+const FB_CONFIG = { apiKey: 'AIzaSyA2yViQ8geJc25CHIGGl2iHpzcESZXUxfw', authDomain: 'playiq-salem.firebaseapp.com', projectId: 'playiq-salem', storageBucket: 'playiq-salem.firebasestorage.app', messagingSenderId: '624811904097', appId: '1:624811904097:web:c19841c6bae37132beee20' };
+const LOGIN_DOMAIN = 'players.playiq-salem.web.app';   // usernames become sign-in ids; no email is ever sent
+const cloud = { on: false, fb: null, app: null, auth: null, db: null, unsub: [], users: {}, last: {}, attSeen: new Set(), applying: false, code: '' };
+cloud.ready = (async () => {
+  if (new URLSearchParams(location.search).has('local')) return false;
+  try {
+    const B = 'https://www.gstatic.com/firebasejs/10.14.1/';
+    const [a, au, fs] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-firestore.js')]);
+    cloud.fb = { ...a, ...au, ...fs };
+    cloud.app = a.initializeApp(FB_CONFIG); cloud.auth = au.getAuth(cloud.app); cloud.db = fs.getFirestore(cloud.app);
+    cloud.on = true;
+  } catch (e) { console.warn('PlayIQ: cloud unavailable, using this device only', e); }
+  return cloud.on;
+})();
+const F = () => cloud.fb;
+const dref = (...p) => F().doc(cloud.db, ...p);
+const emailFor = (u, tag = '') => `${u}${tag}@${LOGIN_DOMAIN}`;
+const cloudProfile = (d) => { const x = d.data(); let p = {}; try { p = JSON.parse(x.p || '{}'); } catch (e) {} return { ...p, id: x.user, user: x.user, role: x.role, name: x.name || p.name, uid: d.id }; };
+const profileDoc = (acc, extra = {}) => { const { salt, hash, uid, ...p } = acc; return { uid: acc.uid, user: acc.user, role: acc.role, name: acc.name, p: JSON.stringify(p), ...extra }; };
+const authErr = e => ({ 'auth/invalid-credential': 'Wrong password. Ask Coach to reset it if you forgot.', 'auth/wrong-password': 'Wrong password. Ask Coach to reset it if you forgot.', 'auth/too-many-requests': 'Too many tries – wait a minute and try again.', 'auth/network-request-failed': 'No internet connection.', 'auth/weak-password': 'Password needs at least 6 characters.', 'auth/email-already-in-use': 'That username is taken – try adding your number.', 'permission-denied': 'Not allowed.' }[e?.code] || 'Something went wrong – try again.');
+let pushT = 0;
+function cloudPushTeam() {
+  if (!cloud.on || cloud.applying || me?.role !== 'coach' || !cloud.auth?.currentUser) return;
+  clearTimeout(pushT);
+  pushT = setTimeout(() => F().setDoc(dref('team', 'main'), { plays: JSON.stringify(plays), gamelog: JSON.stringify(loadLog()), roster: JSON.stringify(roster), updated: new Date().toISOString() }, { merge: true }).catch(e => { console.warn(e); toast('Couldn’t save to the cloud – check your internet'); }), 500);
+}
+function cloudPushUsers(list) {
+  if (!cloud.on || cloud.applying || !cloud.auth?.currentUser) return;
+  for (const u of list) {
+    const uid = cloud.users[u.user]; if (!uid) continue;
+    const doc = profileDoc({ ...u, uid }), s = JSON.stringify(doc);
+    if (cloud.last[u.user] === s) continue;
+    if (me?.role !== 'coach' && u.user !== me?.user) continue;   // players only change their own profile
+    cloud.last[u.user] = s;
+    F().setDoc(dref('users', uid), doc, { merge: true }).catch(e => console.warn('profile save', e));
+  }
+  if (me?.role === 'coach') for (const name of Object.keys(cloud.users)) if (!list.some(u => u.user === name)) {   // removed by coach
+    const uid = cloud.users[name]; delete cloud.users[name];
+    F().deleteDoc(dref('users', uid)).catch(console.warn); F().deleteDoc(dref('logins', name)).catch(console.warn);
+  }
+}
+function cloudPushAttempts(all) {
+  if (!cloud.on || cloud.applying || !cloud.auth?.currentUser) return;
+  if (!all.length && me?.role === 'coach') { F().getDocs(F().collection(cloud.db, 'attempts')).then(s => s.forEach(d => F().deleteDoc(d.ref))).catch(console.warn); return; }
+  for (const a of all) { const key = a.ts + '|' + a.name; if (cloud.attSeen.has(key)) continue; cloud.attSeen.add(key); F().addDoc(F().collection(cloud.db, 'attempts'), { uid: cloud.auth.currentUser.uid, a: JSON.stringify(a) }).catch(console.warn); }
+}
+function applyTeam(d) {
+  if (!d.exists()) return;
+  const x = d.data(); cloud.applying = true;
+  try {
+    if (x.plays && x.plays !== localStorage.getItem('bps_plays')) {
+      localStorage.setItem('bps_plays', x.plays); plays = loadPlays();
+      if (!plays.some(p => p.id === curPlayId)) curPlayId = plays[0].id;
+      if (!edPreviewing && !playing && mode === 'watch' && !game) setPlay(clone(plays.find(p => p.id === curPlayId)));
+      renderPlayList(); renderYou();
+    }
+    if (x.gamelog && x.gamelog !== localStorage.getItem('piq_gamelog')) { localStorage.setItem('piq_gamelog', x.gamelog); renderCoachBox(); if (typeof renderGames === 'function' && coachTab === 'games') renderGames(); }
+    if (x.roster) { try { Object.assign(roster, JSON.parse(x.roster)); localStorage.setItem('piq_roster', x.roster); applyKits(); syncRosterRow(); } catch (e) {} }
+  } finally { cloud.applying = false; }
+}
+function applyUsers(s) {
+  const list = []; cloud.users = {}; cloud.last = {};
+  s.forEach(d => { const u = cloudProfile(d); list.push(u); cloud.users[u.user] = d.id; cloud.last[u.user] = JSON.stringify(profileDoc(u)); });
+  cloud.applying = true;
+  try {
+    localStorage.setItem('piq_users', JSON.stringify(list));
+    if (me && !me.guest) { const m = list.find(u => u.user === me.user); if (m) { me = m; applyUser(); } }
+    if (uiMode === 'coach' && coachTab === 'team') renderTeam();
+  } finally { cloud.applying = false; }
+}
+function applyAttempts(s) {
+  const all = []; s.forEach(d => { try { all.push(JSON.parse(d.data().a)); } catch (e) {} });
+  all.sort((a, b) => String(a.ts).localeCompare(String(b.ts)));
+  cloud.attSeen = new Set(all.map(a => a.ts + '|' + a.name));
+  cloud.applying = true;
+  try { localStorage.setItem('bps_attempts', JSON.stringify(all)); if (uiMode === 'coach') renderCoach(); } finally { cloud.applying = false; }
+}
+async function cloudStart(user) {   // signed in: pull everything, then keep listening for changes
+  const fs = F();
+  const pd = await fs.getDoc(dref('users', user.uid));
+  if (!pd.exists()) return null;
+  const prof = cloudProfile(pd);
+  cloud.unsub.forEach(f => f()); cloud.unsub = [];
+  const first = (q, fn) => new Promise(res => { let done = false; cloud.unsub.push(fs.onSnapshot(q, v => { fn(v); if (!done) { done = true; res(); } }, e => { console.warn(e); if (!done) { done = true; res(); } })); });
+  await Promise.all([first(dref('team', 'main'), applyTeam), first(fs.collection(cloud.db, 'users'), applyUsers), first(fs.collection(cloud.db, 'attempts'), applyAttempts)]);
+  if (prof.role === 'coach') fs.getDoc(dref('team', 'secret')).then(d => { cloud.code = d.exists() ? d.data().code : ''; renderTeamCode(); }).catch(() => {});
+  return JSON.parse(localStorage.getItem('piq_users') || '[]').find(u => u.user === prof.user) || prof;
+}
+function renderTeamCode() {
+  const el = $('#teamCode'); if (!el) return;
+  el.style.display = cloud.on && me?.role === 'coach' && cloud.code ? '' : 'none';
+  el.innerHTML = `Team code: <b>${escapeHtml(cloud.code)}</b> – players type this when they make their own account. Their account works on any phone or computer.`;
+}
+async function cloudSignIn(u, p, wantCoach) {
+  const lg = await F().getDoc(dref('logins', u));
+  if (!lg.exists()) return { err: wantCoach ? 'That is not the coach username.' : 'No account with that username. Make one, or ask Coach.' };
+  try { await F().signInWithEmailAndPassword(cloud.auth, lg.data().email, p); } catch (e) { return { err: authErr(e) }; }
+  const acc = await cloudStart(cloud.auth.currentUser);
+  if (!acc) { await F().signOut(cloud.auth); return { err: 'This account was removed. Ask Coach.' }; }
+  if (wantCoach && acc.role !== 'coach') { await F().signOut(cloud.auth); return { err: 'That account is a player account.' }; }
+  return { acc };
+}
+async function cloudCreate({ name, u, p, role, num, code }) {   // a player making his own account, or the coach setting up the team
+  if ((await F().getDoc(dref('logins', u))).exists()) return { err: 'That username is taken – try adding your number.' };
+  let cred; try { cred = await F().createUserWithEmailAndPassword(cloud.auth, emailFor(u), p); } catch (e) { return { err: authErr(e) }; }
+  const uid = cred.user.uid, acc = { id: u, user: u, name, role, pos: null, num: String(num || '').replace(/\D/g, '').slice(0, 2), created: new Date().toISOString(), toured: false, uid };
+  try {
+    await F().setDoc(dref('users', uid), profileDoc(acc, role === 'player' ? { code: String(code || '').trim().toUpperCase() } : {}));
+  } catch (e) {
+    await cred.user.delete().catch(() => {});
+    return { err: role === 'player' ? 'Wrong team code – ask Coach for it.' : 'This team already has a coach. Sign in, or ask Coach to add you.' };
+  }
+  await F().setDoc(dref('logins', u), { email: emailFor(u), uid });
+  if (role === 'coach') {   // first coach: put this device's playbook, recaps and numbers online + make the team code
+    cloud.code = Math.random().toString(36).slice(2, 8).toUpperCase();
+    await F().setDoc(dref('team', 'main'), { plays: JSON.stringify(plays), gamelog: JSON.stringify(loadLog()), roster: JSON.stringify(roster), coaches: [uid], updated: new Date().toISOString() });
+    await F().setDoc(dref('team', 'secret'), { code: cloud.code });
+  }
+  return { acc: (await cloudStart(cred.user)) || acc };
+}
+async function cloudMakeAccount(u, p, tag = '') {   // coach makes an account for someone else without being signed out
+  cloud.app2 ||= F().initializeApp(FB_CONFIG, 'coach-adds'); const a2 = F().getAuth(cloud.app2);
+  const cred = await F().createUserWithEmailAndPassword(a2, emailFor(u, tag), p); const uid = cred.user.uid; await F().signOut(a2);
+  return { uid, email: emailFor(u, tag) };
+}
+async function cloudAddPlayer(acc, pw) {
+  if ((await F().getDoc(dref('logins', acc.user))).exists()) throw { code: 'auth/email-already-in-use' };
+  const { uid, email } = await cloudMakeAccount(acc.user, pw);
+  acc = { ...acc, id: acc.user, uid }; delete acc.salt; delete acc.hash;
+  await F().setDoc(dref('users', uid), profileDoc(acc)); await F().setDoc(dref('logins', acc.user), { email, uid });
+  return acc;
+}
+async function cloudResetPassword(x, pw) {   // no server: give the player a fresh sign-in under the same username, keep his profile
+  const old = cloud.users[x.user], pd = await F().getDoc(dref('users', old));
+  const { uid, email } = await cloudMakeAccount(x.user, pw, '.' + Date.now().toString(36));
+  await F().setDoc(dref('users', uid), { ...pd.data(), uid });
+  await F().setDoc(dref('logins', x.user), { email, uid });
+  await F().deleteDoc(dref('users', old));
+}
+
 
 let authView = 'signin';
 function showAuth(view = authView) {
@@ -2741,14 +2888,16 @@ function showAuth(view = authView) {
   } else if (view === 'new') {
     html = head + `<label for="auN">Your name</label><input id="auN" type="text" placeholder="e.g. Jaylen" maxlength="24">
        <label for="auU">Pick a username</label><input id="auU" type="text" placeholder="e.g. jaylen23" autocapitalize="off" maxlength="20">
-       <label for="auP">Pick a password <span class="help">(4+ characters – something easy to remember)</span></label>${pw('auP')}
+       <label for="auP">Pick a password <span class="help">(6+ characters – something easy to remember)</span></label>${pw('auP')}
+       ${cloud.on ? '<label for="auCode">Team code <span class="help">(ask Coach)</span></label><input id="auCode" type="text" autocapitalize="characters" maxlength="8" placeholder="e.g. K7Q2XD">' : ''}
        <label for="auNum">Jersey number <span class="help">(optional)</span></label><input id="auNum" type="text" inputmode="numeric" maxlength="2" placeholder="23">
        <button class="btn pri big" id="auGo">Create my account</button><div class="err" id="auErr"></div>
-       <div class="alt">No email needed. <button class="linkbtn" data-v="signin">Back to sign in</button></div>`;
+       <div class="alt">No email needed – it works on any phone or computer. <button class="linkbtn" data-v="signin">Back to sign in</button></div>`;
   } else {
-    html = head + (coach ? `<label for="auU">Coach username</label><input id="auU" type="text" autocapitalize="off" value="${escapeHtml(coach.user)}">
+    const coachSignIn = view === 'coach' && (coach || cloud.on);
+    html = head + (coachSignIn ? `<label for="auU">Coach username</label><input id="auU" type="text" autocapitalize="off" value="${escapeHtml(coach?.user || '')}">
        <label for="auP">Password</label>${pw('auP')}
-       <button class="btn pri big" id="auGo">Sign in as coach</button><div class="err" id="auErr"></div>`
+       <button class="btn pri big" id="auGo">Sign in as coach</button><div class="err" id="auErr"></div>${cloud.on ? '<div class="alt">First time? <button class="linkbtn" data-v="coachNew">Set up the team</button></div>' : ''}`
       : `<div class="tip">First time? Set up the coach account. You'll use it to add players, give them positions and draw plays.</div>
        <label for="auN">Your name</label><input id="auN" type="text" placeholder="e.g. Coach Rivera" maxlength="24">
        <label for="auU">Username</label><input id="auU" type="text" placeholder="e.g. coach" autocapitalize="off" maxlength="20">
@@ -2768,6 +2917,22 @@ function showAuth(view = authView) {
 }
 async function authSubmit() {
   const err = m => { $('#auErr').textContent = m; };
+  if (cloud.on) {
+    const u = normUser($('#auU').value), p = $('#auP').value;
+    if (authView === 'signin' || authView === 'coach') {
+      if (!u) return err('Type your username (or tap your name).');
+      err('Signing in…'); const r = await cloudSignIn(u, p, authView === 'coach');
+      return r.err ? err(r.err) : signIn(r.acc);
+    }
+    const name = $('#auN').value.trim(), coach = authView === 'coachNew';
+    if (!name) return err('Type your name.');
+    if (!validUserName(u)) return err('Username: 3–20 letters or numbers, no spaces.');
+    if (p.length < 6) return err('Password needs at least 6 characters.');
+    if (!coach && !$('#auCode').value.trim()) return err('Type the team code – ask Coach for it.');
+    err('Making your account…');
+    const r = await cloudCreate({ name, u, p, role: coach ? 'coach' : 'player', num: $('#auNum')?.value, code: $('#auCode')?.value });
+    return r.err ? err(r.err) : signIn(r.acc);
+  }
   const users = loadUsers(), u = normUser($('#auU').value), p = $('#auP').value;
   if (authView === 'signin' || (authView === 'coach' && users.some(x => x.role === 'coach'))) {
     if (!u) return err('Type your username (or tap your name).');
@@ -2780,13 +2945,13 @@ async function authSubmit() {
   if (!name) return err('Type your name.');
   if (!validUserName(u)) return err('Username: 3–20 letters or numbers, no spaces.');
   if (users.some(x => x.user === u)) return err('That username is taken – try adding your number.');
-  if (p.length < (coach ? 6 : 4)) return err(`Password needs at least ${coach ? 6 : 4} characters.`);
+  if (p.length < 6) return err('Password needs at least 6 characters.');
   const acc = await makeUser({ name, user: u, pw: p, role: coach ? 'coach' : 'player', num: $('#auNum')?.value });
   users.push(acc); saveUsers(users);
   signIn(acc);
 }
 function signIn(acc) {
-  me = acc;
+  me = acc; renderTeamCode();
   if (!acc.guest) localStorage.setItem('piq_session', acc.id); else localStorage.removeItem('piq_session');
   $('#auth').style.display = 'none';
   applyUser();
@@ -2809,6 +2974,7 @@ function updateMe(fn) {
   fn(users[i]); saveUsers(users); me = users[i];
 }
 function signOut() {
+  if (cloud.on && cloud.auth?.currentUser) { cloud.unsub.forEach(f => f()); cloud.unsub = []; F().signOut(cloud.auth); }
   if (game) quitGame();
   if (mode !== 'watch') stopRun();
   me = null; localStorage.removeItem('piq_session'); applyUser(); showAuth('signin');
@@ -2825,16 +2991,22 @@ $('#umPass').onclick = () => {
     <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="cpCancel">Cancel</button><button class="btn pri" id="cpOk">Save</button></div>`);
   $('#cpCancel').onclick = closeModal;
   $('#cpOk').onclick = async () => {
+    const np = $('#cpNew').value; if (np.length < 6) { $('#cpErr').textContent = 'New password needs 6+ characters.'; return; }
+    if (cloud.on && cloud.auth?.currentUser) {
+      const cu = cloud.auth.currentUser;
+      try { await F().reauthenticateWithCredential(cu, F().EmailAuthProvider.credential(cu.email, $('#cpOld').value)); await F().updatePassword(cu, np); }
+      catch (e) { $('#cpErr').textContent = e?.code === 'auth/invalid-credential' || e?.code === 'auth/wrong-password' ? 'Current password is wrong.' : authErr(e); return; }
+      closeModal(); toast('Password changed – use it on every device'); return;
+    }
     if (await hashPw($('#cpOld').value, me.salt) !== me.hash) { $('#cpErr').textContent = 'Current password is wrong.'; return; }
-    const np = $('#cpNew').value; if (np.length < (me.role === 'coach' ? 6 : 4)) { $('#cpErr').textContent = 'New password is too short.'; return; }
     const h = await hashPw(np, me.salt); updateMe(u => u.hash = h); closeModal(); toast('Password changed');
   };
 };
 
 // ---- progress + "what to do next" -----------------------------------------
 const watchedKey = () => 'piq_watched_' + (me?.id || 'anon');
-const loadWatched = () => { try { return new Set(JSON.parse(localStorage.getItem(watchedKey())) || []); } catch (e) { return new Set(); } };
-function markWatched(id) { const w = loadWatched(); if (w.has(id)) return; w.add(id); localStorage.setItem(watchedKey(), JSON.stringify([...w])); renderPlayList(); renderYou(); toast('Nice! Next: try it in Practice'); }
+const loadWatched = () => { let w = []; try { w = JSON.parse(localStorage.getItem(watchedKey())) || []; } catch (e) {} return new Set([...w, ...(me?.watched || [])]); };
+function markWatched(id) { const w = loadWatched(); if (w.has(id)) return; w.add(id); localStorage.setItem(watchedKey(), JSON.stringify([...w])); updateMe(u => u.watched = [...w]); renderPlayList(); renderYou(); toast('Nice! Next: try it in Practice'); }
 function playProgress(p) {
   const mine = loadAttempts().filter(a => a.name === curName() && a.play === p.name);
   const best = mine.length ? Math.max(...mine.map(a => a.score)) : null;
@@ -2870,7 +3042,7 @@ function renderYou() {
 
 // ---- coach: game log ("From Coach") -------------------------------------------
 const loadLog = () => { try { return JSON.parse(localStorage.getItem('piq_gamelog')) || []; } catch (e) { return []; } };
-const saveLog = g => localStorage.setItem('piq_gamelog', JSON.stringify(g));
+const saveLog = g => { localStorage.setItem('piq_gamelog', JSON.stringify(g)); cpush(cloudPushTeam); };
 if (!localStorage.getItem('piq_gamelog_seeded')) {
   localStorage.setItem('piq_gamelog_seeded', '1');
   const gs = loadLog();
@@ -2952,7 +3124,7 @@ $('#glSave').onclick = () => {
 };
 
 // ---- coach: team ------------------------------------------------------------
-function setRosterNum(pos, num) { if (!pos || !num) return; roster[pos] = num; localStorage.setItem('piq_roster', JSON.stringify(roster)); applyKits(); syncRosterRow(); }
+function setRosterNum(pos, num) { if (!pos || !num) return; roster[pos] = num; localStorage.setItem('piq_roster', JSON.stringify(roster)); cpush(cloudPushTeam); applyKits(); syncRosterRow(); }
 function syncRosterRow() { $$('#rosterRow input').forEach(i => i.value = roster[i.dataset.n]); }
 function renderTeam() {
   const users = loadUsers(), players = users.filter(u => u.role === 'player');
@@ -2976,9 +3148,11 @@ function renderTeam() {
     tr.querySelector('[data-f=num]').onchange = e => { const x = save(u => u.num = e.target.value.replace(/\D/g, '').slice(0, 2)); setRosterNum(x.pos, x.num); };
     tr.querySelector('[data-a=pw]').onclick = () => {
       const x = loadUsers().find(u => u.id === id);
-      openModal(`<h2>New password for ${escapeHtml(x.name)}</h2><p class="sub">Username: <b>@${escapeHtml(x.user)}</b>. Tell ${escapeHtml(x.name.split(' ')[0])} the new password.</p><input id="rpNew" type="text" placeholder="New password (4+ characters)"><div class="no" id="rpErr" style="margin-top:6px;font-weight:700"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="rpCancel">Cancel</button><button class="btn pri" id="rpOk">Save</button></div>`);
+      openModal(`<h2>New password for ${escapeHtml(x.name)}</h2><p class="sub">Username: <b>@${escapeHtml(x.user)}</b>. Tell ${escapeHtml(x.name.split(' ')[0])} the new password.</p><input id="rpNew" type="text" placeholder="New password (6+ characters)"><div class="no" id="rpErr" style="margin-top:6px;font-weight:700"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="rpCancel">Cancel</button><button class="btn pri" id="rpOk">Save</button></div>`);
       $('#rpCancel').onclick = closeModal;
-      $('#rpOk').onclick = async () => { const np = $('#rpNew').value; if (np.length < 4) { $('#rpErr').textContent = 'At least 4 characters.'; return; } const h = await hashPw(np, x.salt); save(u => u.hash = h); closeModal(); toast('Password updated'); };
+      $('#rpOk').onclick = async () => { const np = $('#rpNew').value; if (np.length < 6) { $('#rpErr').textContent = 'At least 6 characters.'; return; }
+        if (cloud.on) { try { $('#rpErr').textContent = 'Saving…'; await cloudResetPassword(x, np); } catch (e) { $('#rpErr').textContent = authErr(e); return; } closeModal(); toast('Password updated'); return; }
+        const h = await hashPw(np, x.salt); save(u => u.hash = h); closeModal(); toast('Password updated'); };
     };
     tr.querySelector('[data-a=del]').onclick = () => { const x = loadUsers().find(u => u.id === id); if (!confirm(`Remove ${x.name}'s account? Their results stay in the Results tab.`)) return; saveUsers(loadUsers().filter(u => u.id !== id)); renderTeam(); };
   });
@@ -2989,9 +3163,11 @@ $('#npAdd').onclick = async () => {
   if (!name) return toast('Type the player’s name');
   if (!validUserName(u)) return toast('Username: 3–20 letters or numbers');
   if (users.some(x => x.user === u)) return toast('That username is taken');
-  if (pw.length < 4) return toast('Password needs 4+ characters');
-  const acc = await makeUser({ name, user: u, pw, pos: +$('#npPos').value || null, num: $('#npNum').value });
-  users.push(acc); saveUsers(users); setRosterNum(acc.pos, acc.num);
+  if (pw.length < 6) return toast('Password needs 6+ characters');
+  let acc = await makeUser({ name, user: u, pw, pos: +$('#npPos').value || null, num: $('#npNum').value });
+  if (cloud.on) { try { toast('Adding…'); acc = await cloudAddPlayer(acc, pw); } catch (e) { return toast(authErr(e)); } }
+  else { users.push(acc); saveUsers(users); }
+  setRosterNum(acc.pos, acc.num);
   ['#npName', '#npUser', '#npPass', '#npNum'].forEach(s => $(s).value = ''); $('#npPos').value = ''; delete $('#npUser').dataset.touched;
   renderTeam(); toast(`Added ${name} – username @${u}`);
 };
@@ -3068,9 +3244,17 @@ $('#tourNext').onclick = () => { if (tour.i >= tour.steps.length - 1) return end
 $('#tourBack').onclick = () => { if (tour.i > 0) { tour.i--; showTourStep(); } };
 $('#tourSkip').onclick = endTour;
 addEventListener('resize', () => { if (tour) showTourStep(); });
-function initAuth() {
+async function initAuth() {
+  applyUser();
+  $('#authCard').innerHTML = '<div class="crest"><b>SA</b></div><h1>PLAY<em>IQ</em></h1><div class="who">Connecting…</div>'; $('#auth').style.display = 'flex';
+  if (await cloud.ready) {
+    const user = await new Promise(res => { const off = F().onAuthStateChanged(cloud.auth, u => { off(); res(u); }); });
+    const acc = user && await cloudStart(user).catch(e => { console.warn(e); return null; });
+    if (acc) { me = acc; $('#auth').style.display = 'none'; applyUser(); renderTeamCode(); return; }
+    return showAuth('signin');
+  }
   const id = localStorage.getItem('piq_session'), acc = id && loadUsers().find(u => u.id === id);
-  if (acc) { me = acc; applyUser(); } else { applyUser(); showAuth('signin'); }
+  if (acc) { me = acc; $('#auth').style.display = 'none'; applyUser(); } else { applyUser(); showAuth('signin'); }
 }
 
 // ---------------------------------------------------------------------------
