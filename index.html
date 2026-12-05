@@ -656,6 +656,29 @@ const DEFAULT_PLAYS = [
       { note: '4 pulls up for the shot (or hits 5 rolling).', short: '4 shoots', dur: 1.2, ball: 4, shot: true, pos: { 1: [-3, 30], 2: [22, 27], 3: [-18, 21], 4: [7, 12], 5: [10, 12] } },
     ] },
 ];
+// Counters to Michigan: the same Ghost Horns Chin start (first 5 steps), then what to run when the lob is taken away.
+// Ideas from how college teams run Chin – marked as placeholders until Coach P says which ones we use.
+{
+  const base = () => clone(DEFAULT_PLAYS.find(p => p.id === 'michigan').phases.slice(0, 5));
+  const P = o => ({ 1: [2.5, 8], 2: [17.5, 20.5], 3: [-21, 3], 4: [3, 23], 5: [-8, 17], ...o });
+  DEFAULT_PLAYS.push(
+    { id: 'mich-pop', v: 1, name: 'Michigan – Pop', placeholder: true, desc: 'Counter: they switch the chin screen, so 4 pops to the top for the three', phases: [...base(),
+      { note: 'They switch the chin screen, so the lob is gone. 4 pops out to the top of the key. 1 clears out to the left wing.', short: 'Switch! 4 pops to the top', dur: 1.5, ball: 2, pos: P({ 1: [-16, 14], 4: [0.5, 26], 5: [-7, 12] }) },
+      { note: '2 passes to 4 at the top.', short: '2 passes to 4', dur: 1.1, ball: 4, pos: P({ 1: [-16, 14], 4: [0.5, 26], 5: [-7, 12] }) },
+      { note: '4 shoots the open three. 5 and 1 crash for the rebound.', short: '4 shoots the three', dur: 1.2, ball: 4, shot: true, finish: 'jumper', pos: P({ 1: [-14, 11], 4: [0.5, 26], 5: [-5, 8] }) },
+    ] },
+    { id: 'mich-post', v: 1, name: 'Michigan – Post', placeholder: true, desc: 'Counter: no lob, so 1 posts up the smaller man on the block', phases: [...base(),
+      { note: 'No lob – 1 stops on the right block and posts up (he has a smaller man on him after the screen). 4 pops to the top to keep his man busy.', short: '1 posts up · 4 pops', dur: 1.5, ball: 2, pos: P({ 1: [7, 6.5], 4: [1, 25], 5: [-8, 14] }) },
+      { note: '2 feeds the post to 1.', short: '2 feeds the post', dur: 1.1, ball: 1, pos: P({ 1: [7, 6.5], 4: [1, 25], 5: [-8, 14] }) },
+      { note: '1 drop-steps to the middle and lays it in.', short: '1 drop-steps · layup', dur: 1.2, ball: 1, shot: true, pos: P({ 1: [2.5, 5.5], 4: [1, 25], 5: [-7, 11] }) },
+    ] },
+    { id: 'mich-ball', v: 1, name: 'Michigan – Ball screen', placeholder: true, desc: 'Counter: 4 goes from the chin screen straight into a ball screen for 2 ("Chin Go")', phases: [...base(),
+      { note: '1 runs through to the left wing. 4 goes straight up and sets a ball screen for 2.', short: '4 sets a ball screen for 2', dur: 1.5, ball: 2, pos: P({ 1: [-17, 16], 4: [14.5, 21.5], 5: [-7, 12] }), screens: [[4, 2]] },
+      { note: '2 comes off the screen toward the middle. 4 rolls hard to the rim.', short: '2 drives · 4 rolls', dur: 1.4, ball: 2, pos: P({ 1: [-17, 16], 2: [7, 19], 4: [3, 8.5], 5: [-8, 12] }) },
+      { note: '2 hits 4 on the roll.', short: '2 hits 4 rolling', dur: 1.1, ball: 4, pos: P({ 1: [-17, 16], 2: [7, 19], 4: [2, 6.5], 5: [-8, 12] }) },
+      { note: '4 lays it in.', short: '4 lays it in', dur: 1.1, ball: 4, shot: true, pos: P({ 1: [-17, 16], 2: [7, 19], 4: [1.5, 6], 5: [-8, 12] }) },
+    ] });
+}
 function normalizePlay(p) {
   p.phases = p.phases && p.phases.length ? p.phases : [{ pos: {} }];
   p.phases.forEach((ph, k) => {
