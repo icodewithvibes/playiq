@@ -37,6 +37,10 @@
   .chip{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px}
   .chip input{background:none;border:0;color:var(--text);width:120px;font:inherit;outline:none}
   .iconbtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:var(--panel2);cursor:pointer;font-weight:800}
+  #newsBtn{position:relative;margin-right:6px}
+  #newsDot{position:absolute;top:1px;right:1px;width:9px;height:9px;border-radius:50%;background:#ff7a00;box-shadow:0 0 0 2px var(--bg);display:none;animation:newsPulse 1.6s infinite}
+  @keyframes newsPulse{50%{transform:scale(1.35)}}
+  .notes h3{margin:14px 0 6px;font-size:15px}.notes ul{margin:0;padding-left:18px}.notes li{margin:5px 0;line-height:1.4}.notes .ver{color:var(--mute);font-size:12.5px}
   .iconbtn:hover{border-color:var(--acc)}
   .seg{display:inline-flex;background:#0f1614;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
   .seg button{border:0;background:none;padding:6px 11px;border-radius:7px;cursor:pointer;color:var(--mute);font-weight:700;line-height:1.15;transition:background .15s}
@@ -162,6 +166,14 @@
   .edsteps button.on{border-color:var(--acc);background:linear-gradient(90deg,#123a30,var(--panel2))}
   .edsteps button.on i{background:var(--white);color:var(--green)}
   #edDirty{margin-left:8px}
+  .edacts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px}
+  body.edBig .edacts{grid-template-columns:repeat(7,1fr)}
+  .edacts button{display:flex;flex-direction:column;align-items:center;gap:1px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:5px 2px 4px;color:var(--mute);cursor:pointer;font:700 11px system-ui}
+  .edacts button svg{width:28px;height:14px}
+  .freecard{border-color:#2f8f74 !important;background:linear-gradient(135deg,#123a30,var(--panel)) !important}
+  .edacts button:hover{color:var(--text)}
+  .edacts button.on{border-color:var(--acc);color:#fff;background:linear-gradient(180deg,#14453a,var(--panel2))}
+  @media (max-width:420px){.edacts{grid-template-columns:repeat(4,1fr)}}
   #edTips{margin-top:8px;font-size:12.5px;display:flex;flex-direction:column;gap:4px}
   #edTips div{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
   body.edBig #edWrap{position:fixed;inset:0;z-index:60;background:#0b1210;padding:10px;display:flex;flex-direction:column;overflow:auto}
@@ -343,6 +355,7 @@
   </nav>
   <div class="hright">
     <button class="userchip" id="userChip" title="Your account"><span class="avatar" id="ucAv">?</span><span><span id="ucName">Sign in</span><small id="ucSub"></small></span> ▾</button>
+    <button class="iconbtn" id="newsBtn" title="What’s new – patch notes">✨<i id="newsDot"></i></button>
     <button class="iconbtn" id="helpBtn" title="Show me how it works">?</button>
   </div>
 </header>
@@ -449,8 +462,9 @@
       <div class="edsteps" id="edPhases"></div>
       <h4><span class="num">2</span>Draw what happens</h4>
       <div id="edWrap">
-      <div class="row" style="margin-bottom:6px"><div class="seg" id="edTool"><button data-t="draw">✏️ Draw</button><button data-t="drag">✋ Move</button></div><span class="grow"></span><button class="btn sm" id="edBig">⤢ Big board</button></div>
-      <div class="help" id="edDrawHelp" style="margin-bottom:6px">Start a line <b>on a player</b>: line = cut · squiggle = dribble · ball to a teammate = pass · line into a teammate = screen · ball-handler to the rim = drive + layup · short flick at the rim = shot.</div>
+      <div class="row" style="margin-bottom:6px"><div class="seg" id="edTool"><button data-t="draw" title="Draw actions with your finger or mouse">✏️ Draw</button><button data-t="drag" title="Drag players to new spots">✋ Move</button><button data-t="erase" title="Tap a player to undo what he does in this step">🧽 Erase</button></div><span class="grow"></span><button class="btn sm" id="edBig">⤢ Big board</button></div>
+      <div class="edacts" id="edAct"><button data-a="auto" title="Just draw – PlayIQ reads your line"><svg viewBox="0 0 28 14"><path d="M3 11 C9 2, 17 2, 24 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M21 3.5 L25 7.5 L20 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Auto</span></button><button data-a="cut" title="Run to a spot (curves stay curved)"><svg viewBox="0 0 28 14"><path d="M2 7 H22" stroke="currentColor" stroke-width="2.2"/><path d="M19 3 L25 7 L19 11z" fill="currentColor"/></svg><span>Cut</span></button><button data-a="dribble" title="Ball-handler dribbles along your line"><svg viewBox="0 0 28 14"><path d="M2 7 L5 3.5 L8 10.5 L11 3.5 L14 10.5 L17 3.5 L20 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M20 3 L26 7 L20 11z" fill="currentColor"/></svg><span>Dribble</span></button><button data-a="pass" title="From the ball to a teammate"><svg viewBox="0 0 28 14"><path d="M2 7 H21" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 2.5"/><path d="M19 3 L25 7 L19 11z" fill="currentColor"/></svg><span>Pass</span></button><button data-a="screen" title="Run into a teammate and set a screen"><svg viewBox="0 0 28 14"><path d="M2 7 H22" stroke="currentColor" stroke-width="2.2"/><path d="M23 1.5 V12.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Screen</span></button><button data-a="ghost" title="Fake the screen, then pop or slip away"><svg viewBox="0 0 28 14"><path d="M2 11 L14 4 L24 11" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><path d="M10.5 1.5 L17 5.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="2 1.6"/></svg><span>Ghost</span></button><button data-a="shot" title="Ball-handler shoots / finishes"><svg viewBox="0 0 28 14"><path d="M2 12 Q12 -2 22 6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><circle cx="23" cy="7" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Shot</span></button></div>
+      <div class="help" id="edDrawHelp" style="margin-bottom:6px"></div>
       <canvas id="edCanvas" width="600" height="574"></canvas>
       <div class="row" style="margin-top:6px"><button class="btn sm" id="edUndo">↶ Undo</button><button class="btn sm pri" id="edNextStep">➕ Next step</button><button class="btn sm" id="edClearStep">🧹 Clear step</button><button class="btn sm" id="edWatch">▶ Watch</button></div>
       </div>
@@ -614,7 +628,7 @@ const DEFAULT_PLAYS = [
   { id: 'michigan', v: 3, name: 'Michigan', desc: 'Ghost Horns Chin – ghost screen, pass ahead, chin screen, lob',
     phases: [
       { note: 'Setup – Horns: 4 & 5 at the elbows, 2 on the right wing, 3 in the left corner, 1 brings it up top.', short: 'Horns set · 1 brings it up', ball: 1, pos: { 1: [0, 33], 2: [17, 19.5], 3: [-21, 3], 4: [6.5, 19.5], 5: [-6.5, 19.5] } },
-      { note: '1 dribbles to the top. 2 runs up like he is setting a ball screen – the GHOST screen (no contact).', short: '2 fakes a screen for 1', dur: 2, ball: 1, pos: { 1: [0, 28.5], 2: [3, 27], 3: [-21, 3], 4: [6.5, 19.5], 5: [-6.5, 19.5] }, screens: [[2, 1]] },
+      { note: '1 dribbles to the top. 2 runs up like he is setting a ball screen – the GHOST screen (no contact).', short: '2 fakes a screen for 1', dur: 2, ball: 1, pos: { 1: [0, 28.5], 2: [3, 27], 3: [-21, 3], 4: [6.5, 19.5], 5: [-6.5, 19.5] }, screens: [[2, 1, 'ghost']] },
       { note: '2 slips out of the ghost screen and pops back out to the right wing. Bigs stay in horns.', short: '2 pops to the wing', dur: 1.3, ball: 1, pos: { 1: [-1, 28], 2: [17, 20.5], 3: [-21, 3], 4: [6.5, 19.5], 5: [-6.5, 19.5] } },
       { note: '1 passes ahead to 2 on the wing.', short: '1 passes to 2', dur: 1.2, ball: 2, pos: { 1: [-1, 28], 2: [17.5, 20.5], 3: [-21, 3], 4: [6.5, 19.5], 5: [-6.5, 19.5] } },
       { note: 'CHIN: 4 steps up and back-screens 1’s man. 1 cuts hard off 4’s shoulder to the rim.', short: '4 screens · 1 cuts to the rim', dur: 1.8, ball: 2, pos: { 1: [2.5, 8], 2: [17.5, 20.5], 3: [-21, 3], 4: [3, 23], 5: [-8, 17] }, screens: [[4, 1]] },
@@ -687,6 +701,7 @@ function normalizePlay(p) {
     if (ph.ball == null) ph.ball = k ? p.phases[k - 1].ball : 1;
     ph.dur = k ? (+ph.dur || 1.5) : 0;
     ph.screens = ph.screens || []; ph.note = ph.note || ''; ph.short = ph.short || ''; ph.shot = !!ph.shot; ph.lob = !!ph.lob;
+    if (ph.via) { for (const n in ph.via) if (!Array.isArray(ph.via[n]) || !ph.via[n].length) delete ph.via[n]; if (!k || !Object.keys(ph.via).length) delete ph.via; }
   });
   p.id = p.id || 'p' + Date.now(); p.name = p.name || 'Untitled';
   return p;
@@ -1365,8 +1380,25 @@ function buildRoutes(k, only) {
   for (let n = 1; n <= 5; n++) {
     if (only && n !== only) continue;
     const p0 = a.pos[n], p1 = b.pos[n], L = dist(p0, p1);
-    if (L < 1) continue;
     const col = only ? 0xffd23f : (b.screens.some(s => s[0] === n) ? 0xffa64d : 0x7fe3c4);
+    const P = stepPath(play, k, n);
+    if (P && P.L > 2) {   // curved run: a ribbon along the curve that grows like the straight ones
+      const pts = trimPath(P.pts, 0, .9), pos = [], idx = [];
+      for (let i = 0; i < pts.length; i++) {
+        const q0 = pts[Math.max(0, i - 1)], q1 = pts[Math.min(pts.length - 1, i + 1)], w0 = toW(q0[0], q0[1]), w1 = toW(q1[0], q1[1]);
+        const dx = w1.x - w0.x, dz = w1.z - w0.z, l = Math.hypot(dx, dz) || 1, nx = -dz / l * .21, nz = dx / l * .21, c = toW(pts[i][0], pts[i][1], .07);
+        pos.push(c.x + nx, c.y, c.z + nz, c.x - nx, c.y, c.z - nz);
+        if (i) { const j = i * 2; idx.push(j - 2, j - 1, j, j - 1, j + 1, j); }
+      }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
+      const m = mat(col, .8); m.side = THREE.DoubleSide;
+      const rib = new THREE.Mesh(geo, m); rib.renderOrder = 2;
+      const head = new THREE.Mesh(HEAD_GEO, mat(col, 1)); head.renderOrder = 2;
+      const ring = new THREE.Mesh(RING_GEO, mat(col, .6)); ring.position.copy(toW(p1[0], p1[1], .06)); ring.renderOrder = 2;
+      routeGroup.add(rib, head, ring); items.push({ type: 'curve', rib, head, ring, pts, nIdx: idx.length });
+      continue;
+    }
+    if (L < 1) continue;
     const w0 = toW(p0[0], p0[1], .07), w1 = toW(p1[0], p1[1], .07);
     const g = new THREE.Group(); g.position.copy(w0); g.rotation.y = Math.atan2(w1.x - w0.x, w1.z - w0.z);
     const rib = new THREE.Mesh(RIB_GEO, mat(col, .8)); rib.scale.set(.42, 1, .001); rib.renderOrder = 2; g.add(rib);
@@ -1374,10 +1406,11 @@ function buildRoutes(k, only) {
     const ring = new THREE.Mesh(RING_GEO, mat(col, .6)); ring.position.copy(toW(p1[0], p1[1], .06)); ring.renderOrder = 2;
     routeGroup.add(g, ring); items.push({ type: 'run', rib, head, ring, len: Math.max(0, L - .9) });
   }
-  for (const [by, fr] of b.screens) {
+  for (const sc of b.screens) {
+    const [by, fr] = sc;
     if (only && only !== by && only !== fr) continue;
-    const sp = b.pos[by], w0 = toW(...a.pos[fr]), w1 = toW(...b.pos[fr]);
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(3.4, .14, .55), mat(0xff8c1a, 1));
+    const sp = fakeSpot(b, sc), w0 = toW(...a.pos[fr]), w1 = toW(...b.pos[fr]);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(3.4, .14, .55), mat(isGhost(b, sc) ? 0xffd9a8 : 0xff8c1a, isGhost(b, sc) ? .45 : 1));
     bar.position.copy(toW(sp[0], sp[1], .1)); bar.rotation.y = Math.atan2(-(w1.x - w0.x), -(w1.z - w0.z));
     routeGroup.add(bar); items.push({ type: 'screen', bar });
   }
@@ -1396,6 +1429,11 @@ function animRoutes(k, u) {
   for (const it of items) {
     if (it.type === 'run') {
       it.rib.scale.z = Math.max(.001, it.len * e); it.head.position.z = it.len * e + .5;
+      it.ring.material.opacity = .35 + .45 * pulse; const sc = 1 + .12 * pulse; it.ring.scale.set(sc, 1, sc);
+    } else if (it.type === 'curve') {
+      const m = Math.max(1, Math.floor((it.pts.length - 1) * e)); it.rib.geometry.setDrawRange(0, Math.min(it.nIdx, m * 6));
+      const p = it.pts[m], q = it.pts[Math.max(0, m - 1)], w = toW(p[0], p[1], .09), wq = toW(q[0], q[1], .09);
+      it.head.position.copy(w); it.head.rotation.y = Math.atan2(w.x - wq.x, w.z - wq.z);
       it.ring.material.opacity = .35 + .45 * pulse; const sc = 1 + .12 * pulse; it.ring.scale.set(sc, 1, sc);
     } else if (it.type === 'screen') { const sc = 1 + .15 * pulse; it.bar.scale.set(sc, 1, sc); }
     else if (it.type === 'pass') it.line.geometry.setDrawRange(0, Math.max(2, Math.round(it.n * e)));
@@ -1422,9 +1460,57 @@ function locate(t) {
 function scriptPos(n, t) {
   const { k, u } = locate(t);
   if (k === 0) return [...play.phases[0].pos[n]];
+  const P = stepPath(play, k, n); if (P) return alongPath(P, ease(u));
   const a = play.phases[k - 1].pos[n], b = play.phases[k].pos[n], e = ease(u);
   return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
 }
+// curved routes: a step can carry waypoints for a player (ph.via[n]); he runs one smooth curve through them
+// (a curl around a screen, a banana cut, a ghost screen that pops back out)
+function routePts(a, b, via) {
+  const P = [a, ...(via || []), b]; if (P.length < 3) return [a, b];
+  const out = [];
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+    const segs = Math.max(4, Math.ceil(dist(p1, p2) / .7));
+    for (let j = 0; j < segs; j++) {
+      const t = j / segs, t2 = t * t, t3 = t2 * t;
+      out.push([0, 1].map(c => .5 * (2 * p1[c] + (p2[c] - p0[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * t3)));
+    }
+  }
+  out.push([...b]); return out;
+}
+const pathCache = new WeakMap();
+function stepPath(pl, k, n) {   // {pts, cum, L} or null for a straight run
+  const ph = pl.phases[k], via = ph && ph.via && ph.via[n]; if (!via || !via.length || !pl.phases[k - 1]) return null;
+  let c = pathCache.get(ph); if (!c) pathCache.set(ph, c = {});
+  const a = pl.phases[k - 1].pos[n], b = ph.pos[n], key = a + '|' + b + '|' + via.join(';');
+  if (c[n] && c[n].key === key) return c[n];
+  const pts = routePts(a, b, via), cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i]));
+  return (c[n] = { key, pts, cum, L: cum[cum.length - 1] || 1e-6 });
+}
+function alongPath(P, s) {   // point at share s (0..1) of the way along the curve
+  const d = clamp(s, 0, 1) * P.L; let i = 1;
+  while (i < P.cum.length - 1 && P.cum[i] < d) i++;
+  const A = P.pts[i - 1], B = P.pts[i], f = clamp((d - P.cum[i - 1]) / ((P.cum[i] - P.cum[i - 1]) || 1), 0, 1);
+  return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f];
+}
+function trimPath(pts, d0, d1) {   // cut d0 ft off the start and d1 ft off the end of a polyline
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i]));
+  const L = cum[cum.length - 1], P = { pts, cum, L: L || 1e-6 }; if (L < d0 + d1 + .5) return [pts[0], pts[pts.length - 1]];
+  const out = [alongPath(P, d0 / L)]; for (let i = 1; i < pts.length - 1; i++) if (cum[i] > d0 && cum[i] < L - d1) out.push(pts[i]);
+  out.push(alongPath(P, 1 - d1 / L)); return out;
+}
+function zigPath(pts, amp = .42) {   // dribble squiggle that follows any line
+  const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i]));
+  const L = cum[cum.length - 1], P = { pts, cum, L: L || 1e-6 }, n = Math.max(2, Math.round(L / 1.1)), out = [pts[0]];
+  for (let i = 1; i < n; i++) { const q = i / n, c = alongPath(P, q), c2 = alongPath(P, Math.min(1, q + .02)), c1 = alongPath(P, Math.max(0, q - .02)), dx = c2[0] - c1[0], dy = c2[1] - c1[1], l = Math.hypot(dx, dy) || 1, sg = (i % 2 ? 1 : -1) * amp; out.push([c[0] - dy / l * sg, c[1] + dx / l * sg]); }
+  out.push(pts[pts.length - 1]); return out;
+}
+const runPts = (pl, k, n) => routePts(pl.phases[k - 1].pos[n], pl.phases[k].pos[n], pl.phases[k].via && pl.phases[k].via[n]);
+// ghost screen: the screener runs at it like a real screen, then pops or slips away before any contact
+const isGhost = (ph, s) => s[2] === 'ghost' || /ghost/i.test(ph.note || '');
+const fakeSpot = (ph, s) => { const v = ph.via && ph.via[s[0]]; return v && v.length && s[2] === 'ghost' ? v[v.length - 1] : ph.pos[s[0]]; };
 // how a shot ends: the coach can pick it, otherwise it follows from where the shooter is
 //   under the rim after a lob -> dunk (alley-oop) · at the rim or driving in -> layup · anywhere else -> jump shot
 const RIM_C = [0, 5.25];   // rim centre in court feet
@@ -1514,11 +1600,12 @@ function updateTalk(k, u, ph, holder, on) {
     else {
       if (prev.ball !== ph.ball && u > .45 && u < .95) say[ph.ball] = 'BALL!';
       else if (k === 1 && u < .5 && holder > 0) say[holder] = 'BALL!';
-      for (const [by] of ph.screens) if (u < .8) say[by] = 'SCREEN!';
+      for (const sc of ph.screens) if (u < (isGhost(ph, sc) ? .4 : .8)) say[sc[0]] = 'SCREEN!';
       if (ph.lob && u < .7) { let best = 0, bd = 1e9; for (let n = 1; n <= 5; n++) { if (n === ph.ball || say[n]) continue; const d = dist(defP[n] || [0, 30], BASKET); if (d < bd) { bd = d; best = n; } } if (best) say[best] = 'HELP!'; }
     }
   }
   for (let n = 1; n <= 5; n++) if (on && defF[n].bumpT != null && elapsed - defF[n].bumpT < 1.2) say[n] = '😤';
+  if (on && k >= 1 && ph.dfx) for (const n in ph.dfx) { const f = ph.dfx[n]; if (f === 'help' && u > .25 && u < .9) say[n] = 'HELP!'; else if (f === 'deny' && u < .6 && !say[n]) say[n] = 'DENY!'; }
   for (let n = 1; n <= 5; n++) {
     const f = defF[n];
     if (!f.talk) { f.talk = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, transparent: true })); f.talk.scale.set(3.4, 1.36, 1); f.talk.position.y = 9.9; f.talk.renderOrder = 11; f.g.add(f.talk); }
@@ -1544,7 +1631,7 @@ function frame() {
       if (hold.left > 0) { hold.left -= dt; dtPlay = 0; }
     } else hold.left = 0;
     playTime += dtPlay;
-    if (mode === 'watch' && playTime >= total) { playTime = total; playing = false; updatePlayBtn(); if (!edPreviewing && me) markWatched(play.id); }
+    if (mode === 'watch' && playTime >= total) { playTime = total; playing = false; updatePlayBtn(); if (!edPreviewing && me && !play.free) markWatched(play.id); }
   }
   const t = Math.min(playTime, total);
   const { k, u } = locate(t);
@@ -1580,7 +1667,7 @@ function frame() {
   const bs = ballState(t);
   if (playing && bs.pass != null && bs.pass > 0.3) { const f = offF[bs.to]; if (f.trig !== 'c' + k) { f.trig = 'c' + k; setState(f, 'catch', { restart: true, timeScale: clamp(pace, 1, 1.6) }); } }
   const holder = bs.holder ?? -1;
-  const screeners = new Set(k >= 1 ? ph.screens.map(s => s[0]) : []);
+  const screeners = new Set(k >= 1 ? ph.screens.filter(s => !isGhost(ph, s) || (u > .3 && u < .52)).map(s => s[0]) : []);
   // offense
   const RIM = new THREE.Vector3(0, 0, 41.75);
   // after a make: the shooter celebrates, everyone relaxes, the defense hangs its head
@@ -1669,11 +1756,17 @@ function frame() {
     let tgt;
     if (n === holder) tgt = [o[0] + bx / bd * 3, o[1] + by / bd * 3];
     else { const gap = clamp(3.5 + dist(o, ballCourt) * 0.12, 3.5, 7); tgt = [o[0] + bx / bd * gap + (ballCourt[0] - o[0]) * .12, o[1] + by / bd * gap + (ballCourt[1] - o[1]) * .12]; }
+    const fx = k >= 1 && ph.dfx ? ph.dfx[n] : null;   // how this defender plays it this step (free play gives each defense its own habits)
+    if (fx === 'deny' && n !== holder) { const qx = ballCourt[0] - o[0], qy = ballCourt[1] - o[1], ql = Math.hypot(qx, qy) || 1; tgt = [o[0] + qx / ql * 2.6 + bx / bd * .8, o[1] + qy / ql * 2.6 + by / bd * .8]; }
+    else if (fx === 'help' && n !== holder && holder > 0 && u > .22) { const hp = offP[holder]; tgt = [hp[0] + (BASKET[0] - hp[0]) * .3, hp[1] + (BASKET[1] - hp[1]) * .3]; }
+    else if (fx === 'late' || fx === 'sag') { const g = Math.min(fx === 'late' ? 9 : 11, bd * .75); tgt = [o[0] + bx / bd * g, o[1] + by / bd * g]; }
     const DF = defF[n], held = playing && elapsed < (DF.heldUntil || 0);
     if (!defP[n] || !playing) defP[n] = tgt;
     else { const dx = tgt[0] - defP[n][0], dy = tgt[1] - defP[n][1], d = Math.hypot(dx, dy), max = (held ? 1.5 : 15) * pace * dt; defP[n] = d > max ? [defP[n][0] + dx / d * max, defP[n][1] + dy / d * max] : tgt; }
     // a real (non-ghost) screen on my man: I run into the screener's chest
-    if (k >= 1 && playing && !/ghost/i.test(ph.note || '')) for (const [by, fr] of ph.screens) {
+    if (k >= 1 && playing) for (const sc of ph.screens) {
+      const [by, fr] = sc;
+      if (isGhost(ph, sc)) { if (fr === n && u > .25 && u < .55) { const sp = offP[by]; defP[n] = [defP[n][0] + (defP[n][0] - sp[0]) * dt * 1.5, defP[n][1] + (defP[n][1] - sp[1]) * dt * 1.5]; } continue; }   // ghost: his man flinches for a screen that never comes
       if (fr !== n || u < .18 || u > .9) continue;
       const sp = offP[by], ddx = defP[n][0] - sp[0], ddy = defP[n][1] - sp[1], d = Math.hypot(ddx, ddy) || 1, R = 2.3;
       if (DF.bumpK !== play.id + ':' + k && d < 6.5 && u > .3) {   // contact
@@ -1817,8 +1910,14 @@ function drawStep2d(R, pl, k, opt = {}) {
   const G = sv('g', { opacity: opt.op ?? 1 }, R), badges = [];
   const badge = (p) => { if (opt.badge) badges.push(p); };
   for (let n = 1; n <= 5; n++) {
-    const p0 = a.pos[n], p1 = b.pos[n], L = dist(p0, p1); if (L < 1) continue;
-    const scr = b.screens.find(s => s[0] === n), dribble = n === a.ball && n === b.ball;
+    const p0 = a.pos[n], p1 = b.pos[n], L = dist(p0, p1);
+    const scr = b.screens.find(s => s[0] === n), dribble = n === a.ball && n === b.ball, CP = stepPath(pl, k, n);
+    if (CP && CP.L > 3.6) {   // curved route: follow the curve (ghost screens: dashed up to the fake, then the pop/slip)
+      const pts = trimPath(CP.pts, 1.7, 1.9), ghost = scr && isGhost(b, scr);
+      sv('polyline', { points: (dribble ? zigPath(pts) : pts).map(fx2).join(' '), fill: 'none', stroke: ghost ? C2.scr : C2.ink, 'stroke-width': .3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', ...(ghost ? { 'stroke-dasharray': '.9 .5' } : {}), 'marker-end': 'url(#m2ink)' }, G);
+      badge(alongPath(CP, .5)); continue;
+    }
+    if (L < 1) continue;
     const ux = (p1[0] - p0[0]) / L, uy = (p1[1] - p0[1]) / L, s0 = [p0[0] + ux * 1.7, p0[1] + uy * 1.7];
     if (L < 3.6) continue;
     if (scr) {
@@ -1831,11 +1930,13 @@ function drawStep2d(R, pl, k, opt = {}) {
     }
     badge([(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2]);
   }
-  for (const [by, fr] of b.screens) {   // the T: a bar across the cutter's path, right where the screener stands
-    const sp = b.pos[by], pa = a.pos[by], f0 = a.pos[fr], f1 = b.pos[fr]; let dx, dy;
+  for (const sc of b.screens) {   // the T: a bar across the cutter's path, right where the screener stands (ghost: dashed, with a G)
+    const [by, fr] = sc, ghost = isGhost(b, sc);
+    const sp = fakeSpot(b, sc), pa = a.pos[by], f0 = a.pos[fr], f1 = b.pos[fr]; let dx, dy;
     if (dist(pa, sp) > 1) { dx = sp[0] - pa[0]; dy = sp[1] - pa[1]; } else { dx = -(f1[1] - f0[1]); dy = f1[0] - f0[0]; }
     const l = Math.hypot(dx, dy) || 1, nx = dx / l, ny = dy / l, px = -ny * 1.5, py = nx * 1.5, c = [sp[0] - nx * 1.6, sp[1] - ny * 1.6];
-    sv('line', { x1: c[0] - px, y1: c[1] - py, x2: c[0] + px, y2: c[1] + py, stroke: C2.scr, 'stroke-width': .55, 'stroke-linecap': 'round' }, G);
+    sv('line', { x1: c[0] - px, y1: c[1] - py, x2: c[0] + px, y2: c[1] + py, stroke: C2.scr, 'stroke-width': .55, 'stroke-linecap': 'round', ...(ghost ? { 'stroke-dasharray': '.6 .45', opacity: .8 } : {}) }, G);
+    if (ghost) { const t = sv('text', { x: c[0] + px * 1.6, y: c[1] + py * 1.6 + .4, 'text-anchor': 'middle', fill: C2.scr, style: 'font:900 1.1px system-ui' }, G); t.textContent = 'G'; }
   }
   if (a.ball !== b.ball && !b.shot) {
     const s0 = b.pos[a.ball], s1 = b.pos[b.ball], L = dist(s0, s1) || 1, ux = (s1[0] - s0[0]) / L, uy = (s1[1] - s0[1]) / L;
@@ -1923,7 +2024,7 @@ function shortLabel(k, pl = play) {
   if (k === 0) return `Set up · ${ph.ball || 1} has the ball`;
   const prev = pl.phases[k - 1], parts = [];
   if (ph.shot) parts.push(`${ph.ball} ${{ dunk: 'dunks', layup: 'lays it in' }[finishOf(pl, k)] || 'shoots'}`);
-  for (const [by, fr] of ph.screens) parts.push(`${by} screens for ${fr}`);
+  for (const sc of ph.screens) parts.push(isGhost(ph, sc) ? `${sc[0]} ghost screen for ${sc[1]}` : `${sc[0]} screens for ${sc[1]}`);
   if (prev.ball !== ph.ball && !ph.shot) parts.push(`${ph.lob ? 'Lob' : 'Pass'} to ${ph.ball}`);
   if (parts.length < 2) {
     let best = 0, bd = 2; for (let n = 1; n <= 5; n++) { if (ph.screens.some(s => s[0] === n)) continue; const d = dist(prev.pos[n], ph.pos[n]); if (d > bd) { bd = d; best = n; } }
@@ -2227,7 +2328,7 @@ function restoreAfterGame() {
   const g = game; game = null; shotFx = null;
   $('#board').style.display = 'none'; $('main').classList.remove('ingame'); $('#callout').className = '';
   if (g) setPace(g.prevPace);
-  setPlay(clone(plays.find(p => p.id === curPlayId) || plays[0]));
+  setPlay(clone(curPlayObj()));
   renderGamePanel(); renderCoach();
 }
 function endGame() {
@@ -2262,10 +2363,154 @@ function lockControls(l) { ['#bPrev', '#bPlay', '#bNext', '#tl', '#paceSl'].forE
 // ---------------------------------------------------------------------------
 let curPlayId = plays[0].id;
 function resetHold() { hold.k = -1; hold.left = 0; }
+
+// ---------------------------------------------------------------------------
+// FREE PLAY: no set play. Each possession the defense gets its own habits (who overplays, who helps,
+// who closes out late, how the big guards a ball screen) and the offense READS them – drive & kick,
+// back-doors, pick & roll, give & go, ghost screens, ball reversal. Every possession comes out different.
+// ---------------------------------------------------------------------------
+const FP_SETS = [
+  { name: '4-out 1-in', pos: { 1: [0, 30], 2: [18.5, 19.5], 3: [-18.5, 19.5], 4: [-21.5, 3], 5: [6.5, 7.5] } },
+  { name: '5-out', pos: { 1: [0, 30], 2: [18.5, 19.5], 3: [-18.5, 19.5], 4: [21.5, 3], 5: [-21.5, 3] } },
+  { name: 'Horns', pos: { 1: [0, 31], 2: [21.5, 3], 3: [-21.5, 3], 4: [6.5, 19], 5: [-6.5, 19] } },
+  { name: '4-out high post', pos: { 1: [0, 30], 2: [18.5, 19.5], 3: [-18.5, 19.5], 4: [-21.5, 3], 5: [0, 17] } },
+];
+const FP_RING = [[0, 30], [9, 27], [18.5, 19.5], [21.5, 3], [-21.5, 3], [-18.5, 19.5], [-9, 27]];   // perimeter spots, around the arc
+let freeCur = null;
+const curPlayObj = () => (curPlayId === 'free' && freeCur) || plays.find(p => p.id === curPlayId) || plays[0];
+function freePlay(seed) {
+  let r = (seed >>> 0) || 1; const rnd = () => ((r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const pick = a => a[Math.floor(rnd() * a.length)], sgn = x => (x >= 0 ? 1 : -1), OPP = [], says = [];
+  const set = pick(FP_SETS);
+  let pos = clone(set.pos), ball = 1;
+  // this defense's habits
+  const D = {}; for (let n = 1; n <= 5; n++) D[n] = { deny: rnd() < .3, help: rnd() < .55, late: rnd() < .35 };
+  const cover = pick(['drop', 'drop', 'hedge', 'under']);
+  const phases = [{ note: `Free play – ${set.name}. No set: everyone reads the defense and reacts.`, short: `Free play · ${set.name}`, ball, pos: clone(pos) }];
+  const push = (o, words, short) => {
+    const ph = { ball, pos: clone(pos), screens: [], shot: false, lob: false, ...o, note: words, short: (short || '').slice(0, 40) };
+    const a = phases[phases.length - 1]; let m = 0; for (let n = 1; n <= 5; n++) m = Math.max(m, dist(a.pos[n], ph.pos[n]));
+    ph.dur = +clamp(m / 11 + (a.ball !== ph.ball ? .55 : 0) + (ph.shot ? .7 : 0), 1, 2.6).toFixed(1);
+    phases.push(ph); pos = clone(ph.pos); ball = ph.ball; return ph;
+  };
+  const isBig = n => pos[n][1] < 20 && Math.abs(pos[n][0]) < 9;   // in the lane area: a post player
+  const outside = n => !isBig(n);
+  const freeSpot = (near, avoid = []) => {   // closest open perimeter spot
+    let best = null, bd = 1e9;
+    for (const q of FP_RING) { if ([1, 2, 3, 4, 5].some(j => !avoid.includes(j) && dist(pos[j], q) < 6)) continue; const d = dist(q, near); if (d < bd) { bd = d; best = q; } }
+    return best ? [...best] : null;
+  };
+  const shoot = (n, why) => { const fin = dist(pos[n], RIM2) < 8 ? 'layup' : 'jumper'; push({ shot: true, ball: n, dfx: { [n]: 'late' } }, `${n} ${fin === 'layup' ? 'finishes at the rim' : 'rises up – open shot'}. ${why}`, `${n} ${fin === 'layup' ? 'lays it in' : 'shoots'}`); return true; };
+
+  // ---- reads ----
+  const acts = {
+    backdoor() {   // an overplayed wing goes back door
+      const w = [1, 2, 3, 4, 5].find(n => n !== ball && outside(n) && D[n].deny && pos[n][1] > 12 && dist(pos[n], pos[ball]) < 24);
+      if (!w) return false;
+      const p = pos[w], up = [p[0] + (pos[ball][0] - p[0]) * .15, p[1] + (pos[ball][1] - p[1]) * .15];
+      const P1 = { ...pos, [w]: up }; push({ pos: P1, dfx: { [w]: 'deny' } }, `X${w} is overplaying ${w} – his hand is in the passing lane. ${w} walks him up the floor…`, `X${w} denies ${w}`);
+      const to = [sgn(p[0]) * 2.5, 6.5];
+      push({ pos: { ...pos, [w]: to }, via: { [w]: [[p[0] * .45, 11]] }, ball: w, dfx: { [w]: 'deny' } }, `…then plants and cuts BACK DOOR behind him. ${ball} hits him on the move.`, `${w} back-door · ${ball} hits him`);
+      return shoot(w, `Overplay = back-door. That’s the read.`);
+    },
+    drive() {   // attack the gap, punish the help
+      const h = ball, p = pos[h], side = Math.abs(p[0]) > 4 ? -sgn(p[0]) : (rnd() < .5 ? 1 : -1);
+      const tgt = [sgn(p[0] || side) * clamp(Math.abs(p[0]) * .25, 1.5, 5), 10 + rnd() * 2];
+      const nxt = { ...pos, [h]: tgt }, via = { [h]: [[(p[0] + tgt[0]) / 2 + side * 1.8, (p[1] + tgt[1]) / 2 + 1]] };
+      for (let n = 1; n <= 5; n++) if (n !== h && dist(nxt[n], tgt) < 6) { nxt[n] = [-sgn(tgt[0]) * 5, 2.5]; }   // big clears to the dunker spot
+      let helper = 0, hd = 1e9; for (let n = 1; n <= 5; n++) { if (n === h) continue; const d = dist(nxt[n], tgt); if (d < hd && nxt[n][1] > 2) { hd = d; helper = n; } }
+      const kick = helper && (D[helper].help || rnd() < .4);
+      if (kick) {
+        const drift = Math.abs(nxt[helper][0]) > 17 && nxt[helper][1] > 10 && !(['1', '2', '3', '4', '5'].some(j => +j !== helper && dist(nxt[j], [sgn(nxt[helper][0]) * 21.5, 3]) < 5)) ? [sgn(nxt[helper][0]) * 21.5, 3] : null;
+        if (drift) nxt[helper] = drift;
+        push({ pos: nxt, via, dfx: { [helper]: 'help' } }, `${h} attacks the gap. X${helper} leaves ${helper} to stop the ball${drift ? ` – and ${helper} drifts to the corner` : ''}. ${helper} is OPEN.`, `${h} drives · X${helper} helps`);
+        if (dist(nxt[helper], RIM2) < 10) {   // the big's man stepped up: dump it off
+          push({ ball: helper, dfx: { [helper]: 'help' } }, `${h} dumps it off to ${helper} under the rim – X${helper} stepped up to stop the drive.`, `Dump-off to ${helper}`);
+          return shoot(helper, `The big's man helped, so the big is open at the rim.`);
+        }
+        push({ ball: helper, dfx: { [helper]: 'late' } }, `${h} kicks it out to ${helper}. X${helper} has to close out from the paint – too late.`, `Kick-out to ${helper}`);
+        return shoot(helper, `Help came, so the ball went where the help came from.`);
+      }
+      const fin = [sgn(tgt[0]) * 1.5, 6.5]; nxt[h] = fin;
+      push({ pos: nxt, via: { [h]: [[(p[0] + fin[0]) / 2 + side * 1.8, (p[1] + fin[1]) / 2 + 1]] } }, `${h} attacks the gap. Nobody helps…`, `${h} drives – no help`);
+      return shoot(h, `No help = take it all the way.`);
+    },
+    pnr() {   // pick & roll – the read depends on how the big guards it
+      const h = ball, p = pos[h]; if (p[1] < 18) return false;
+      let sc = 0, sd = 1e9; for (let n = 1; n <= 5; n++) if (n !== h && isBig(n) && dist(pos[n], p) < sd) { sd = dist(pos[n], p); sc = n; }
+      if (!sc) return false;
+      const ghost = rnd() < .3 && [2, 3].some(n => n !== h && outside(n));
+      if (ghost) {   // a shooter fakes the ball screen and pops
+        const g = [2, 3].find(n => n !== h && outside(n)), dir = sgn(pos[g][0]), fake = [p[0] + dir * 2.4, p[1] - 2.2], pop = [p[0] + dir * 10, p[1] + 1.5];
+        push({ pos: { ...pos, [g]: pop }, via: { [g]: [fake] }, screens: [[g, h, 'ghost']], dfx: { [g]: 'late' } }, `${g} runs up like he’s setting a ball screen – a GHOST screen – then pops. X${g} stays to guard the screen that never comes. ${g} is open.`, `${g} ghost screen · pops`);
+        push({ ball: g, dfx: { [g]: 'late' } }, `${h} hits ${g} on the pop.`, `${h} to ${g}`);
+        return shoot(g, `The defense jumped a fake screen.`);
+      }
+      const dir = p[0] === 0 ? (rnd() < .5 ? 1 : -1) : -sgn(p[0]), spot = [p[0] - dir * 2.3, p[1] - 2.4];
+      push({ pos: { ...pos, [sc]: spot }, screens: [[sc, h]] }, `${sc} comes up and sets a ball screen for ${h}.`, `${sc} ball screen for ${h}`);
+      const elbow = [dir * 6.5, 18.5], roll = [-dir * 2.5, 8];
+      const room = (nx, at) => { for (let n = 1; n <= 5; n++) if (n !== h && n !== sc && dist(nx[n], at) < 5) nx[n] = isBig(n) ? [dir * 6.5, 7.5] : (freeSpot([dir * 21.5, 3], [n]) || [dir * 21.5, 3]); return nx; };   // whoever stands there clears out
+      if (cover === 'drop') {
+        push({ pos: room({ ...pos, [h]: elbow, [sc]: roll }, elbow), via: { [h]: [[spot[0] + dir * 3, spot[1] - 1.5]] }, dfx: { [sc]: 'sag' } }, `X${sc} DROPS back into the paint to protect the rim. ${h} curls off the screen into the open space…`, `X${sc} drops · ${h} curls`);
+        return shoot(h, `Drop coverage = the pull-up jumper is there.`);
+      }
+      if (cover === 'under') { push({ dfx: { [h]: 'late' } }, `X${h} goes UNDER the screen – ${h} has room behind it.`, `X${h} goes under`); return shoot(h, `Go under = shoot it right behind the screen.`); }
+      push({ pos: room({ ...pos, [h]: [elbow[0] * 1.6, 22], [sc]: roll }, [elbow[0] * 1.6, 22]), via: { [h]: [[spot[0] + dir * 3, spot[1] - 1]] }, dfx: { [h]: 'late', [sc]: 'late' } }, `X${sc} jumps out high on ${h} (HEDGE) – that leaves ${sc} rolling to the rim behind him.`, `Hedge · ${sc} rolls`);
+      push({ ball: sc, dfx: { [sc]: 'late' } }, `${h} hits ${sc} rolling down the lane.`, `${h} to ${sc} on the roll`);
+      return shoot(sc, `Two on the ball = the roller is open.`);
+    },
+    giveGo() {   // pass and cut – if his man watches the ball, he gets it right back
+      const h = ball; let w = 0, wd = 1e9; for (let n = 1; n <= 5; n++) if (n !== h && outside(n) && dist(pos[n], pos[h]) < wd && pos[n][1] > 10) { wd = dist(pos[n], pos[h]); w = n; }
+      if (!w) return false;
+      push({ ball: w }, `${h} passes to ${w}.`, `${h} passes to ${w}`);
+      const p = pos[h], rim = [sgn(pos[w][0]) * 2, 6.5];
+      if (D[h].late || rnd() < .3) {
+        push({ pos: { ...pos, [h]: rim }, via: { [h]: [[(p[0] + pos[w][0]) * .3, 16]] }, ball: h, dfx: { [h]: 'late' } }, `X${h} turns his head to watch the pass – ${h} cuts right past him to the rim. GIVE AND GO.`, `${h} give & go`);
+        return shoot(h, `Defender watched the ball, so the cutter scored.`);
+      }
+      const out = freeSpot([-pos[w][0], 3], [h]) || [-sgn(pos[w][0]) * 21.5, 3], fill = freeSpot(p, [h]);
+      const nxt = { ...pos, [h]: out };
+      if (fill) { let f = 0, fd = 1e9; for (let n = 1; n <= 5; n++) if (n !== h && n !== w && outside(n) && dist(pos[n], fill) < fd) { fd = dist(pos[n], fill); f = n; } if (f && fd < 16) nxt[f] = fill; }
+      push({ pos: nxt, via: { [h]: [[sgn(pos[w][0]) * 2, 9]] } }, `X${h} stays with him, so ${h} cuts through and fills the open spot. Everyone rotates one spot to keep the floor spaced.`, `${h} cuts through · fill`);
+      return false;
+    },
+    reverse() {   // swing it – make the defense shift
+      const h = ball, side = sgn(pos[h][0] || 1); let w = 0, wd = 1e9;
+      for (let n = 1; n <= 5; n++) if (n !== h && outside(n) && sgn(pos[n][0]) !== side && pos[n][1] > 10 && dist(pos[n], pos[h]) < wd) { wd = dist(pos[n], pos[h]); w = n; }
+      if (!w) return false;
+      push({ ball: w }, `${h} swings it to ${w}. The defense has to shift with the ball – look for who's late.`, `Swing to ${w}`);
+      if (D[w].late && pos[w][1] > 12 && rnd() < .6) return shoot(w, `X${w} was late getting back to him.`);
+      return false;
+    },
+  };
+  // ---- run the possession ----
+  const used = new Set(); let guard = 0;
+  for (let i = 0; i < 6 && guard++ < 40; i++) {
+    const pool = [];
+    const add = (k, w) => { if (!used.has(k) || k === 'reverse') for (let j = 0; j < w; j++) pool.push(k); };
+    if (i >= 3) { add('drive', 3); add('pnr', 2); }
+    else { add('backdoor', 3); add('drive', 2); add('pnr', 2); add('giveGo', 2); add('reverse', i ? 2 : 1); }
+    const k = pick(pool); used.add(k);
+    const before = phases.length, done = acts[k]();
+    if (done) break;
+    if (phases.length === before) { used.add(k); i--; if (used.size > 6) break; continue; }
+  }
+  const last = phases[phases.length - 1];
+  if (!last.shot) shoot(ball, 'Shot clock’s winding down – take the best shot.');
+  return normalizePlay({ id: 'free', name: 'Free play', desc: 'No set – the players read the defense', free: true, seed, phases });
+}
+function startFree(seed = (Math.random() * 1e9) | 0) {
+  freeCur = freePlay(seed); curPlayId = 'free';
+  setPlay(clone(freeCur)); renderPlayList(); renderYou();
+}
 function renderPlayList() {
   const showProg = me && me.role !== 'coach';
   $('#playList').innerHTML = plays.map(p => { const pr = showProg ? playProgress(p) : null; return `<button class="card playcard ${p.id === curPlayId ? 'on' : ''}" data-id="${escapeHtml(p.id)}"><b>${escapeHtml(p.name)}</b>${p.kind ? `<span class="tag kind" title="${p.kind === 'BLOB' ? 'Baseline out of bounds' : 'Sideline out of bounds'}">${p.kind === 'BLOB' ? 'INBOUND · BASELINE' : 'INBOUND · SIDELINE'}</span>` : ''}${p.placeholder ? '<span class="tag">PLACEHOLDER</span>' : ''}<small>${escapeHtml(p.desc || '')} · ${p.phases.length - 1} steps</small>${pr ? `<div class="prog"><span class="${pr.watched ? 'done' : ''}">${pr.watched ? '✓' : '○'} Watched</span><span class="${pr.best != null ? 'done' : ''}">${pr.best != null ? '✓' : '○'} Practiced${pr.best != null ? ' ' + pr.best : ''}</span><span class="${(pr.bestGame ?? 0) >= 80 ? 'done' : ''}">${(pr.bestGame ?? 0) >= 80 ? '✓' : '○'} Game speed</span></div>` : ''}</button>`; }).join('');
-  $$('#playList .card').forEach(b => b.onclick = () => { if (mode !== 'watch' || game) return; curPlayId = b.dataset.id; setPlay(clone(plays.find(p => p.id === curPlayId))); applySpotForPlay(); renderPlayList(); renderYou(); });
+  $('#playList').insertAdjacentHTML('afterbegin', `<button class="card playcard freecard ${curPlayId === 'free' ? 'on' : ''}" data-id="free"><b>🎲 Free play</b><span class="tag kind">NEW</span><small>No set play – the players read the defense and react. Different every possession.</small>${curPlayId === 'free' ? '<span class="btn sm" id="freeNew" style="margin-top:6px;display:inline-block">🎲 New possession</span>' : ''}</button>`);
+  $$('#playList .card').forEach(b => b.onclick = e => {
+    if (mode !== 'watch' || game) return;
+    if (b.dataset.id === 'free') { if (curPlayId !== 'free' || e.target.id === 'freeNew') { startFree(); if (e.target.id === 'freeNew') { playing = true; updatePlayBtn(); } } return; }
+    curPlayId = b.dataset.id; setPlay(clone(plays.find(p => p.id === curPlayId))); applySpotForPlay(); renderPlayList(); renderYou(); });
 }
 function renderSteps() {
   $('#stepList').innerHTML = play.phases.map((ph, k) => `<div class="card" data-k="${k}"><span class="k">${k === 0 ? '▶' : k}</span><span>${escapeHtml(ph.note)}</span></div>`).join('');
@@ -2337,7 +2582,7 @@ function setUiMode(m) {
   if (m === 'watch') renderYou();
   if (m === 'practice') renderPractice();
   if (m === 'game') renderGamePanel();
-  if (edPreviewing && !(m === 'coach' && coachTab === 'draw')) { edPreviewing = false; setPlay(clone(plays.find(p => p.id === curPlayId) || plays[0])); }
+  if (edPreviewing && !(m === 'coach' && coachTab === 'draw')) { edPreviewing = false; setPlay(clone(curPlayObj())); }
 }
 $$('nav.modes button').forEach(b => b.onclick = () => { if (mode === 'watch' && !game) setUiMode(b.dataset.mode); });
 let coachTab = 'team';
@@ -2350,9 +2595,9 @@ function setCoachTab(c) {
   if (coachTab === 'team') renderTeam();
   if (coachTab === 'games') renderGames();
   if (coachTab === 'results') renderCoach();
-  if (coachTab === 'draw' && !ed) edLoad(plays.find(p => p.id === curPlayId));
+  if (coachTab === 'draw' && !ed) edLoad(curPlayId === 'free' ? plays[0] : curPlayObj());
   else if (coachTab === 'draw') edPreview();
-  if (coachTab !== 'draw' && edPreviewing) { edPreviewing = false; setPlay(clone(plays.find(p => p.id === curPlayId) || plays[0])); }
+  if (coachTab !== 'draw' && edPreviewing) { edPreviewing = false; setPlay(clone(curPlayObj())); }
 }
 $$('#diffSeg button').forEach(b => b.onclick = () => $$('#diffSeg button').forEach(x => x.classList.toggle('on', x === b)));
 $$('#kitSeg button').forEach(b => b.onclick = () => { kitName = b.dataset.kit; localStorage.setItem('piq_kit', kitName); applyKits(); });
@@ -2500,7 +2745,7 @@ function edRender() {
   $('#edDirty').textContent = dirty ? '● Not saved yet' : '✓ Saved'; $('#edDirty').style.color = dirty ? '#f3cf86' : 'var(--good)';
   $('#edUndo').disabled = !edUndo.length;
   $('#edClearStep').disabled = edSel === 0; renderEdTips();
-  $('#edDrawHelp').innerHTML = edSel === 0 && edTool === 'draw' ? '<b>Setup:</b> drag everyone to their starting spots, then press <b>➕ Next step</b> and draw the action.' : 'Start a line <b>on a player</b>: line = cut · squiggle = dribble · ball to a teammate = pass · line into a teammate = screen · ball to the rim = shot.';
+  edHelp();
   $$('#edPhases button').forEach(b => b.onclick = () => { edSel = +b.dataset.k; edRender(); edPreview(); });
   $('#edDelPh').disabled = edSel === 0;
   const ph = ed.phases[edSel];
@@ -2511,7 +2756,7 @@ function edRender() {
   const opts = [1, 2, 3, 4, 5].map(n => `<option value="${n}">${n} (${POS[n][0]})</option>`).join('');
   $('#edBall').innerHTML = opts; $('#edBall').value = ph.ball;
   if (!$('#edScrBy').options.length) { $('#edScrBy').innerHTML = opts; $('#edScrFor').innerHTML = opts; $('#edScrFor').value = 1; $('#edScrBy').value = 5; }
-  $('#edScrList').innerHTML = ph.screens.length ? ph.screens.map(([a, b], i) => `${a} screens for ${b} <a href="#" data-i="${i}" style="color:var(--bad)">remove</a>`).join(' · ') : 'No screens this step.';
+  $('#edScrList').innerHTML = ph.screens.length ? ph.screens.map(([a, b, g], i) => `${a} ${g === 'ghost' ? 'ghost screen' : 'screens'} for ${b} <a href="#" data-i="${i}" style="color:var(--bad)">remove</a>`).join(' · ') : 'No screens this step.';
   $$('#edScrList a').forEach(a => a.onclick = e => { e.preventDefault(); ph.screens.splice(+a.dataset.i, 1); edChanged(); });
   edDraw();
 }
@@ -2529,9 +2774,10 @@ function edDraw() {
     for (let n = 1; n <= 5; n++) {
       const a = eMap(...prev.pos[n]), b = eMap(...ph.pos[n]);
       ex.fillStyle = 'rgba(47,123,245,.25)'; ex.beginPath(); ex.arc(a[0], a[1], 1.3 * ES, 0, Math.PI * 2); ex.fill();
-      if (dist(prev.pos[n], ph.pos[n]) > 1) {
-        ex.strokeStyle = '#123a8a'; ex.lineWidth = 2.5; ex.setLineDash([8, 6]); ex.beginPath(); ex.moveTo(a[0], a[1]); ex.lineTo(b[0], b[1]); ex.stroke(); ex.setLineDash([]);
-        const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), r = 1.4 * ES, tip = [b[0] - Math.cos(ang) * r, b[1] - Math.sin(ang) * r];
+      if (dist(prev.pos[n], ph.pos[n]) > 1 || (ph.via && ph.via[n])) {
+        const rp = runPts(ed, edSel, n).map(q => eMap(...q)), pen = rp[Math.max(0, rp.length - 3)];
+        ex.strokeStyle = '#123a8a'; ex.lineWidth = 2.5; ex.setLineDash([8, 6]); ex.beginPath(); rp.forEach((q, i) => i ? ex.lineTo(q[0], q[1]) : ex.moveTo(q[0], q[1])); ex.stroke(); ex.setLineDash([]);
+        const ang = Math.atan2(b[1] - pen[1], b[0] - pen[0]), r = 1.4 * ES, tip = [b[0] - Math.cos(ang) * r, b[1] - Math.sin(ang) * r];
         ex.fillStyle = '#123a8a'; ex.beginPath(); ex.moveTo(tip[0], tip[1]);
         ex.lineTo(tip[0] - Math.cos(ang - .4) * 12, tip[1] - Math.sin(ang - .4) * 12); ex.lineTo(tip[0] - Math.cos(ang + .4) * 12, tip[1] - Math.sin(ang + .4) * 12); ex.fill();
       }
@@ -2541,11 +2787,12 @@ function edDraw() {
       ex.strokeStyle = '#ffe14d'; ex.lineWidth = 3; ex.setLineDash([3, 6]); ex.beginPath(); ex.moveTo(a[0], a[1]); ex.lineTo(b[0], b[1]); ex.stroke(); ex.setLineDash([]);
     }
   }
-  for (const [by, fr] of ph.screens) {
-    const s = eMap(...ph.pos[by]), d0 = prev ? prev.pos[fr] : ph.pos[fr], d1 = ph.pos[fr];
+  for (const sc of ph.screens) {
+    const [by, fr] = sc, ghost = isGhost(ph, sc), s = eMap(...fakeSpot(ph, sc)), d0 = prev ? prev.pos[fr] : ph.pos[fr], d1 = ph.pos[fr];
     const ang = Math.atan2(d1[1] - d0[1], d1[0] - d0[0]) + Math.PI / 2;
-    ex.strokeStyle = '#ff8c1a'; ex.lineWidth = 5; ex.beginPath();
-    ex.moveTo(s[0] - Math.cos(ang) * 1.8 * ES, s[1] - Math.sin(ang) * 1.8 * ES); ex.lineTo(s[0] + Math.cos(ang) * 1.8 * ES, s[1] + Math.sin(ang) * 1.8 * ES); ex.stroke();
+    ex.strokeStyle = ghost ? '#ffd9a8' : '#ff8c1a'; ex.lineWidth = 5; if (ghost) ex.setLineDash([6, 5]); ex.beginPath();
+    ex.moveTo(s[0] - Math.cos(ang) * 1.8 * ES, s[1] - Math.sin(ang) * 1.8 * ES); ex.lineTo(s[0] + Math.cos(ang) * 1.8 * ES, s[1] + Math.sin(ang) * 1.8 * ES); ex.stroke(); ex.setLineDash([]);
+    if (ghost) { ex.fillStyle = '#ffd9a8'; ex.font = `900 ${Math.round(ES * 1.3)}px system-ui`; ex.textAlign = 'center'; ex.textBaseline = 'middle'; ex.fillText('👻', s[0], s[1] - 2.4 * ES); }
   }
   for (let n = 1; n <= 5; n++) {
     const p = eMap(...ph.pos[n]);
@@ -2558,14 +2805,17 @@ function edDraw() {
 function edPos(e) { const r = EC.getBoundingClientRect(); return eInv((e.clientX - r.left) * EC.width / r.width, (e.clientY - r.top) * EC.height / r.height); }
 EC.addEventListener('pointerdown', e => {
   if (!ed) return; const c = edPos(e), ph = ed.phases[edSel];
-  if (edTool === 'draw' && edSel > 0) { edInk = [c]; EC.setPointerCapture(e.pointerId); e.preventDefault(); return; }   // setup step: always drag
+  if (edTool === 'draw' && edSel > 0) { edInk = [c]; edGuess = null; EC.setPointerCapture(e.pointerId); e.preventDefault(); return; }   // setup step: always drag
+  if (edTool === 'erase' && edSel > 0) { edErase(c); return; }
   let best = 0, bd = 3; for (let n = 1; n <= 5; n++) { const d = dist(c, ph.pos[n]); if (d < bd) { bd = d; best = n; } }
-  edDrag = best; if (best) EC.setPointerCapture(e.pointerId);
+  edDrag = best; edDragFrom = best ? [...ph.pos[best]] : null; if (best) EC.setPointerCapture(e.pointerId);
 });
 EC.addEventListener('pointermove', e => {
-  if (edInk) { const c = edPos(e); if (dist(c, edInk[edInk.length - 1]) > .25) { edInk.push(c); edDraw(); edDrawInk(); } return; }
+  if (edInk) { const c = edPos(e); if (dist(c, edInk[edInk.length - 1]) > .25) { edInk.push(c); edGuess = edInk.length > 3 ? edRead(edInk) : null; edDraw(); edDrawInk(); } return; }
   if (!edDrag) return; const c = edPos(e);
-  ed.phases[edSel].pos[edDrag] = [Math.round(clamp(c[0], -27.5, 27.5) * 2) / 2, Math.round(clamp(c[1], -3.5, 46.5) * 2) / 2];
+  const ph = ed.phases[edSel], np = [Math.round(clamp(c[0], -27.5, 27.5) * 2) / 2, Math.round(clamp(c[1], -3.5, 46.5) * 2) / 2];
+  ph.pos[edDrag] = np;
+  if (ph.via && ph.via[edDrag] && edDragFrom && dist(np, edDragFrom) > 6) { delete ph.via[edDrag]; if (!Object.keys(ph.via).length) delete ph.via; }   // dragged far away: the old curve no longer fits
   edDraw();
 });
 EC.addEventListener('pointerup', () => { if (edInk) { const pts = edInk; edInk = null; edApplyStroke(pts); edDraw(); return; } if (edDrag) { edDrag = 0; if (edSel) edAutoStep(edSel); edChanged(); } });
@@ -2582,7 +2832,11 @@ $('#edRevert').onclick = () => {
   if (!confirm(`Go back to ${opts} of ${ed.name}? Your changes here will be lost.`)) return;
   edLoad(orig ? normalizePlay(clone(orig)) : saved, edSel); edUndo = [];
 };
-$('#tweakBtn').onclick = () => { const k = locate(playTime).k; setUiMode('coach'); setCoachTab('draw'); edLoad(plays.find(q => q.id === curPlayId), playTime > 0 ? k : 0); };
+$('#tweakBtn').onclick = () => {
+  const k = locate(playTime).k, src = curPlayObj(); setUiMode('coach'); setCoachTab('draw');
+  if (src.free) { const q = clone(src); q.id = 'p' + Date.now(); q.name = 'Free play possession'; delete q.free; edLoad(q, playTime > 0 ? k : 0); toast('This possession is now a play you can change and save'); }
+  else edLoad(src, playTime > 0 ? k : 0);
+};
 $('#edPick').onchange = e => { const q = plays.find(x => x.id === e.target.value); if (q) edLoad(q); };
 $('#edShort').oninput = e => { ed.phases[edSel].short = e.target.value.trim(); if (play.phases[edSel]) play.phases[edSel].short = ed.phases[edSel].short; narr.k = -1; $$('#edPhases button')[edSel].lastChild.textContent = shortLabel(edSel, ed); };
 $('#edShort').onchange = () => edChanged();
@@ -2613,11 +2867,13 @@ const clampCourt = p => [clamp(p[0], -27.5, 27.5), clamp(p[1], -3.5, 46.5)];
 function describeStep(pl, k) {
   const a = pl.phases[k - 1], b = pl.phases[k]; if (!a || !b) return '';
   const out = [], scr = new Set(b.screens.map(s => s[0]));
-  for (const [by, fr] of b.screens) out.push(`${by} screens for ${fr}${fr === a.ball ? ' (ball screen)' : ''}.`);
+  for (const sc of b.screens) { const [by, fr] = sc;
+    if (isGhost(b, sc)) out.push(`${by} runs up like he’s screening for ${fr} – a GHOST screen, no contact – then ${dist(b.pos[by], RIM2) < 8 ? 'slips to the rim' : 'pops to the ' + spotName(b.pos[by])}.`);
+    else out.push(`${by} screens for ${fr}${fr === a.ball ? ' (ball screen)' : ''}.`); }
   for (let n = 1; n <= 5; n++) {
     if (scr.has(n) || dist(a.pos[n], b.pos[n]) < 2) continue;
-    const dribble = n === a.ball && n === b.ball;
-    out.push(`${n} ${dribble ? 'dribbles' : b.screens.some(s => s[1] === n) ? 'comes off it' : 'cuts'} to the ${spotName(b.pos[n])}.`);
+    const dribble = n === a.ball && n === b.ball, P = stepPath(pl, k, n), curved = P && P.L > dist(a.pos[n], b.pos[n]) * 1.15;
+    out.push(`${n} ${dribble ? 'dribbles' : b.screens.some(s => s[1] === n && !isGhost(b, s)) ? (curved ? 'curls off it' : 'comes off it') : curved ? 'curls' : 'cuts'} to the ${spotName(b.pos[n])}.`);
   }
   if (a.ball !== b.ball && !b.shot) out.push(b.lob ? `${a.ball} throws the lob to ${b.ball}.` : `${a.ball} passes to ${b.ball}.`);
   if (b.shot) out.push(`${b.ball} ${{ dunk: 'throws it down', layup: 'lays it in' }[finishOf(pl, k)] || 'shoots'}.`);
@@ -2625,7 +2881,7 @@ function describeStep(pl, k) {
 }
 function shortDescribe(pl, k) {
   const a = pl.phases[k - 1], b = pl.phases[k], out = [];
-  for (const [by, fr] of b.screens) out.push(`${by} screens for ${fr}`);
+  for (const sc of b.screens) out.push(isGhost(b, sc) ? `${sc[0]} ghosts ${sc[1]}` : `${sc[0]} screens for ${sc[1]}`);
   if (a.ball !== b.ball && !b.shot) out.push(b.lob ? `Lob to ${b.ball}!` : `${a.ball} passes to ${b.ball}`);
   if (b.shot) out.push(`${b.ball} ${{ dunk: 'dunks', layup: 'lays it in' }[finishOf(pl, k)] || 'shoots'}`);
   for (let n = 1; n <= 5; n++) {
@@ -2639,7 +2895,7 @@ function shortDescribe(pl, k) {
 // "is this the best way to run it?" – simple checks a coach would call out
 function stepTips(pl, k) {
   const tips = [], b = pl.phases[k], a = pl.phases[k - 1]; if (!b) return tips;
-  const scr = b.screens.flat();
+  const scr = b.screens.flatMap(x => [x[0], x[1]]);
   for (let i = 1; i <= 5; i++) for (let j = i + 1; j <= 5; j++) {
     const d = dist(b.pos[i], b.pos[j]);
     if (d < 7 && !(scr.includes(i) && scr.includes(j)) && !isOOB(b.pos[i]) && !isOOB(b.pos[j])) tips.push(`⚠️ ${i} and ${j} end up ${d.toFixed(0)} ft apart – one defender can guard both. Spread out (12–15 ft).`);
@@ -2654,21 +2910,38 @@ function stepTips(pl, k) {
   if (!tips.length && k >= 1) tips.push('✅ Good spacing on this step.');
   return tips;
 }
-let edTool = localStorage.getItem('piq_edtool') || 'draw', edInk = null;
+let edTool = localStorage.getItem('piq_edtool') || 'draw', edInk = null, edAct = 'auto', edGuess = null, edDragFrom = null;
+const ACT_HELP = {
+  auto: 'Start a line <b>on a player</b> and just draw: line = cut (curls stay curved) · squiggle = dribble · ball to a teammate = pass · line into a teammate = screen · run at a teammate and turn back = ghost screen · ball-handler to the rim = drive + layup · short flick at the rim = shot.',
+  cut: '<b>Cut:</b> draw from a player to where he goes. Curve it to curl around a screen – he runs exactly that path.',
+  dribble: '<b>Dribble:</b> draw from the ball-handler. He dribbles along your line – curve it to go around a screen.',
+  pass: '<b>Pass:</b> draw from the ball-handler to a teammate. End it near the rim for a lob.',
+  screen: '<b>Screen:</b> draw from the screener into the teammate he screens for.',
+  ghost: '<b>Ghost screen:</b> draw from the screener <b>at</b> the teammate, then away to where he pops (or to the rim to slip). No contact – the defense jumps a screen that never comes.',
+  shot: '<b>Shot:</b> draw a short line from the ball-handler toward the rim. Close in = layup, after a lob = dunk.',
+};
+function edHelp() {
+  const h = $('#edDrawHelp'); if (!h) return;
+  h.innerHTML = edTool === 'erase' ? '<b>Erase:</b> tap a player – everything he does in this step is undone.' : edTool === 'drag' ? '<b>Move:</b> drag a player to where he ends this step.'
+    : ed && edSel === 0 ? '<b>Setup:</b> drag everyone to their starting spots, then press <b>➕ Next step</b> and draw the action.' : ACT_HELP[edAct];
+}
 function setEdTool(t) {
   edTool = t; localStorage.setItem('piq_edtool', t);
   $$('#edTool button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  EC.style.cursor = t === 'draw' ? 'crosshair' : 'grab';
-  $('#edDrawHelp').style.display = t === 'draw' ? '' : 'none';
+  EC.style.cursor = t === 'draw' ? 'crosshair' : t === 'erase' ? 'pointer' : 'grab';
+  $('#edAct').style.opacity = t === 'draw' ? 1 : .5; edHelp();
 }
+function setEdAct(a) { edAct = a; $$('#edAct button').forEach(b => b.classList.toggle('on', b.dataset.a === a)); if (edTool !== 'draw') setEdTool('draw'); edHelp(); }
 $$('#edTool button').forEach(b => b.onclick = () => setEdTool(b.dataset.t));
+$$('#edAct button').forEach(b => b.onclick = () => setEdAct(b.dataset.a));
+setEdAct('auto');
 function edInsertStep() {
   const src = ed.phases[edSel];
   ed.phases.splice(edSel + 1, 0, { note: '', short: '', dur: 1.5, ball: src.ball, pos: clone(src.pos), screens: [], shot: false, lob: false, auto: true });
   edSel++;
 }
 $('#edNextStep').onclick = () => { if (!ed) return; edInsertStep(); edChanged(); toast(`Step ${edSel}: draw what happens next`); };
-$('#edClearStep').onclick = () => { if (!ed || !edSel) return; const a = ed.phases[edSel - 1], b = ed.phases[edSel]; b.pos = clone(a.pos); b.ball = a.ball; b.screens = []; b.shot = false; b.lob = false; b.auto = true; b.note = ''; b.short = ''; edChanged(); };
+$('#edClearStep').onclick = () => { if (!ed || !edSel) return; const a = ed.phases[edSel - 1], b = ed.phases[edSel]; b.pos = clone(a.pos); delete b.via; b.ball = a.ball; b.screens = []; b.shot = false; b.lob = false; b.auto = true; b.note = ''; b.short = ''; edChanged(); };
 function edAutoStep(k) {   // timing + words after a drawn change (only if the coach hasn't typed his own words)
   const a = ed.phases[k - 1], b = ed.phases[k]; if (!a || !b) return;
   if (!(b.auto || !b.note)) return;   // the coach wrote this step himself: leave his words and timing alone
@@ -2677,62 +2950,154 @@ function edAutoStep(k) {   // timing + words after a drawn change (only if the c
   b.note = describeStep(ed, k); b.short = shortDescribe(ed, k);
 }
 // read one stroke and turn it into a basketball action
+// smooth the hand-drawn line (resample every half foot, then average) so shaky lines and dribble zig-zags become one clean path
+function smoothStroke(pts, win) {
+  const r = [pts[0]]; let acc = 0;
+  for (let i = 1; i < pts.length; i++) { const d = dist(pts[i - 1], pts[i]); acc += d; if (acc >= .5) { r.push(pts[i]); acc = 0; } }
+  if (dist(r[r.length - 1], pts[pts.length - 1]) > .05) r.push(pts[pts.length - 1]);
+  if (r.length < 5) return r;
+  return r.map((p, i) => { if (i === 0 || i === r.length - 1) return p; let x = 0, y = 0, c = 0; for (let j = Math.max(0, i - win); j <= Math.min(r.length - 1, i + win); j++) { x += r[j][0]; y += r[j][1]; c++; } return [x / c, y / c]; });
+}
+function segDist(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1e-9, t = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2, 0, 1); return Math.hypot(a[0] + dx * t - p[0], a[1] + dy * t - p[1]); }
+function rdp(pts, eps) {   // keep only the corners that matter
+  if (pts.length < 3) return pts;
+  let md = 0, mi = 0; for (let i = 1; i < pts.length - 1; i++) { const d = segDist(pts[i], pts[0], pts[pts.length - 1]); if (d > md) { md = d; mi = i; } }
+  if (md < eps) return [pts[0], pts[pts.length - 1]];
+  return [...rdp(pts.slice(0, mi + 1), eps).slice(0, -1), ...rdp(pts.slice(mi), eps)];
+}
+// waypoints that reproduce the drawn curve from 'from' to 'to' (none if it's basically straight)
+function viaFor(sm, from, to) {
+  const line = [from, ...sm.slice(1, -1), to];
+  let dev = 0; for (const q of line) dev = Math.max(dev, segDist(q, from, to));
+  if (dev < 2) return null;
+  let eps = 1, pts; do { pts = rdp(line, eps).slice(1, -1).filter(q => dist(q, from) > 1.5 && dist(q, to) > 1.5); eps *= 1.4; } while (pts.length > 4);
+  return pts.length ? pts.map(r05) : null;
+}
+function edRead(pts) {   // what this stroke means – used live while drawing and when the finger lifts
+  if (edSel === 0) return { kind: 'setup' };
+  const a = ed.phases[edSel - 1], b = ed.phases[edSel];
+  const s0 = pts[0], e = pts[pts.length - 1];
+  let n = 0, bd = 3.4;
+  for (let i = 1; i <= 5; i++) { const d = Math.min(dist(s0, a.pos[i]), dist(s0, b.pos[i]) + .4); if (d < bd) { bd = d; n = i; } }
+  if (!n) return { err: 'Start your line on a player' };
+  let L = 0, turns = 0, lastAng = null;
+  for (let i = 1; i < pts.length; i++) L += dist(pts[i - 1], pts[i]);
+  const st = Math.max(1, Math.floor(pts.length / 24));
+  for (let i = st; i < pts.length; i += st) { const p0 = pts[i - st], p1 = pts[i]; if (dist(p0, p1) < .3) continue; const ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]); if (lastAng != null && Math.abs(angDiff(lastAng, ang)) > .9) turns++; lastAng = ang; }
+  const chord = dist(s0, e); if (chord < 1.5 && L < 3) return { err: 'Draw a longer line' };
+  const zig = turns >= 3, sm = smoothStroke(pts, zig ? 5 : 2);
+  let dev = 0; for (const q of sm) dev = Math.max(dev, segDist(q, s0, e));
+  const holder = b.ball === n || (a.ball === n && b.ball === n);
+  const startOf = i => (b.screens.some(x => x[0] === i) ? b.pos[i] : a.pos[i]);
+  const nearEnd = r => { let m = 0, md = r; for (let i = 1; i <= 5; i++) { if (i === n) continue; const d = Math.min(dist(e, b.pos[i]), dist(e, a.pos[i])); if (d < md) { md = d; m = i; } } return m; };
+  // ghost: the line runs at a teammate, then turns away from him
+  const ghostOf = (strict) => {
+    let best = null, bdd = strict ? 4.6 : 5.5; const N = sm.length;
+    for (let i = Math.floor(N * .12); i < Math.ceil(N * .9); i++) for (let j = 1; j <= 5; j++) {
+      if (j === n || isOOB(a.pos[j])) continue; const d = dist(sm[i], startOf(j)); if (d >= bdd) continue;
+      const pb = sm[Math.max(0, i - 4)], pa = sm[Math.min(N - 1, i + 4)], ang = Math.abs(angDiff(Math.atan2(sm[i][1] - pb[1], sm[i][0] - pb[0]), Math.atan2(pa[1] - sm[i][1], pa[0] - sm[i][0])));
+      if (strict && (ang < 1.3 || dist(e, startOf(j)) < 5)) continue;
+      bdd = d; best = { mate: j, at: sm[i] };
+    }
+    return best;
+  };
+  const D = dist(s0, RIM2), aim = ((e[0] - s0[0]) * (RIM2[0] - s0[0]) + (e[1] - s0[1]) * (RIM2[1] - s0[1])) / (Math.max(chord, .1) * Math.max(D, .1));
+  const shotLike = !zig && ((dist(e, RIM2) < 3.2 && D < 10) || (aim > .9 && chord > 1.2 && chord < D * .6));
+  const R = { n, holder, sm, zig, dev };
+  let kind = edAct;
+  if (kind === 'auto') {
+    const m = nearEnd(3.6), g = !holder && ghostOf(true);
+    if (holder && m && !zig && dev < 3) { kind = 'pass'; R.mate = m; }
+    else if (holder && shotLike) kind = 'shot';
+    else if (g) { kind = 'ghost'; Object.assign(R, g); }
+    else if (!holder && m && !isOOB(a.pos[m])) { kind = 'screen'; R.mate = m; }
+    else kind = holder ? 'dribble' : 'cut';
+  } else if (kind === 'pass') { if (!holder) return { err: `${n} doesn’t have the ball – start the pass on the ball-handler` }; R.mate = nearEnd(7); if (!R.mate) return { err: 'End the pass on a teammate' }; }
+  else if (kind === 'shot') { if (!holder) return { err: `${n} doesn’t have the ball` }; }
+  else if (kind === 'screen') { if (holder) return { err: 'The ball-handler can’t screen – pass first, or use Dribble' }; R.mate = nearEnd(7); if (!R.mate) return { err: 'End the screen on the teammate he screens for' }; }
+  else if (kind === 'ghost') { if (holder) return { err: 'The ball-handler can’t ghost screen' }; const g = ghostOf(false); if (g) Object.assign(R, g); else { R.mate = nearEnd(7); if (!R.mate) return { err: 'Run the line at a teammate, then away' }; R.at = e; } }
+  else if (kind === 'dribble') { if (!holder) return { err: `${n} doesn’t have the ball – use Cut` }; }
+  R.kind = kind;
+  const curve = dev >= 2 && !zig;
+  R.label = { pass: () => `${n} → pass to ${R.mate}`, shot: () => `${n} shoots`, screen: () => `${n} screens for ${R.mate}`, ghost: () => `${n} ghost screen for ${R.mate}`,
+    dribble: () => `${n} dribbles${curve ? ' (curved)' : ''}`, cut: () => `${n} ${curve ? 'curls' : 'cuts'}` }[kind]();
+  return R;
+}
 function edApplyStroke(pts) {
   if (pts.length < 2) return;
   if (edSel === 0) { if (ed.phases.length < 2) edInsertStep(); else edSel = 1; }
+  const R = edRead(pts); if (R.err) { toast(R.err); return; } if (R.kind === 'setup') return;
   let a = ed.phases[edSel - 1], b = ed.phases[edSel];
-  const s = pts[0], e = pts[pts.length - 1];
-  let n = 0, bd = 3.4;
-  for (let i = 1; i <= 5; i++) { const d = Math.min(dist(s, a.pos[i]), dist(s, b.pos[i]) + .4); if (d < bd) { bd = d; n = i; } }
-  if (!n) { toast('Start your line on a player'); return; }
-  let L = 0, turns = 0, lastAng = null;
-  for (let i = 1; i < pts.length; i++) { L += dist(pts[i - 1], pts[i]); }
-  const step = Math.max(1, Math.floor(pts.length / 24));
-  for (let i = step; i < pts.length; i += step) { const p0 = pts[i - step], p1 = pts[i]; if (dist(p0, p1) < .3) continue; const ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]); if (lastAng != null && Math.abs(angDiff(lastAng, ang)) > .9) turns++; lastAng = ang; }
-  const chord = dist(s, e); if (chord < 1.5 && L < 3) return;
-  const squiggle = turns >= 3 || L / Math.max(chord, .1) > 1.45;
-  const holder = b.ball === n || (a.ball === n && b.ball === n);
-  let mate = 0, md = 3.6;
-  for (let i = 1; i <= 5; i++) { if (i === n) continue; const d = Math.min(dist(e, b.pos[i]), dist(e, a.pos[i])); if (d < md) { md = d; mate = i; } }
+  const { n, holder, sm, kind } = R, e = pts[pts.length - 1];
+  const setVia = (ph, v) => { if (v && v.length) { ph.via = ph.via || {}; ph.via[n] = v; } else if (ph.via) { delete ph.via[n]; if (!Object.keys(ph.via).length) delete ph.via; } };
   const startOf = i => (b.screens.some(x => x[0] === i) ? b.pos[i] : a.pos[i]);
   let said = '';
-  if (holder && mate && !squiggle) {   // ---- PASS
+  if (kind === 'pass') {
+    const mate = R.mate;
     if (a.ball !== b.ball && b.ball !== n) { edInsertStep(); a = ed.phases[edSel - 1]; b = ed.phases[edSel]; }
     if (b.shot) { toast('This step already ends in a shot – press Next step first'); return; }
     if (a.ball !== n && b.ball === n) { edInsertStep(); a = ed.phases[edSel - 1]; b = ed.phases[edSel]; }   // he caught it this step: pass happens next step
     b.ball = mate; b.lob = dist(b.pos[mate], RIM2) < 8 && dist(a.pos[mate], b.pos[mate]) > 4;
     said = b.lob ? `Lob from ${n} to ${mate}` : `${n} passes to ${mate}`;
-  }
-  // a shot is a short flick toward the rim (or any line to the rim from close in); a long line all the way to the rim is a drive
-  const D = dist(s, RIM2), aim = ((e[0] - s[0]) * (RIM2[0] - s[0]) + (e[1] - s[1]) * (RIM2[1] - s[1])) / (Math.max(chord, .1) * Math.max(D, .1));
-  const shotStroke = holder && !squiggle && ((dist(e, RIM2) < 3.2 && D < 10) || (aim > .9 && chord > 1.2 && chord < D * .6));
-  if (said) {}
-  else if (shotStroke) {   // ---- SHOT
+  } else if (kind === 'shot') {
     if (b.ball !== n) { toast(`${n} doesn’t have the ball in this step`); return; }
     if (a.ball !== b.ball) { edInsertStep(); a = ed.phases[edSel - 1]; b = ed.phases[edSel]; }
     b.shot = true; said = `${n} ${{ dunk: 'dunks', layup: 'lays it in' }[finishOf(ed, edSel)] || 'shoots'}`;
-  } else if (!holder && mate && !isOOB(a.pos[mate])) {   // ---- SCREEN: a line that runs into a teammate
-    const mp = startOf(mate), from = a.pos[n], d = dist(from, mp) || 1;
+  } else if (kind === 'screen') {   // a line that runs into a teammate: stand next to him on the side he came from
+    const mate = R.mate, mp = startOf(mate), from = sm.length > 3 ? sm[Math.max(0, sm.length - 4)] : a.pos[n], d = dist(from, mp) || 1;
     b.pos[n] = r05([mp[0] + (from[0] - mp[0]) / d * 2.4, mp[1] + (from[1] - mp[1]) / d * 2.4]);
+    setVia(b, viaFor(sm, a.pos[n], b.pos[n]));
     b.screens = b.screens.filter(x => x[0] !== n); b.screens.push([n, mate]);
     said = `${n} screens for ${mate}${mate === a.ball ? ' (ball screen)' : ''}`;
-  } else {   // ---- CUT or DRIBBLE: snap the end to a real spot on the floor
+  } else if (kind === 'ghost') {   // run at him like a screen, then pop/slip to where the line ends
+    const mate = R.mate, mp = startOf(mate), i = sm.findIndex(q => q === R.at), from = sm[Math.max(0, (i < 0 ? sm.length : i) - 4)] || a.pos[n], d = dist(from, mp) || 1;
+    const fake = r05([mp[0] + (from[0] - mp[0]) / d * 2.6, mp[1] + (from[1] - mp[1]) / d * 2.6]);
+    let end; if (dist(e, mp) < 4) { const u = dist(fake, a.pos[n]) || 1; end = r05(clampCourt([fake[0] + (a.pos[n][0] - fake[0]) / u * 7, fake[1] + (a.pos[n][1] - fake[1]) / u * 7])); }
+    else { const sp = nearSpot(e); end = sp ? [sp[1], sp[2]] : r05(clampCourt(e)); }
+    b.pos[n] = end; setVia(b, [fake]);
+    b.screens = b.screens.filter(x => x[0] !== n); b.screens.push([n, mate, 'ghost']);
+    said = `${n} ghost screen for ${mate}, ${dist(end, RIM2) < 8 ? 'slips to the rim' : 'pops'}`;
+  } else {   // CUT or DRIBBLE: snap the end to a real spot on the floor, keep the curve
     const sp = nearSpot(e), end = sp ? [sp[1], sp[2]] : r05(clampCourt(e));
     if (holder && b.ball !== n) { toast(`${n} passed it already this step – press Next step`); return; }
     b.pos[n] = end; b.screens = b.screens.filter(x => x[0] !== n);
+    setVia(b, viaFor(sm, a.pos[n], end));
+    const curved = !!(b.via && b.via[n]);
     if (holder && dist(end, RIM2) < 4) {   // drive all the way: finish next step
-      b.pos[n] = r05([end[0] * .6, Math.max(end[1], 6.5)]); edAutoStep(edSel); edInsertStep(); ed.phases[edSel].shot = true;
+      b.pos[n] = r05([end[0] * .6, Math.max(end[1], 6.5)]); setVia(b, viaFor(sm, a.pos[n], b.pos[n])); edAutoStep(edSel); edInsertStep(); ed.phases[edSel].shot = true;
       said = `${n} drives and finishes`;
-    } else said = `${n} ${holder ? 'dribbles' : 'cuts'} to the ${sp ? sp[0] : spotName(end)}`;
+    } else said = `${n} ${holder ? 'dribbles' : curved ? 'curls' : 'cuts'} to the ${sp ? sp[0] : spotName(end)}`;
   }
   edAutoStep(edSel);
   toast('✓ ' + said.replace(/the the /g, 'the '), 1600);
   edChanged();
 }
+// erase: undo everything one player does in this step
+function edErase(c) {
+  const a = ed.phases[edSel - 1], b = ed.phases[edSel];
+  let n = 0, bd = 3.4; for (let i = 1; i <= 5; i++) { const d = Math.min(dist(c, b.pos[i]), dist(c, a.pos[i])); if (d < bd) { bd = d; n = i; } }
+  if (!n) { toast('Tap a player to erase what he does this step'); return; }
+  b.pos[n] = [...a.pos[n]]; if (b.via) { delete b.via[n]; if (!Object.keys(b.via).length) delete b.via; }
+  b.screens = b.screens.filter(x => x[0] !== n && x[1] !== n);
+  if (b.ball === n && a.ball !== n) { b.ball = a.ball; b.lob = false; }
+  if (b.shot && b.ball === n) { b.shot = false; delete b.finish; }
+  b.auto = true; edAutoStep(edSel); toast(`🧽 Erased ${n}'s move this step`, 1400); edChanged();
+}
+const INK = { pass: '#ffe14d', shot: '#ff7a4d', screen: '#ff9a2e', ghost: '#ffd9a8', dribble: '#bfe9ff', cut: '#ffffff' };
 function edDrawInk() {
   if (!edInk || edInk.length < 2) return;
-  ex.save(); ex.strokeStyle = 'rgba(255,255,255,.9)'; ex.lineWidth = 4; ex.lineCap = ex.lineJoin = 'round'; ex.shadowColor = 'rgba(0,0,0,.4)'; ex.shadowBlur = 4;
-  ex.beginPath(); edInk.forEach((p, i) => { const q = eMap(...p); i ? ex.lineTo(q[0], q[1]) : ex.moveTo(q[0], q[1]); }); ex.stroke(); ex.restore();
+  const g = edGuess, col = g && !g.err ? INK[g.kind] || '#fff' : g && g.err ? '#ff8a8a' : '#fff';
+  ex.save(); ex.strokeStyle = col; ex.globalAlpha = .92; ex.lineWidth = 4; ex.lineCap = ex.lineJoin = 'round'; ex.shadowColor = 'rgba(0,0,0,.4)'; ex.shadowBlur = 4;
+  if (g && (g.kind === 'pass' || g.kind === 'ghost')) ex.setLineDash([10, 7]);
+  ex.beginPath(); edInk.forEach((p, i) => { const q = eMap(...p); i ? ex.lineTo(q[0], q[1]) : ex.moveTo(q[0], q[1]); }); ex.stroke(); ex.setLineDash([]);
+  if (g && (g.label || g.err)) {   // live read: what PlayIQ will make of this line
+    const txt = g.err || g.label, q = eMap(...edInk[edInk.length - 1]);
+    ex.shadowBlur = 0; ex.globalAlpha = 1; ex.font = `800 ${Math.round(ES * 1.25)}px system-ui`;
+    const w = ex.measureText(txt).width + 16, h = ES * 2.1, x = clamp(q[0] + 14, 4, EC.width - w - 4), y = clamp(q[1] - h - 12, 4, EC.height - h - 4);
+    ex.fillStyle = 'rgba(10,20,17,.86)'; ex.beginPath(); ex.roundRect ? ex.roundRect(x, y, w, h, 8) : ex.rect(x, y, w, h); ex.fill();
+    ex.fillStyle = g.err ? '#ffb3b3' : col; ex.textAlign = 'left'; ex.textBaseline = 'middle'; ex.fillText(txt, x + 8, y + h / 2 + 1);
+  }
+  ex.restore();
 }
 function renderEdTips() {
   if (!ed) return;
@@ -2773,7 +3138,7 @@ $('#edFinish').onchange = e => { const v = e.target.value; if (v) ed.phases[edSe
 $('#edScrAdd').onclick = () => { const a = +$('#edScrBy').value, b = +$('#edScrFor').value; if (a === b) return; ed.phases[edSel].screens.push([a, b]); edChanged(); };
 $('#edAddPh').onclick = () => { const src = ed.phases[edSel]; ed.phases.splice(edSel + 1, 0, { note: '', dur: 1.5, ball: src.ball, pos: clone(src.pos), screens: [], shot: false }); edSel++; edChanged(); };
 $('#edDelPh').onclick = () => { if (edSel === 0) { toast('The setup step can\'t be deleted.'); return; } ed.phases.splice(edSel, 1); edSel--; normalizePlay(ed); edChanged(); };
-$('#edLoadCur').onclick = () => edLoad(plays.find(p => p.id === curPlayId));
+$('#edLoadCur').onclick = () => edLoad(curPlayId === 'free' ? plays[0] : curPlayObj());
 $('#edNew').onclick = () => edLoad({ id: 'p' + Date.now(), name: 'New Play', desc: '', phases: [{ note: 'Setup', ball: 1, pos: { 1: [0, 30], 2: [17, 22], 3: [-17, 22], 4: [8, 8], 5: [-8, 8] } }] });
 $('#edSave').onclick = () => {
   ed.name = ed.name.trim() || 'Untitled'; delete ed.placeholder; ed.edited = true;
@@ -2875,8 +3240,8 @@ function applyTeam(d) {
   try {
     if (x.plays && x.plays !== localStorage.getItem('bps_plays')) {
       localStorage.setItem('bps_plays', x.plays); plays = loadPlays();
-      if (!plays.some(p => p.id === curPlayId)) curPlayId = plays[0].id;
-      if (!edPreviewing && !playing && mode === 'watch' && !game) setPlay(clone(plays.find(p => p.id === curPlayId)));
+      if (curPlayId !== 'free' && !plays.some(p => p.id === curPlayId)) curPlayId = plays[0].id;
+      if (!edPreviewing && !playing && mode === 'watch' && !game) setPlay(clone(curPlayObj()));
       renderPlayList(); renderYou();
     }
     if (x.gamelog && x.gamelog !== localStorage.getItem('piq_gamelog')) { localStorage.setItem('piq_gamelog', x.gamelog); renderCoachBox(); if (typeof renderGames === 'function' && coachTab === 'games') renderGames(); }
@@ -3077,6 +3442,34 @@ document.addEventListener('click', () => $('#userMenu').style.display = 'none');
 $('#umOut').onclick = signOut;
 $('#umTour').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player');
 $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player');
+// ---------------------------------------------------------------------------
+// Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
+// ---------------------------------------------------------------------------
+const NOTES_V = '2026-12-07';
+const PATCH_NOTES = [
+  { v: '2026-12-07', title: 'Drawing upgrade + Free play', items: [
+    ['🌀', '<b>Curves stay curved.</b> Draw a curl, a banana cut or a dribble around a screen – the player now runs exactly that path instead of a straight line. Works on the 3D court, the 2D whiteboard and the drawing board.'],
+    ['👻', '<b>Ghost screens.</b> Draw a line <i>at</i> a teammate and then away – the screener fakes the screen and pops (or slips to the rim if you end it there). No contact, and the defender jumps a screen that never comes. Shown as a dashed screen with a G. Michigan’s opening ghost now plays this way.'],
+    ['🧰', '<b>Action buttons.</b> New row under Draw: Auto · Cut · Dribble · Pass · Screen · Ghost · Shot, with the clipboard symbol for each. Leave it on Auto and PlayIQ reads your line, or pick one to say exactly what you mean.'],
+    ['👀', '<b>Live preview.</b> While you draw, a label at your finger says what the line will become (e.g. “2 ghost screen for 1”), and the line changes color – yellow pass, orange screen, red if it can’t work. Lift your finger only when it says what you want.'],
+    ['🧽', '<b>Erase tool.</b> Tap a player to undo everything he does in that step (his move, his screen, the pass to him).'],
+    ['🎲', '<b>Free play.</b> New card at the top of Watch. No set play – each possession the defense gets its own habits (who overplays, who helps, how the big guards a ball screen) and the offense reads it: back-doors, drive & kick, dump-offs, pick & roll reads (drop / hedge / under), give & go, ghost screens, ball reversal. Different every time – tap <b>🎲 New possession</b>. Defenders call out DENY! and HELP! so players learn the cue.'],
+    ['💾', '<b>Keep a good one.</b> Like a Free play possession? Press ✏️ Change this play and it opens in the drawing board as a play you can edit and save.'],
+  ] },
+  { v: '2026-12-05', title: 'Finishes & counters', items: [
+    ['🏀', 'Real layups (off the glass) and dunks, and shots that drop through the net and bounce.'],
+    ['📋', 'Michigan counters: Pop, Post and Ball screen (placeholders until Coach P confirms).'],
+    ['☁️', 'Accounts and team data sync across devices.'],
+  ] },
+];
+function showNotes() {
+  localStorage.setItem('piq_notes_seen', NOTES_V); $('#newsDot').style.display = 'none';
+  openModal(`<div class="notes"><h2 style="margin:0 0 2px">✨ What’s new in PlayIQ</h2><div class="ver">Patch notes – newest first</div>${PATCH_NOTES.map(n => `<h3>${escapeHtml(n.title)} <span class="ver">· ${n.v}</span></h3><ul style="list-style:none;padding:0">${n.items.map(([i, t]) => `<li>${i} ${t}</li>`).join('')}</ul>`).join('')}<div class="row" style="margin-top:14px"><button class="btn pri" id="notesOk">Got it</button></div></div>`);
+  $('#notesOk').onclick = closeModal;
+}
+$('#newsBtn').onclick = showNotes;
+if (localStorage.getItem('piq_notes_seen') !== NOTES_V) $('#newsDot').style.display = 'block';
+
 $('#umPass').onclick = () => {
   openModal(`<h2>Change password</h2><p class="sub">Pick something easy to remember.</p>
     <div class="authcard" style="width:auto;box-shadow:none;border:0;padding:0;background:none">
@@ -3119,7 +3512,7 @@ function renderYou() {
   const box = $('#youBox'); if (!box) return;
   renderCoachBox();
   if (!me || me.role === 'coach') { box.innerHTML = me ? `<div class="you"><span class="badge">C</span><div><b>${escapeHtml(me.name)}</b><small>Set up your team in the Coach tab.</small></div></div>` : ''; return; }
-  const p = plays.find(q => q.id === curPlayId) || plays[0], pr = playProgress(p), pos = POS[selPos];
+  const p = curPlayObj(), pr = playProgress(p), pos = POS[selPos];
   let next, act;
   if (!pr.watched) { next = `Watch <b>${escapeHtml(p.name)}</b> all the way through`; act = 'watch'; }
   else if (pr.best == null) { next = `Practice <b>${escapeHtml(p.name)}</b> as the ${selPos} at Walk speed`; act = 'practice'; }
@@ -3364,7 +3757,7 @@ setTimeout(maybeDimHint, 1500);
 setQualMode(qualMode);
 try { renderer.compile(scene, camera); } catch (e) {}
 frame();
-window.__piq = { renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; } };
+window.__piq = { renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree };
 </script>
 </body>
 </html>
