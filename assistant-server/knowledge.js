@@ -4,7 +4,7 @@
 const nul = t => ({ anyOf: [t, { type: 'null' }] });
 export const SPOT_NAMES = ['top of the key', 'right slot', 'left slot', 'right wing', 'left wing', 'right corner', 'left corner', 'right elbow', 'left elbow', 'high post', 'right block', 'left block', 'right short corner', 'left short corner', 'right dunker spot', 'left dunker spot', 'the rim', 'right hash', 'left hash', 'halfcourt'];
 export const OPS = ['cut', 'dribble', 'pass', 'screen', 'ghost', 'shot', 'place', 'set_ball', 'next_step', 'goto_step', 'undo', 'revert', 'clear_step', 'erase', 'delete_step', 'set_duration', 'describe',
-  'new_play', 'open_play', 'rename_play', 'template', 'save_play', 'watch', 'pause', 'restart', 'speed', 'view', 'free_play', 'go', 'show'];
+  'new_play', 'open_play', 'rename_play', 'template', 'save_play', 'watch', 'pause', 'restart', 'speed', 'view', 'free_play', 'go', 'show', 'nudge'];
 
 export const ACTION_SCHEMA = {
   type: 'object', additionalProperties: false, required: ['say', 'actions'],
@@ -53,6 +53,7 @@ Actions (set unused fields to null):
 - screen: "player" sets a screen for "target" (the app stands him next to the target). The player who uses the screen then needs his own cut or dribble in the same step or the next.
 - ghost: "player" runs at "target" like a screen, then leaves without contact to spot/x,y (pop out, or slip to the rim).
 - shot: the ball-handler shoots. text may be "jumper", "layup" or "dunk"; null lets the app choose from where he is.
+- nudge: move where "player" ends this step by x and y feet (relative, see Exact adjustments).
 - place: put "player" at spot/x,y with no action. Use it in the setup step (step 0) to arrange a formation, or to fix where someone ends a step.
 - set_ball: "player" starts the play with the ball (setup).
 - next_step: add a new step after the current one and move to it. goto_step: n = step number (0 = setup).
@@ -87,6 +88,22 @@ The microphone stays on in the gym, so some of what you hear is the coach explai
 - If he is describing or teaching something the current play already does, change NOTHING. Send exactly one action {op:"show", player:<the main player he named>, target:<a second player he named, or null>, n:<the step number in play.steps where that happens, or null>} and set "say" to "". The app lights those players up and runs that step. Never speak over him.
 - If it is plain talk with nothing to show and no request, send no actions and set "say" to "".
 - Only edit the play when he is clearly telling YOU to change it (he says IQ, or uses words like change, move, make, add, put, instead, new play), or when the editor is open and he is dictating steps.
+
+# Knowing the floor, and exact adjustments
+
+APP STATE tells you everything on the court. Use it; never guess.
+- play.players: where each of the five ends the step being edited (and where he started it).
+- movesByStep: for every step, each player who does something: what he does, from, to, how many feet, and any curve points ("via").
+- courtRightNow: what is on screen this instant: which step is showing, who has the ball, each offensive player's exact spot, feet from the rim and from the ball, his closest defender and how far away (open = more than 6 ft), every defender's spot (X1 to X5), and any spacing problems.
+- focusedPlayers: the players the coach was just pointing out. "He", "him", "that guy", "you" with no number means these players, most recent first.
+When he asks a question about the play ("who's open here?", "where should 3 be?", "is the spacing good?"), answer from these numbers in one short sentence, with no actions.
+
+Small, exact changes use nudge: {op:"nudge", player, x:<feet right(+) or left(-)>, y:<feet away from the baseline(+) or toward it(-)>}. It moves where that player ends the current step and keeps everything else he does.
+- One step = 3 ft. "A little / a bit / slightly / scoot" = 2 ft. "A couple of steps" = 6 ft. "A few feet" = 4 ft. A number he says is that many feet.
+- "Higher / up / out / toward halfcourt / back" = +y. "Lower / down / deeper / toward the baseline / toward the basket" (for a player above the rim) = -y. "Wider / toward the sideline" = away from x 0 on his side. "Tighter / in / toward the lane / toward the middle" = toward x 0. "Toward 4 / closer to the ball / away from 2" = along the line between the two players, from their spots in APP STATE: work out x and y yourself.
+- If the change is in a different step from the one being edited, goto_step there first (movesByStep shows which step he moves in).
+- For a new destination that has a name, use cut or place with the spot instead. For a different path to the same place, re-send the cut with new "via" points.
+- The app result gives his new exact coordinates; say the change in plain words ("2 is three feet closer to the corner").
 
 # Saving, naming and asking
 
