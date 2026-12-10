@@ -4353,7 +4353,7 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Auto-update: version.txt holds the newest build. A page left open on an older one reloads itself – at once if nobody is in
 // the middle of something, otherwise as soon as they finish (or come back to the tab).
-const BUILD = '2026-12-10y';
+const BUILD = '2026-12-10z';
 { let newer = false;
   const busyNow = () => !!game || mode === 'run' || mode === 'countdown' || ai.busy || ai.live || (ed && uiMode === 'coach' && coachTab === 'draw') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || !!document.querySelector('.modal.show,.modal[open]');
   const go = () => { if (!newer || busyNow()) return; try { sessionStorage.setItem('piq_updated', '1'); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
@@ -4364,7 +4364,7 @@ const BUILD = '2026-12-10y';
 }
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-10y';
+const NOTES_V = '2026-12-10z';
 const PATCH_NOTES = [
   { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
     ['🏀', '<b>Smoother ball, smoother app.</b> The ball no longer trails the hand or pops when it is caught, and the court now does less work each frame so it runs better on slower laptops.'],
@@ -4921,7 +4921,7 @@ function teachParse(text) {
 // what one player does in one step, in plain words
 function stepDoes(pl, k, n) {
   const a = pl.phases[k - 1], b = pl.phases[k]; if (!a || !b) return '';
-  const d = dist(a.pos[n], b.pos[n]), sc = b.screens.find(z => z[0] === n), spot = spotName(b.pos[n]);
+  const d = dist(a.pos[n], b.pos[n]), sc = b.screens.find(z => z[0] === n), spot = String(spotName(b.pos[n])).replace(/^the /i, '');
   if (sc) return `${n} screens for ${sc[1]}`;
   if (a.ball === n && b.ball !== n) return `${n} passes to ${b.ball}`;
   if (b.ball === n && a.ball !== n) return d > 2 ? `${n} cuts to the ${spot} and catches` : `${n} catches`;
@@ -4993,7 +4993,7 @@ function teachShow(who, k, why, kTo) {   // light them up and, when we can, run 
     playTime = Math.max(0, cum[k] + .001); hold.k = -1; resetFigures(); playing = true; updatePlayBtn(); teach.stopAt = stepEnd(kTo); teach.until = elapsed + Math.max(8, dur / Math.max(.3, pace) + 5);
     const parts = []; for (let q = k; q <= kTo; q++) for (const n of who.length ? who : [...focus]) { const d = stepDoes(play, q, n); if (d && !parts.includes(d)) parts.push(d); }
     said = (kTo > k ? `Steps ${k}–${kTo}: ` : `Step ${k}: `) + (parts.slice(0, 3).join(' · ') || play.phases[k].short || shortLabel(k, play) || play.phases[k].note);
-  } else if (k === 0 && who.length) said = who.map(n => `${n} starts at the ${spotName(play.phases[0].pos[n])}`).slice(0, 2).join(' · ');
+  } else if (k === 0 && who.length) said = who.map(n => `${n} starts at the ${String(spotName(play.phases[0].pos[n])).replace(/^the /i, '')}`).slice(0, 2).join(' · ');
   orb.flash('done', 700); aiMsg('a', escapeHtml(why || said));
   return said;
 }
