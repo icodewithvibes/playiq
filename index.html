@@ -2006,7 +2006,7 @@ function updateTalk(k, u, ph, holder, on) {
       if (ph.lob && u < .7) { let best = 0, bd = 1e9; for (let n = 1; n <= 5; n++) { if (n === ph.ball || say[n]) continue; const d = dist(defP[n] || [0, 30], BASKET); if (d < bd) { bd = d; best = n; } } if (best) say[best] = 'HELP!'; }
     }
   }
-  for (let n = 1; n <= 5; n++) if (on && defF[n].bumpT != null && elapsed - defF[n].bumpT < 1.2) say[n] = '😤';
+  for (let n = 1; n <= 5; n++) if (on && defF[n].bumpT != null && elapsed - defF[n].bumpT < 1.2) say[n] = 'OOF!';
   if (on && k >= 1 && ph.dfx) for (const n in ph.dfx) { const f = ph.dfx[n]; if (f === 'help' && u > .25 && u < .9) say[n] = 'HELP!'; else if (f === 'deny' && u < .6 && !say[n]) say[n] = 'DENY!'; }
   for (let n = 1; n <= 5; n++) {
     const f = defF[n];
@@ -2953,6 +2953,54 @@ function renderPaces() {
   setPace(pace);
 }
 const ICONS = {
+  play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>',
+  pause: '<path d="M8 5v14M16 5v14" stroke-width="3"/>',
+  replay: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
+  prev: '<path d="M19 5v14L9 12z" fill="currentColor"/><path d="M5 5v14"/>',
+  next: '<path d="M5 5v14l10-7z" fill="currentColor"/><path d="M19 5v14"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
+  warn: '<path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5"/><path d="M12 17.5v.01"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  eraser: '<path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L11 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  ball: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3v18"/><path d="M5.6 5.6c3 2.6 3 10.2 0 12.8"/><path d="M18.4 5.6c-3 2.6-3 10.2 0 12.8"/>',
+  board: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 9 2.4 2.4m0-2.4L9 11.4"/><circle cx="14.5" cy="15.5" r="1.6"/><path d="M11.5 12.5 13 14"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9"/><path d="m16 7 3 3"/>',
+  tap: '<path d="M9 12V5a1.5 1.5 0 0 1 3 0v6"/><path d="M12 10V9a1.5 1.5 0 0 1 3 0v2"/><path d="M15 11a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-1a5 5 0 0 1-4-2l-3-4.5a1.5 1.5 0 0 1 2.4-1.7L9 14.5"/>',
+  megaphone: '<path d="M3 10v4l11 4V6z"/><path d="M17 9a4 4 0 0 1 0 6"/><path d="M6 15v3a2 2 0 0 0 4 0v-1.5"/>',
+  thumb: '<path d="M7 10v11H4V10z"/><path d="m7 10 4-7a2.5 2.5 0 0 1 2.5 2.5V9h5a2 2 0 0 1 2 2.4l-1.3 7a2 2 0 0 1-2 1.600H7"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13"/>',
+  logout: '<path d="M10 4H5v16h5"/><path d="m14 8 4 4-4 4"/><path d="M18 12H9"/>',
+  burst: '<path d="m12 2 2.2 5.6L20 6l-2.6 5 4.600 3-5.600 1 .6 6-5-3.200L7 21l.6-6L2 14l4.600-3L4 6l5.800 1.600z"/>',
+  map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  ghost: '<path d="M5 21V10a7 7 0 0 1 14 0v11l-2.300-2-2.400 2-2.300-2-2.300 2-2.400-2z"/><path d="M9.5 10v.01M14.5 10v.01"/>',
+  hand: '<path d="M8 13V5.500a1.500 1.500 0 0 1 3 0V11"/><path d="M11 11V4a1.500 1.500 0 0 1 3 0v7"/><path d="M14 11V5.500a1.500 1.500 0 0 1 3 0V13"/><path d="M17 9.500a1.500 1.500 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.500L4 15a1.600 1.600 0 0 1 2.600-1.800L8 15"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.700a3.500 3.500 0 0 1 0 6.600"/><path d="M18 14.500a6.500 6.500 0 0 1 3.500 5.500"/>',
+  chart: '<path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
+  folder: '<path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  sweep: '<path d="m19 3-8 8"/><path d="m8 10 6 6-3 5H4l-1-6z"/><path d="m7 21 2-4"/>',
+  clapper: '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="m3 9 1.500-5L21 6l-1 3"/><path d="m8 5 1 4M13 5.500l1 3.500"/>',
+  camera: '<rect x="2" y="7" width="13" height="10" rx="2"/><path d="m15 11 6-3v8l-6-3"/>',
+  tv: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8"/><path d="m9 3 3 3 3-3"/>',
+  runner: '<circle cx="14" cy="4.5" r="2"/><path d="m7 21 3-6-2-3 3-4 3 2 3 1"/><path d="m11 8-4 1-2 3"/><path d="m10 15 4 2 1 4"/>',
+  gradcap: '<path d="M2 9 12 4l10 5-10 5z"/><path d="M6 11.500V16c0 1.500 3 3 6 3s6-1.500 6-3v-4.500"/><path d="M22 9v6"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  flame: '<path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-9-2 1.500-3 3.500-3 5-1.200-.8-2-2-2-3.500C7.500 9.500 5 12 5 15a7 7 0 0 0 7 7z"/>',
+  trophy: '<path d="M8 4h8v6a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a4 4 0 0 0 4 4"/><path d="M16 6h4v1a4 4 0 0 1-4 4"/><path d="M12 14v4"/><path d="M8 21h8"/>',
+  bulb: '<path d="M9 18h6"/><path d="M10 21h4"/><path d="M8.500 14a6 6 0 1 1 7 0c-.6.5-1 1.200-1 2h-5c0-.8-.4-1.500-1-2z"/>',
+  checkc: '<circle cx="12" cy="12" r="9"/><path d="m8 12.500 2.800 2.800L16 9.500"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+  arrowsh: '<path d="M3 12h18"/><path d="m7 8-4 4 4 4"/><path d="m17 8 4 4-4 4"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  folders: '<path d="M7 7V5a2 2 0 0 1 2-2h3l2 2h5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-1"/><path d="M3 9a2 2 0 0 1 2-2h3l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  chip: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4z"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  gamepad: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.500 12.500h3"/><path d="M15.500 11.500v.01M18 13.500v.01"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  curve: '<path d="M4 19C6 9 10 5 20 5"/><path d="m15 2 5 3-3 5"/>',
+  sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  save: '<path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v5h7V3"/><path d="M8 21v-7h8v7"/>',
+  cloud: '<path d="M7 18a4.500 4.500 0 0 1-.5-9A6 6 0 0 1 18 10.500a3.800 3.800 0 0 1-.5 7.500z"/>',
+  speak: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M17 7a4 4 0 0 1 0 6"/><path d="M19.500 4.500a7.500 7.500 0 0 1 0 11"/>',
   mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
   zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
   up: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
@@ -2971,6 +3019,23 @@ const ICONS = {
   undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>',
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+// No emoji anywhere: every pictograph in the page is swapped for one of our own line icons, including text added later.
+const EMO = { '❚❚': 'pause', '▶': 'play', '↺': 'replay', '⏮': 'prev', '⏭': 'next', '✏': 'pencil', '✓': 'check', '✗': 'x', '✕': 'x', '⚠': 'warn', '🎲': 'dice', '🎯': 'target', '🧽': 'eraser', '➕': 'plus', '🏀': 'ball', '📋': 'board', '🔑': 'key', '✨': 'sparkles',
+  '👆': 'tap', '📣': 'megaphone', '💪': 'thumb', '📚': 'book', '🚪': 'logout', '😤': 'burst', '🗺': 'map', '👻': 'ghost', '🎙': 'mic', '🐢': 'gauge', '👋': 'hand', '👥': 'users', '📊': 'chart', '📁': 'folder', '✋': 'hand', '↶': 'undo', '🧹': 'sweep', '🎬': 'clapper', '🎥': 'camera',
+  '📺': 'tv', '🏃': 'runner', '🖐': 'hand', '🎓': 'gradcap', '🔍': 'search', '🔥': 'flame', '🏆': 'trophy', '💡': 'bulb', '✅': 'checkc', '🤸': 'runner', '🧊': 'layers', '↔': 'arrowsh', '💬': 'chat', '🗂': 'folders', '🧠': 'chip', '🕹': 'gamepad', '🔒': 'lock', '🌀': 'curve', '🧰': 'sliders', '👀': 'eye', '💾': 'save', '☁': 'cloud', '🗣': 'speak' };
+const EMO_SRC = '(' + Object.keys(EMO).sort((a, b) => b.length - a.length).join('|') + ')\\uFE0F?', EMO_RE = new RegExp(EMO_SRC, 'gu'), EMO_ANY = /[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF\u23E9-\u23FA]\uFE0F?\s?/gu;
+function deEmoji(root) {
+  const list = []; if (root.nodeType === 3) list.push(root); else if (root.nodeType === 1) { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) list.push(n);
+    for (const e of [root, ...root.querySelectorAll('[placeholder],[title]')]) for (const at of ['placeholder', 'title']) { const v = e.getAttribute?.(at); if (v && EMO_ANY.test(v)) e.setAttribute(at, v.replace(EMO_ANY, '')); EMO_ANY.lastIndex = 0; } }
+  for (const t of list) {
+    const v = t.nodeValue, p = t.parentNode; EMO_RE.lastIndex = 0; EMO_ANY.lastIndex = 0;
+    if (!p || v.length < 1 || !(EMO_RE.test(v) || EMO_ANY.test(v)) || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) continue;
+    if (p.nodeName === 'OPTION' || p.nodeName === 'TITLE') { t.nodeValue = v.replace(EMO_ANY, ''); continue; }
+    const tpl = document.createElement('template'); tpl.innerHTML = escapeHtml(v).replace(EMO_RE, (m, k) => ic(EMO[k])).replace(EMO_ANY, ''); p.replaceChild(tpl.content, t);
+  }
+}
+new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') deEmoji(m.target); else for (const n of m.addedNodes) deEmoji(n); } }).observe(document.body, { childList: true, subtree: true, characterData: true });
+deEmoji(document.body);
 $$('[data-ic]').forEach(e => { e.outerHTML = ic(e.dataset.ic); });
 $('#sideTog').innerHTML = ic('panel');
 $('.aiRow').append($('#aiSpeak').closest('label'), $('#aiClose')); $('#aiSpeak').closest('label').title = 'Read answers out loud';
@@ -2985,7 +3050,7 @@ function setPace(v) {
   $$('#paceSeg button, #prPace button').forEach(b => b.classList.toggle('on', Math.abs(+b.dataset.v - pace) < .01));
   $('#paceLbl').textContent = `(${pace.toFixed(2)}x)`;
 }
-function updatePlayBtn() { $('#bPlay').textContent = playing ? '❚❚' : (playTime >= total && total > 0 ? '↺' : '▶'); }
+function updatePlayBtn() { const n = playing ? 'pause' : (playTime >= total && total > 0 ? 'replay' : 'play'), b = $('#bPlay'); if (b.dataset.i !== n) { b.dataset.i = n; b.innerHTML = ic(n); } }
 function togglePlay() {
   if (mode !== 'watch' || game) return;
   if (!playing && playTime >= total) { playTime = 0; resetFigures(); }
@@ -3241,7 +3306,7 @@ function edDraw() {
     const ang = Math.atan2(d1[1] - d0[1], d1[0] - d0[0]) + Math.PI / 2;
     ex.strokeStyle = ghost ? '#ffd9a8' : '#ff8c1a'; ex.lineWidth = 5; if (ghost) ex.setLineDash([6, 5]); ex.beginPath();
     ex.moveTo(s[0] - Math.cos(ang) * 1.8 * ES, s[1] - Math.sin(ang) * 1.8 * ES); ex.lineTo(s[0] + Math.cos(ang) * 1.8 * ES, s[1] + Math.sin(ang) * 1.8 * ES); ex.stroke(); ex.setLineDash([]);
-    if (ghost) { ex.fillStyle = '#ffd9a8'; ex.font = `900 ${Math.round(ES * 1.3)}px system-ui`; ex.textAlign = 'center'; ex.textBaseline = 'middle'; ex.fillText('👻', s[0], s[1] - 2.4 * ES); }
+    if (ghost) { ex.fillStyle = '#ffd9a8'; ex.font = `900 ${Math.round(ES * 1.3)}px system-ui`; ex.textAlign = 'center'; ex.textBaseline = 'middle'; ex.fillText('GHOST', s[0], s[1] - 2.4 * ES); }
   }
   for (let n = 1; n <= 5; n++) {
     const p = eMap(...ph.pos[n]);
@@ -3913,9 +3978,11 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-10f';
+const NOTES_V = '2026-12-10g';
 const PATCH_NOTES = [
   { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
+    ['🎙️', '<b>IQ is a glowing orb.</b> Tap it and talk – it stays listening. Its thinking and the steps it takes float above it. The small T next to it is for typing. Say “play it from the start”, “replay that possession” or “slow it down” and it happens at once.'],
+    ['🧠', '<b>IQ checks its own work.</b> If part of a change doesn’t go through it sees why and fixes it. Say “no” or “not that” and it takes its last change back.'],
     ['✨', '<b>Silver look.</b> The rainbow glow is gone – panels and buttons are brushed silver now, and the play bar is one slim row.'],
     ['🏀', '<b>Better court and players.</b> Darker, glossier maple floor with light reflecting off it, brighter players, and a more detailed hoop.'],
     ['🤸', '<b>Smoother moves.</b> Every animation was redone with softer knees, wrists that follow through and real finger poses. New: a one-hand dunk, triple-threat stance, calling for the ball, contesting a shot, boxing out and teammates clapping after a make.'],
