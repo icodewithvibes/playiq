@@ -734,6 +734,19 @@
   #aiHear{font-size:13.5px}
   #aiLog{max-height:150px}
   @media (max-width:760px){#aiLog .m{font-size:14.5px}#aiLog .think{font-size:11.5px}}
+  /* ============ v10: the orb sits in a turning chrome bezel ============ */
+  #aiFab:before{display:block!important;content:"";position:absolute;inset:6px;border-radius:50%;padding:0;z-index:-1;
+    background:radial-gradient(circle at 50% 38%,rgba(20,60,46,.55),rgba(3,10,8,.82) 68%),conic-gradient(from var(--a,0deg),#2c3236,#f8fbfc 9%,#8d989f 20%,#1f2427 34%,#e7edf0 48%,#77838a 60%,#ffffff 72%,#3a4247 86%,#2c3236);
+    background-origin:border-box;background-clip:padding-box,border-box;border:3px solid transparent;-webkit-mask:none;mask:none;
+    box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.6),inset 0 2px 6px rgba(255,255,255,.18),inset 0 -6px 12px rgba(0,0,0,.6),0 0 22px rgba(40,230,160,.22);
+    animation:spinA 7s linear infinite;transition:box-shadow .3s,inset .25s var(--spring)}
+  @keyframes spinA{to{--a:360deg}}
+  #aiFab:hover:before{inset:3px;box-shadow:0 12px 30px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.6),inset 0 2px 6px rgba(255,255,255,.22),inset 0 -6px 12px rgba(0,0,0,.6),0 0 34px rgba(40,230,160,.45)}
+  #aiFab:active{transform:scale(.93)}
+  #aiFab[data-state=listening]:before{animation-duration:2.4s;box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.6),inset 0 2px 6px rgba(255,255,255,.2),inset 0 -6px 12px rgba(0,0,0,.6),0 0 0 5px rgba(40,230,160,.16),0 0 40px rgba(40,230,160,.6)}
+  #aiFab[data-state=thinking]:before{animation-duration:1.1s}
+  #aiFab[data-state=speaking]:before{animation-duration:3s;box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 2px 6px rgba(255,255,255,.2),inset 0 -6px 12px rgba(0,0,0,.6),0 0 44px rgba(230,240,245,.5)}
+  #aiFab:after{transform:translate(-50%,2px)}
   @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#intro{display:none}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1530,6 +1543,21 @@ function shortsCanvas(kit) {
 }
 function kitTex(cv) { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t; }
 
+function celify(m, rimHex) {
+  if (!m || m.userData.cel) return; m.userData.cel = true;
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uRim = { value: new THREE.Vector3((rimHex >> 16 & 255) / 255, (rimHex >> 8 & 255) / 255, (rimHex & 255) / 255) };
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRim;').replace('#include <opaque_fragment>', `{
+      float nv = clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0., 1.);
+      outgoingLight = mix(outgoingLight, floor(outgoingLight * 4. + .5) / 4., .45) * 1.12;   // soft toon bands, a touch brighter
+      float ink = smoothstep(.24, .1, nv), rim = smoothstep(.5, .26, nv) * (1. - ink);
+      outgoingLight += uRim * rim * .42;                                                    // light wrapping the edge
+      outgoingLight = mix(outgoingLight, outgoingLight * .12, ink * .9);                    // inked outline
+    }
+    #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'cel' + rimHex; m.needsUpdate = true;
+}
 const FIG_RING = new THREE.RingGeometry(1.2, 1.58, 44).rotateX(-Math.PI / 2), FIG_RING_OUT = new THREE.RingGeometry(1.08, 1.72, 44).rotateX(-Math.PI / 2), FIG_FILL = new THREE.CircleGeometry(1.2, 36).rotateX(-Math.PI / 2);
 function makeFigure({ num, label, ghost = false, opp = false }) {
   const g = new THREE.Group(); scene.add(g);
@@ -1550,7 +1578,7 @@ function makeFigure({ num, label, ghost = false, opp = false }) {
       if (!o.isMesh) return;
       o.frustumCulled = false; o.castShadow = !ghost;
       if (ghost) o.material = new THREE.MeshStandardMaterial({ color: 0xffd23f, transparent: true, opacity: .3, depthWrite: false, emissive: 0x403000 });
-      else { const nm = o.material.name; o.material = (nm === 'KitJersey' || nm === 'KitShorts') ? new THREE.MeshStandardMaterial({ roughness: .78, side: THREE.DoubleSide }) : o.material.clone(); o.material.name = nm; if (CUTOUT.has(nm)) { o.material.alphaTest = nm === 'Brows' || nm === 'Lashes' ? .3 : .5; o.material.transparent = false; o.material.depthWrite = true; o.material.side = THREE.DoubleSide; o.castShadow = nm === 'Hair'; } (f.mats[nm] ||= []).push(o.material); }
+      else { const nm = o.material.name; o.material = (nm === 'KitJersey' || nm === 'KitShorts') ? new THREE.MeshStandardMaterial({ roughness: .78, side: THREE.DoubleSide }) : o.material.clone(); o.material.name = nm; if (CUTOUT.has(nm)) { o.material.alphaTest = nm === 'Brows' || nm === 'Lashes' ? .3 : .5; o.material.transparent = false; o.material.depthWrite = true; o.material.side = THREE.DoubleSide; o.castShadow = nm === 'Hair'; } celify(o.material, opp ? 0xff8a80 : 0xd8fff0); (f.mats[nm] ||= []).push(o.material); }
     });
     f.mixer = new THREE.AnimationMixer(model); f.actions = {}; f.w = {}; f.phase = 0; f.over = null; f.base = opp ? 'defense' : 'idle';
     for (const clip of src.animations) {
@@ -2637,9 +2665,9 @@ function actionFocus(k, holder) {
 let hoopLift = 0; const _hp = new THREE.Vector3(), _hd = new THREE.Vector3(), camOff = new THREE.Vector3();
 function aimCam(keep) {
   camera.lookAt(camLook); if (!keep) { hoopLift = 0; return; }
-  if (hoopLift > 0) { _hd.subVectors(camera.position, camLook).normalize(); camOff.copy(_hd).multiplyScalar(hoopLift * .9); camera.position.add(camOff); camera.lookAt(camLook.x, camLook.y + hoopLift, camLook.z); }
-  camera.updateMatrixWorld(); _hp.set(0, 15.2, 42.2).project(camera);
-  if (_hp.y > .78) hoopLift = Math.min(18, hoopLift + (_hp.y - .78) * 6 + .02); else if (_hp.y < .62 && hoopLift > 0) hoopLift = Math.max(0, hoopLift - .05);
+  if (hoopLift > 0) { _hd.subVectors(camera.position, camLook).normalize(); camOff.copy(_hd).multiplyScalar(hoopLift * .4); camera.position.add(camOff); camera.lookAt(camLook.x, camLook.y + hoopLift, camLook.z); }
+  camera.updateMatrixWorld(); _hp.set(0, 14.2, 42.2).project(camera);
+  if (_hp.y > .9) hoopLift = Math.min(14, hoopLift + (_hp.y - .9) * 5 + .02); else if (_hp.y < .8 && hoopLift > 0) hoopLift = Math.max(0, hoopLift - .04);
 }
 function updateCamera(dt, k = 0, holder = -1) {
   camera.position.sub(camOff); camOff.set(0, 0, 0);
@@ -4098,13 +4126,27 @@ $('#umOut').onclick = signOut;
 $('#umTour').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player');
 $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player');
 // ---------------------------------------------------------------------------
+// Auto-update: version.txt holds the newest build. A page left open on an older one reloads itself – at once if nobody is in
+// the middle of something, otherwise as soon as they finish (or come back to the tab).
+const BUILD = '2026-12-10m';
+{ let newer = false;
+  const busyNow = () => !!game || mode === 'run' || mode === 'countdown' || ai.busy || ai.live || (ed && uiMode === 'coach' && coachTab === 'draw') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || !!document.querySelector('.modal.show,.modal[open]');
+  const go = () => { if (!newer || busyNow()) return; try { sessionStorage.setItem('piq_updated', '1'); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
+  const check = async () => { if (location.protocol === 'file:' || newer) return go(); try { const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (v && v !== BUILD && /^[\w.-]{4,40}$/.test(v)) { newer = true; go(); } } catch (e) {} };
+  setInterval(check, 120000); setTimeout(check, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  try { if (sessionStorage.getItem('piq_updated')) { sessionStorage.removeItem('piq_updated'); setTimeout(() => toast('Updated to the newest PlayIQ – tap the star for what’s new', 4200), 1500); } } catch (e) {}
+}
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-10k';
+const NOTES_V = '2026-12-10m';
 const PATCH_NOTES = [
   { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
     ['🏀', '<b>Smoother ball, smoother app.</b> The ball no longer trails the hand or pops when it is caught, and the court now does less work each frame so it runs better on slower laptops.'],
     ['✨', '<b>IQ moved.</b> The orb sits bottom-centre with new colours and orbit rings, and its words flow in one at a time.'],
+    ['🔥', '<b>Players pop.</b> A cel-style look: soft shading bands, an inked edge and a light rim in each team’s colour, so every player stands out from the floor.'],
+    ['💾', '<b>IQ saves and renames plays.</b> “Save this play” really saves it to the playbook, “rename it to Navigator” renames and saves, and if a play has no name IQ asks you what to call it and waits for your answer.'],
+    ['☁️', '<b>Always the newest version.</b> If PlayIQ is left open, it now refreshes itself when a new version comes out (never in the middle of a game or while you’re drawing).'],
     ['👀', '<b>IQ helps Coach teach.</b> When Coach is explaining the play to the team (“when 4 sets that screen, 1, you cut hard”), IQ lights up the players he names, fades everyone else’s arrows and runs that step. It changes nothing unless he asks it to.'],
     ['✏️', '<b>Arrows you can follow.</b> Routes are wide outlined ribbons with chevrons flowing the way the player runs, rippling targets, thicker screens, passes as a dashed tube with an arrowhead, bolder rings under every player and a turning ring on the ball.'],
     ['🎙️', '<b>Mute and a real voice.</b> A mic button next to the orb turns listening on and off, and it switches itself off after two quiet minutes. IQ now talks with a natural voice that runs on this device (downloads once, about 60 MB).'],
@@ -4322,9 +4364,16 @@ function aiDo(a) {
       if (!q) throw new Error(`I couldn’t find a play called “${a.text}”`);
       curPlayId = q.id; setPlay(clone(q)); applySpotForPlay(); renderPlayList(); renderYou(); if (uiMode === 'coach' && coachTab === 'draw') edLoad(q); else ed = null; return `Opened ${q.name}`;
     }
-    case 'rename_play': ed.name = need(a.text, 'What’s the new name?').slice(0, 40); edChanged(); return `Renamed to ${ed.name}`;
+    case 'rename_play': { const old = ed.name; ed.name = need(a.text, 'What’s the new name?').slice(0, 40); delete ed.placeholder; edChanged(); if (plays.some(q => q.id === ed.id)) { $('#edSave').click(); return `Renamed ${old} to ${ed.name} and saved it`; } return `Renamed to ${ed.name}`; }
     case 'template': { const f = TEMPLATES[need(a.text, 'Which set?')]; if (!f) throw new Error('I don’t have that starter set'); edLoad(f(), 1); return `Loaded ${ed.name}`; }
-    case 'save_play': $('#edSave').click(); return `Saved ${ed.name}`;
+    case 'save_play': {
+      if (a.text) ed.name = String(a.text).slice(0, 40);
+      if (!ed.name.trim() || /^(new play|untitled)$/i.test(ed.name.trim())) throw new Error('This play has no name yet – ask the coach what to call it, then rename_play and save_play');
+      if (ed.phases.length < 2) throw new Error('There is nothing to save yet – the play only has its setup');
+      $('#edSave').click(); const ok = plays.find(q => q.id === ed.id);
+      if (!ok || ok.name !== ed.name) throw new Error('The save did not go through');
+      return `Saved ${ed.name} to the playbook (${ok.phases.length - 1} steps)`;
+    }
     case 'watch': case 'restart': if (ed && uiMode === 'coach' && coachTab === 'draw') { edPreviewing = true; setPlay(clone(ed)); } playTime = 0; hold.k = -1; resetFigures(); playing = true; updatePlayBtn(); return 'Playing it';
     case 'pause': playing = false; updatePlayBtn(); return 'Paused';
     case 'speed': { const id = { walk: 'walk', half: 'half', practice: 'prac', prac: 'prac', game: 'game' }[String(a.text || '').toLowerCase()], pc = PACES.find(z => z.id === id); if (!pc) throw new Error('Speeds are walk, half, practice or game'); setPace(pc.v); return `${pc.name} speed`; }
@@ -4473,7 +4522,8 @@ function aiTeach(text) {   // true = he was explaining; we showed it and changed
 const CHATTER_KEEP = /\b(no|nope|not that|wrong|cancel|never ?mind|mic|that's all|thats all|yes|yeah|go|run|watch|normal|faster|iq|play|step|pass|screen|cut|shot|shoot|dribble|slow|speed|replay|again|pause|stop|start|save|undo|show|what|how|why|who|where|which|can you|could you|[1-5]|one|two|three|four|five)\b/i;
 function aiQueue(text) {
   ai.heardAt = Date.now();
-  if (!ai.busy && !CHATTER_KEEP.test(text)) { $('#aiHear').textContent = ''; return; }   // gym talk that isn't about the play: let it go by
+  const answering = ai.asked && Date.now() - ai.asked < 45000;
+  if (!ai.busy && !answering && !CHATTER_KEEP.test(text)) { $('#aiHear').textContent = ''; return; }   // gym talk that isn't about the play: let it go by
   if (ai.busy && /^(cancel|never ?mind|stop|forget it|scratch that)[.!]?$/i.test(text.trim())) { ai.q.length = 0; ai.abort?.abort(); return; }
   if (ai.busy) { if (ai.q.length < 4) ai.q.push(text); } else aiAsk(text);
 }
@@ -4481,7 +4531,8 @@ async function aiAsk(text) {
   text = (text || '').trim(); if (!text || ai.busy) return;
   $('#aiText').value = ''; $('#aiHear').textContent = ''; $('#aiLog .hint')?.remove();
   aiMsg('u', escapeHtml(text));
-  if (aiQuick(text) || aiLocal(text) || aiTeach(text)) return;
+  const answering = ai.asked && Date.now() - ai.asked < 45000; ai.asked = 0;
+  if (aiQuick(text) || (!answering && (aiLocal(text) || aiTeach(text)))) return;
   if (!ASSIST_URL) { aiMsg('a', 'The assistant isn’t connected yet – its server still needs to be set up.'); return; }
   ai.busy = true; orb.set('thinking'); [...$('#aiLog').children].slice(0, -3).forEach(x => x.remove()); const wait = aiMsg('a', '<span class="think">Thinking…</span>');
   const RULES = 'IMPORTANT for "say": answer like a terse assistant. One sentence, 10 words or fewer. No greeting, no filler, do not repeat the request back. Example: "Done. 2 curls to the left wing."';
@@ -4509,6 +4560,7 @@ async function aiAsk(text) {
     if (undo) ai.lastUndo = undo;
     wait.innerHTML = escapeHtml(j.say || 'Done.') + res.failed.map(x => `<div class="bad">${escapeHtml(x)}</div>`).join('') + (nDone ? `<ul class="steps">${done.slice(0, 5).map((x, i) => `<li style="animation-delay:${i * 90}ms">${escapeHtml(x)}</li>`).join('')}${nDone > 5 ? `<li>+${nDone - 5} more</li>` : ''}</ul>` : '') + (undo ? '<button class="undoB">Undo</button>' : '');
     if (undo) wait.querySelector('.undoB').onclick = e => { e.preventDefault(); undo(); if (ai.lastUndo === undo) ai.lastUndo = null; e.target.disabled = true; e.target.textContent = 'Undone'; };
+    ai.asked = /\?\s*$/.test(j.say || '') ? Date.now() : 0;
     const quiet = !j.say && !res.failed.length && (j.actions || []).every(x => x.op === 'show');   // he was talking to his players: stay out of the way
     if (quiet) wait.remove();
     ai.busy = false; orb.flash(res.failed.length && !nDone ? 'error' : 'done', 800);
