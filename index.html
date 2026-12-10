@@ -688,6 +688,7 @@
       <span class="help" style="font-weight:700">Speed</span>
       <div class="seg" id="paceSeg"></div>
       <span class="grow"></span>
+      <button class="btn sm" id="slowBtn" title="Slow motion – quarter speed so you can talk through it (press S)">🐢 Slow-mo</button>
       <button class="btn sm" id="viewBtn">👁 View ▾</button>
     </div>
   </div>
@@ -1780,7 +1781,7 @@ function frame() {
   }
   let dtPlay = 0;
   if (playing && mode !== 'countdown') {
-    dtPlay = dt * pace;
+    dtPlay = dt * pace * (slowMo && mode === 'watch' && !game ? .25 : 1);
     if (mode === 'watch' && $('#holdSteps').checked && !edPreviewing) {
       const kk = locate(playTime).k;
       if (kk !== hold.k) { hold.k = kk; hold.left = playTime < total - .01 ? HOLD : 0; }
@@ -2698,6 +2699,9 @@ function renderPaces() {
   $$('#paceSeg button, #prPace button').forEach(b => b.onclick = () => setPace(+b.dataset.v));
   setPace(pace);
 }
+let slowMo = false;
+function setSlow(on) { slowMo = !!on; $('#slowBtn').classList.toggle('pri', slowMo); $('#slowBtn').textContent = slowMo ? '🐢 Slow-mo ON' : '🐢 Slow-mo'; }
+$('#slowBtn').onclick = () => setSlow(!slowMo);
 function setPace(v) {
   pace = +v; $('#paceSl').value = pace;
   $$('#paceSeg button, #prPace button').forEach(b => b.classList.toggle('on', Math.abs(+b.dataset.v - pace) < .01));
@@ -2792,6 +2796,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape' && mode !== 'watch') stopRun();
   if ((e.code === 'Space' || e.code === 'Enter') && game?.waiting && game.i < game.len) { nextTrip(); return; }
   if (e.code === 'Space' && mode === 'watch' && !game) togglePlay();
+  if (e.code === 'KeyS' && mode === 'watch' && !game && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) setSlow(!slowMo);
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -3630,10 +3635,11 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-10b';
+const NOTES_V = '2026-12-10c';
 const PATCH_NOTES = [
   { v: '2026-12-10', title: 'No more sign-in for players', items: [
     ['🚪', '<b>Just open it.</b> Players don’t make an account or sign in any more. The app opens straight to the playbook. Only Coach signs in (top right).'],
+    ['🐢', '<b>Slow-mo.</b> Press <b>🐢 Slow-mo</b> on the play bar (or the S key) any time, even mid-play at game speed, to drop to quarter speed and talk through it. With Coach AI open you can just say “slow it down” and “normal speed”.'],
     ['🗂️', '<b>Sample plays are tucked away.</b> The starter plays (Michigan and the placeholders) now sit folded under <b>Sample plays</b>. They may not be how we run them – Coach can open any one, fix it and save it, and it moves up to our plays.'],
   ] },
   { v: '2026-12-10', title: 'Coach AI, new Playbook, new look', items: [
@@ -3747,6 +3753,8 @@ async function aiAsk(text) {
   text = (text || '').trim(); if (!text || ai.busy) return;
   $('#aiText').value = ''; $('#aiHear').textContent = ''; $('#aiLog .hint')?.remove();
   aiMsg('u', escapeHtml(text));
+  if (/^(slow (it |that |this )?(way )?down|slow ?mo(tion)?|slower)/i.test(text)) { setSlow(true); aiMsg('a', 'Slow motion is on. Say “normal speed” to go back.'); return; }
+  if (/^(normal speed|full speed|regular speed|speed (it )?(back )?up|back to normal)/i.test(text)) { setSlow(false); aiMsg('a', 'Back to normal speed.'); return; }
   if (!ASSIST_URL) { aiMsg('a', 'The assistant isn’t connected yet – its server still needs to be set up.'); return; }
   ai.busy = true; const wait = aiMsg('a', '<i>Thinking…</i>');
   try {
