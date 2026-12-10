@@ -4353,7 +4353,7 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Auto-update: version.txt holds the newest build. A page left open on an older one reloads itself – at once if nobody is in
 // the middle of something, otherwise as soon as they finish (or come back to the tab).
-const BUILD = '2026-12-11b';
+const BUILD = '2026-12-11c';
 { let newer = false;
   const busyNow = () => !!game || mode === 'run' || mode === 'countdown' || ai.busy || ai.live || (ed && uiMode === 'coach' && coachTab === 'draw') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || !!document.querySelector('.modal.show,.modal[open]');
   const go = () => { if (!newer || busyNow()) return; try { sessionStorage.setItem('piq_updated', '1'); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
@@ -4364,7 +4364,7 @@ const BUILD = '2026-12-11b';
 }
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-11b';
+const NOTES_V = '2026-12-11c';
 const PATCH_NOTES = [
   { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
     ['🏀', '<b>Smoother ball, smoother app.</b> The ball no longer trails the hand or pops when it is caught, and the court now does less work each frame so it runs better on slower laptops.'],
@@ -4895,10 +4895,11 @@ function aiLocal(text, dry) {
   if (dry) return true;
   let fail = '';
   if (slow) setSlow(true); else if (norm) setSlow(false);
+  const ended = !playing && playTime >= total - .05;
   if (pause) { playing = false; updatePlayBtn(); }
-  else if (replay) { if (slow && uiMode !== 'watch' && !(ed && uiMode === 'coach')) setUiMode('watch'); const r = aiRun([{ op: 'restart' }]); fail = r.failed[0] || ''; }
+  else if (replay || ((slow || norm) && ended && mode === 'watch' && !game)) { if (slow && uiMode !== 'watch' && !(ed && uiMode === 'coach')) setUiMode('watch'); const r = aiRun([{ op: 'restart' }]); fail = r.failed[0] || ''; }
   orb.flash(fail ? 'error' : 'done', 600);
-  aiMsg('a', fail ? `<span class="bad">${escapeHtml(fail)}</span>` : pause ? 'Paused.' : replay ? (slow ? 'Replaying in slow motion.' : norm ? 'Replaying at normal speed.' : 'From the top.') : slow ? 'Slow motion.' : 'Normal speed.');
+  aiMsg('a', fail ? `<span class="bad">${escapeHtml(fail)}</span>` : pause ? 'Paused.' : (replay || ended) ? (slow ? 'Replaying in slow motion.' : norm ? 'Replaying at normal speed.' : 'From the top.') : slow ? 'Slow motion.' : 'Normal speed.');
   return true;
 }
 // ---- Is Coach talking to IQ, or to his players? ----
@@ -5001,6 +5002,7 @@ function playNamed(text) {
     if (!sc && nm.replace(/ /g, '').length >= 5 && joined.includes(nm.replace(/ /g, ''))) sc = 2 + toks.length;   // "pin down" heard as "pindown"
     if (sc > bs) { bs = sc; best = q; }
   }
+  if (!best) { const kind = / (side ?line|side out|slob) /.test(t) ? 'SLOB' : / (base ?line|under the basket|under our basket|blob|inbounds?|in bounds?|out of bounds) /.test(t) ? 'BLOB' : ''; if (kind) best = plays.find(q => q.kind === kind && q.id !== curPlayId) || plays.find(q => q.kind === kind) || null; }
   return best;
 }
 function aiOpenLocal(text) {
