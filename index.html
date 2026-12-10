@@ -409,6 +409,14 @@
   #toast{background:rgba(244,244,241,.96);transition:transform .45s var(--spring),opacity .25s}
   .edacts button,.edsteps button{transition:transform .15s var(--out),border-color .15s,background-color .15s}.edacts button:hover,.edsteps button:hover{transform:translateY(-1px)}
   /* playbook: sidebar list with live thumbnails */
+  .smpHead,.pbSec{display:flex;align-items:center;gap:8px;width:100%;background:none;border:1px dashed var(--line2);color:var(--mute);border-radius:12px;padding:10px 12px;cursor:pointer;font-family:inherit;font-weight:600;font-size:13px;text-align:left;margin-top:6px;transition:border-color .2s,color .2s}
+  .smpHead:hover,.pbSec:hover{border-color:var(--acc2);color:var(--ink)}
+  .smpHead i,.pbSec i{font-style:normal;transition:transform .2s}.smpHead.open i,.pbSec.open i{transform:rotate(90deg)}
+  .smpHead span,.pbSec span{background:var(--panel3);border-radius:999px;padding:1px 8px;font-size:11px}
+  .pbSec{grid-column:1/-1;flex-wrap:wrap;margin-top:10px}.pbSec small{flex-basis:100%;font-weight:500;line-height:1.4}
+  .smpNote{font-size:12px;color:var(--mute);line-height:1.45;padding:6px 4px 2px}
+  .fixBtn{margin-top:6px;display:inline-block}
+  .authcard{position:relative}.authx{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:none;color:var(--mute);cursor:pointer;font-size:15px}.authx:hover{color:var(--ink);border-color:var(--acc2)}
   .pbTop{display:flex;align-items:center;gap:8px;margin-bottom:4px}.pbTop h2{margin:0;flex:1}
   .playcard{display:grid;grid-template-columns:78px 1fr;gap:12px;align-items:center;padding:9px 12px 9px 9px}
   .playcard canvas,.playcard .dice{width:78px;height:54px;border-radius:9px;display:block;background:#0c1512;border:1px solid rgba(255,255,255,.07)}
@@ -717,7 +725,7 @@
 <div id="userMenu">
   <button id="umTour">🎓 Show me how it works</button>
   <button id="umPass">🔑 Change my password</button>
-  <button id="umOut">🚪 Sign out / switch player</button>
+  <button id="umOut">🚪 Sign out</button>
 </div>
 <div id="auth"><div class="authcard" id="authCard"></div></div>
 <div id="tour"><div id="tourHole"></div><div id="tourBox"><h3 id="tourT"></h3><p id="tourP"></p><div class="foot"><div class="dots" id="tourDots"></div><button class="btn sm" id="tourSkip">Skip</button><button class="btn sm" id="tourBack">Back</button><button class="btn pri sm" id="tourNext">Next</button></div></div></div>
@@ -870,6 +878,7 @@ function loadPlays() {
 const cpush = (fn, ...a) => { try { fn(...a); } catch (e) {} };
 const savePlays = () => { localStorage.setItem('bps_plays', JSON.stringify(plays)); cpush(cloudPushTeam); };
 let plays = loadPlays();
+const isSample = p => DEFAULT_PLAYS.some(d => d.id === p.id) && !p.edited;   // a starter play nobody on our staff has corrected yet
 const loadAttempts = () => { try { return JSON.parse(localStorage.getItem('bps_attempts')) || []; } catch (e) { return []; } };
 const saveAttempts = a => { localStorage.setItem('bps_attempts', JSON.stringify(a)); cpush(cloudPushAttempts, a); };
 
@@ -2508,7 +2517,7 @@ function lockControls(l) { ['#bPrev', '#bPlay', '#bNext', '#tl', '#paceSl'].forE
 // ---------------------------------------------------------------------------
 // UI
 // ---------------------------------------------------------------------------
-let curPlayId = plays[0].id;
+let curPlayId = (plays.find(p => !isSample(p)) || plays[0]).id;
 function resetHold() { hold.k = -1; hold.left = 0; }
 
 // ---------------------------------------------------------------------------
@@ -2652,12 +2661,20 @@ function startFree(seed = (Math.random() * 1e9) | 0) {
 }
 function renderPlayList() {
   const showProg = me && me.role !== 'coach';
-  $('#playList').innerHTML = plays.map(p => { const pr = showProg ? playProgress(p) : null; return `<button class="card playcard ${p.id === curPlayId ? 'on' : ''}" data-id="${escapeHtml(p.id)}"><canvas width="156" height="108"></canvas><span><b>${escapeHtml(p.name)}</b><small>${pbTags(p)}${p.phases.length - 1} steps</small>${pr ? pbProg(pr) : ''}</span></button>`; }).join('');
+  const coach = me?.role === 'coach', smpOpen = localStorage.getItem('piq_smp_open') === '1';
+  const cardHtml = p => { const pr = showProg ? playProgress(p) : null; return `<button class="card playcard ${p.id === curPlayId ? 'on' : ''}" data-id="${escapeHtml(p.id)}"><canvas width="156" height="108"></canvas><span><b>${escapeHtml(p.name)}</b><small>${pbTags(p)}${isSample(p) && !p.placeholder ? '<span class="tag" style="background:rgba(240,180,60,.16);color:#f0c25a">SAMPLE</span>' : ''}${p.phases.length - 1} steps</small>${coach && isSample(p) ? '<span class="btn sm fixBtn" data-fix="1">✏️ Fix this play</span>' : ''}${pr ? pbProg(pr) : ''}</span></button>`; };
+  const own = plays.filter(p => !isSample(p)), smp = plays.filter(isSample);
+  let listHtml = own.map(cardHtml).join('');
+  if (!own.length) listHtml += `<div class="smpNote">${coach ? 'No team plays yet. Draw one in the <b>Coach</b> tab, or open the samples below and fix one.' : 'Coach hasn’t added our plays yet.'}</div>`;
+  if (smp.length) listHtml += `<button class="smpHead ${smpOpen ? 'open' : ''}" id="smpTog"><i>▸</i> Sample plays <span>${smp.length}</span></button>` + (smpOpen ? `<div class="smpNote">${coach ? 'Starter examples – they may not be how we run them. Tap <b>✏️ Fix this play</b> to correct one. Once you save it, it moves up to our plays.' : 'Starter examples. Coach may still be correcting these.'}</div>` + smp.map(cardHtml).join('') : '');
+  $('#playList').innerHTML = listHtml;
+  if ($('#smpTog')) $('#smpTog').onclick = () => { localStorage.setItem('piq_smp_open', smpOpen ? '0' : '1'); renderPlayList(); };
   $('#playList').insertAdjacentHTML('afterbegin', `<button class="card playcard freecard ${curPlayId === 'free' ? 'on' : ''}" data-id="free"><span class="dice">🎲</span><span><b>Free play</b><small>Players read the defense. Different every time.</small>${curPlayId === 'free' ? '<span class="btn sm" id="freeNew" style="margin-top:6px;display:inline-block">🎲 New possession</span>' : ''}</span></button>`);
   $$('#playList canvas').forEach(cv => { const pl = plays.find(q => q.id === cv.parentElement.dataset.id); if (pl) pbDraw(cv, pl, null); });
   if (document.body.classList.contains('pbOpen')) renderPlaybook();
   $$('#playList .card').forEach(b => b.onclick = e => {
     if (mode !== 'watch' || game) return;
+    if (e.target.dataset.fix) return pbEdit(b.dataset.id);
     if (b.dataset.id === 'free') { if (curPlayId !== 'free' || e.target.id === 'freeNew') { startFree(); if (e.target.id === 'freeNew') { playing = true; updatePlayBtn(); } } return; }
     curPlayId = b.dataset.id; setPlay(clone(plays.find(p => p.id === curPlayId))); applySpotForPlay(); renderPlayList(); renderYou(); });
 }
@@ -3368,7 +3385,7 @@ let pushT = 0;
 function cloudPushTeam() {
   if (!cloud.on || cloud.applying || me?.role !== 'coach' || !cloud.auth?.currentUser) return;
   clearTimeout(pushT);
-  pushT = setTimeout(() => F().setDoc(dref('team', 'main'), { plays: JSON.stringify(plays), gamelog: JSON.stringify(loadLog()), roster: JSON.stringify(roster), updated: new Date().toISOString() }, { merge: true }).catch(e => { console.warn(e); toast('Couldn’t save to the cloud – check your internet'); }), 500);
+  pushT = setTimeout(() => { cloudPushPublic(); return F().setDoc(dref('team', 'main'), { plays: JSON.stringify(plays), gamelog: JSON.stringify(loadLog()), roster: JSON.stringify(roster), updated: new Date().toISOString() }, { merge: true }).catch(e => { console.warn(e); toast('Couldn’t save to the cloud – check your internet'); }); }, 500);
 }
 function cloudPushUsers(list) {
   if (!cloud.on || cloud.applying || !cloud.auth?.currentUser) return;
@@ -3487,43 +3504,33 @@ async function cloudResetPassword(x, pw) {   // no server: give the player a fre
 
 let authView = 'signin';
 function showAuth(view = authView) {
+  if (view === 'signin' || view === 'new') view = 'coach';   // players no longer sign in
   authView = view;
-  const users = loadUsers(), players = users.filter(u => u.role === 'player'), coach = users.find(u => u.role === 'coach');
-  const head = `<div class="crest"><b>SA</b></div><h1>PLAY<em>IQ</em></h1><div class="who">Salem Academy Basketball</div>`;
+  const coach = loadUsers().find(u => u.role === 'coach');
+  const head = `<button class="authx" id="auX" title="Back to the app">✕</button><div class="crest"><b>SA</b></div><h1>PLAY<em>IQ</em></h1><div class="who">${view === 'dev' ? 'Developer login' : 'Coach sign in'}</div>`;
   const pw = (id, ph = 'Password') => `<input id="${id}" type="password" autocomplete="current-password" placeholder="${ph}">`;
   let html;
-  if (view === 'signin') {
-    html = head + (players.length ? `<label>Tap your name</label><div class="tiles">${players.map(u => `<button class="tile" data-u="${escapeHtml(u.user)}"><span class="avatar">${escapeHtml(initials(u))}</span>${escapeHtml(u.name)}<small>${u.pos ? POS[u.pos][1] : '@' + escapeHtml(u.user)}</small></button>`).join('')}</div>` : '') +
-      `<label for="auU">Username</label><input id="auU" type="text" autocomplete="username" placeholder="e.g. jaylen23" autocapitalize="off">
-       <label for="auP">Password</label>${pw('auP')}
-       <button class="btn pri big" id="auGo">Sign in</button><div class="err" id="auErr"></div>
-       <div class="alt">New player? <button class="linkbtn" data-v="new">Make an account</button></div>
-       <div class="alt"><button class="linkbtn" data-v="coach">I'm the coach</button> · <button class="linkbtn" id="auGuest">Just look around</button></div>`;
-  } else if (view === 'new') {
-    html = head + `<label for="auN">Your name</label><input id="auN" type="text" placeholder="e.g. Jaylen" maxlength="24">
-       <label for="auU">Pick a username</label><input id="auU" type="text" placeholder="e.g. jaylen23" autocapitalize="off" maxlength="20">
-       <label for="auP">Pick a password <span class="help">(6+ characters – something easy to remember)</span></label>${pw('auP')}
-       ${cloud.on ? '<label for="auCode">Team code <span class="help">(ask Coach)</span></label><input id="auCode" type="text" autocapitalize="characters" maxlength="8" placeholder="e.g. K7Q2XD">' : ''}
-       <label for="auNum">Jersey number <span class="help">(optional)</span></label><input id="auNum" type="text" inputmode="numeric" maxlength="2" placeholder="23">
-       <button class="btn pri big" id="auGo">Create my account</button><div class="err" id="auErr"></div>
-       <div class="alt">No email needed – it works on any phone or computer. <button class="linkbtn" data-v="signin">Back to sign in</button></div>`;
+  if (view === 'dev') {
+    html = head + `<div class="tip">Test login. You get every coach tool, but it is not tied to the team: nothing you change is saved online, it stays on this device.</div>
+       <label for="auDev">Dev code <span class="help">(only needed to use Coach AI)</span></label><input id="auDev" type="password" autocomplete="off" placeholder="${localStorage.getItem('piq_dev_key') ? 'Saved on this device' : 'Optional'}">
+       <button class="btn pri big" id="auGo">Enter as test coach</button><div class="err" id="auErr"></div>
+       <div class="alt"><button class="linkbtn" data-v="coach">Back to coach sign in</button></div>`;
   } else {
     const coachSignIn = view === 'coach' && (coach || cloud.on);
     html = head + (coachSignIn ? `<label for="auU">Coach username</label><input id="auU" type="text" autocapitalize="off" value="${escapeHtml(coach?.user || '')}">
        <label for="auP">Password</label>${pw('auP')}
        <button class="btn pri big" id="auGo">Sign in as coach</button><div class="err" id="auErr"></div>${cloud.on ? '<div class="alt">First time? <button class="linkbtn" data-v="coachNew">Set up the team</button></div>' : ''}`
-      : `<div class="tip">First time? Set up the coach account. You'll use it to add players, give them positions and draw plays.</div>
+      : `<div class="tip">First time? Set up the coach account. You'll use it to draw plays and share them with the team.</div>
        <label for="auN">Your name</label><input id="auN" type="text" placeholder="e.g. Coach Rivera" maxlength="24">
        <label for="auU">Username</label><input id="auU" type="text" placeholder="e.g. coach" autocapitalize="off" maxlength="20">
        <label for="auP">Password <span class="help">(6+ characters)</span></label>${pw('auP')}
        <button class="btn pri big" id="auGo">Create coach account</button><div class="err" id="auErr"></div>`) +
-      `<div class="alt"><button class="linkbtn" data-v="signin">I'm a player</button></div>`;
+      `<div class="alt">Players don’t sign in – just close this. · <button class="linkbtn" data-v="dev">Developer login</button></div>`;
   }
   $('#authCard').innerHTML = html;
   $('#auth').style.display = 'flex';
+  $('#auX').onclick = () => { $('#auth').style.display = 'none'; };
   $$('#authCard [data-v]').forEach(b => b.onclick = () => showAuth(b.dataset.v));
-  $$('#authCard .tile').forEach(b => b.onclick = () => { $('#auU').value = b.dataset.u; $$('#authCard .tile').forEach(x => x.classList.toggle('on', x === b)); $('#auP').focus(); });
-  $('#auGuest')?.addEventListener('click', () => signIn({ id: 'guest', name: 'Guest', user: 'guest', role: 'player', guest: true, pos: null }));
   const go = () => authSubmit().catch(e => { $('#auErr').textContent = 'Something went wrong – try again.'; console.error(e); });
   $('#auGo').onclick = go;
   $$('#authCard input').forEach(i => i.onkeydown = e => { if (e.key === 'Enter') go(); });
@@ -3531,6 +3538,7 @@ function showAuth(view = authView) {
 }
 async function authSubmit() {
   const err = m => { $('#auErr').textContent = m; };
+  if (authView === 'dev') return enterDev($('#auDev').value.trim());
   if (cloud.on) {
     const u = normUser($('#auU').value), p = $('#auP').value;
     if (authView === 'signin' || authView === 'coach') {
@@ -3564,8 +3572,28 @@ async function authSubmit() {
   users.push(acc); saveUsers(users);
   signIn(acc);
 }
+function enterGuest(tour) {   // everyone who isn't the coach: no account, nothing to sign in to
+  me = { id: 'guest', name: 'Guest', user: 'guest', role: 'player', guest: true, pos: null, toured: !!localStorage.getItem('piq_guest_toured') };
+  localStorage.removeItem('piq_session'); $('#auth').style.display = 'none'; applyUser();
+  if (tour && !me.toured) setTimeout(() => startTour('player'), 400);
+}
+function cloudGuest() {   // the team's playbook is public to read, so players see Coach's plays without an account
+  if (!cloud.on) return;
+  cloud.unsub.push(F().onSnapshot(dref('team', 'public'), d => { if (me?.guest) applyTeam(d); }, e => console.warn('public playbook', e)));
+}
+function cloudPushPublic() {
+  if (!cloud.on || me?.role !== 'coach' || !cloud.auth?.currentUser) return;
+  F().setDoc(dref('team', 'public'), { plays: JSON.stringify(plays), updated: new Date().toISOString() }).catch(e => console.warn('public playbook', e));
+}
+function enterDev(code) {   // test coach: every coach tool, cut off from the team's online data
+  if (code) localStorage.setItem('piq_dev_key', code);
+  if (cloud.on) { cloud.unsub.forEach(f => f()); cloud.unsub = []; if (cloud.auth?.currentUser) F().signOut(cloud.auth); cloud.on = false; }
+  me = { id: 'dev', name: 'Dev Coach', user: 'dev', role: 'coach', dev: true, toured: true };
+  localStorage.setItem('piq_session', 'dev'); $('#auth').style.display = 'none'; applyUser(); renderTeamCode();
+  toast('Test coach – nothing here is saved to the team');
+}
 function signIn(acc) {
-  me = acc; renderTeamCode();
+  me = acc; renderTeamCode(); cloudPushPublic();
   if (!acc.guest) localStorage.setItem('piq_session', acc.id); else localStorage.removeItem('piq_session');
   $('#auth').style.display = 'none';
   applyUser();
@@ -3574,9 +3602,9 @@ function signIn(acc) {
 function applyUser() {
   setTimeout(() => typeof maybeDimHint === 'function' && maybeDimHint(), 800);
   document.body.classList.toggle('isCoach', me?.role === 'coach');
-  $('#ucAv').textContent = me ? initials(me) : '?';
-  $('#ucName').textContent = me ? me.name : 'Sign in';
-  $('#ucSub').textContent = !me ? '' : me.role === 'coach' ? 'Coach' : me.guest ? 'Guest – not saved' : me.pos ? `${me.pos} · ${POS[me.pos][1]}${allSpots().length > 1 ? ` +${allSpots().length - 1}` : ''}` : allSpots().length ? `Spots ${allSpots().join(' · ')}` : 'No position yet';
+  $('#ucAv').textContent = me && !me.guest ? initials(me) : '🔑';
+  $('#ucName').textContent = me && !me.guest ? me.name : 'Coach sign in';
+  $('#ucSub').textContent = !me ? '' : me.dev ? 'Test · this device only' : me.role === 'coach' ? 'Coach' : me.guest ? 'Players don’t need to' : me.pos ? `${me.pos} · ${POS[me.pos][1]}${allSpots().length > 1 ? ` +${allSpots().length - 1}` : ''}` : allSpots().length ? `Spots ${allSpots().join(' · ')}` : 'No position yet';
   if (me?.pos) selPos = me.pos;
   if (spotFor(curPlayId)) selPos = spotFor(curPlayId);
   if (me?.role !== 'coach' && uiMode === 'coach') setUiMode('watch');
@@ -3588,12 +3616,13 @@ function updateMe(fn) {
   fn(users[i]); saveUsers(users); me = users[i];
 }
 function signOut() {
-  if (cloud.on && cloud.auth?.currentUser) { cloud.unsub.forEach(f => f()); cloud.unsub = []; F().signOut(cloud.auth); }
+  if (me?.dev) { localStorage.removeItem('piq_session'); return location.reload(); }
+  if (cloud.on) { cloud.unsub.forEach(f => f()); cloud.unsub = []; if (cloud.auth?.currentUser) F().signOut(cloud.auth); }
   if (game) quitGame();
   if (mode !== 'watch') stopRun();
-  me = null; localStorage.removeItem('piq_session'); applyUser(); showAuth('signin');
+  enterGuest(false); cloudGuest();
 }
-$('#userChip').onclick = e => { e.stopPropagation(); if (!me) return showAuth('signin'); const m = $('#userMenu'); m.style.display = m.style.display === 'block' ? 'none' : 'block'; $('#umPass').style.display = me.guest ? 'none' : ''; };
+$('#userChip').onclick = e => { e.stopPropagation(); if (!me || me.guest) return showAuth('coach'); const m = $('#userMenu'); m.style.display = m.style.display === 'block' ? 'none' : 'block'; $('#umPass').style.display = me.guest || me.dev ? 'none' : ''; };
 document.addEventListener('click', () => $('#userMenu').style.display = 'none');
 $('#umOut').onclick = signOut;
 $('#umTour').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player');
@@ -3601,8 +3630,12 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-10';
+const NOTES_V = '2026-12-10b';
 const PATCH_NOTES = [
+  { v: '2026-12-10', title: 'No more sign-in for players', items: [
+    ['🚪', '<b>Just open it.</b> Players don’t make an account or sign in any more. The app opens straight to the playbook. Only Coach signs in (top right).'],
+    ['🗂️', '<b>Sample plays are tucked away.</b> The starter plays (Michigan and the placeholders) now sit folded under <b>Sample plays</b>. They may not be how we run them – Coach can open any one, fix it and save it, and it moves up to our plays.'],
+  ] },
   { v: '2026-12-10', title: 'Coach AI, new Playbook, new look', items: [
     ['📚', '<b>New Playbook.</b> Every play is now a card with its own mini court. Hover a card and the play runs right there. Tap <b>See all plays</b> to search, filter by sets, inbounds and counters, and start a play in one tap. Coaches can change, copy or delete a play from its card.'],
     ['✨', '<b>New look.</b> Cleaner panels, smoother motion, glowing cards, a sliding tab bar and a quick intro. Everything is where it was – it just feels better.'],
@@ -3717,7 +3750,8 @@ async function aiAsk(text) {
   if (!ASSIST_URL) { aiMsg('a', 'The assistant isn’t connected yet – its server still needs to be set up.'); return; }
   ai.busy = true; const wait = aiMsg('a', '<i>Thinking…</i>');
   try {
-    const body = { text, state: aiState(), history: ai.history.slice(-8) }, dev = localStorage.getItem('piq_dev_key');
+    const body = { text, state: aiState(), history: ai.history.slice(-8) }, dev = me?.dev && localStorage.getItem('piq_dev_key');
+    if (me?.dev && !dev) throw new Error('Coach AI needs your dev code. Sign out, open Developer login again and type it in.');
     if (dev) body.devKey = dev; else if (cloud.auth?.currentUser) body.idToken = await cloud.auth.currentUser.getIdToken();
     const r = await fetch(ASSIST_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
@@ -3828,11 +3862,15 @@ function renderPlaybook() {
   let i = 0; const card = (id, cls, inner, acts = '') => `<div class="pbcard ${cls}" role="button" tabindex="0" data-id="${escapeHtml(id)}" style="--i:${i++}">${inner}${acts}</div>`;
   let html = '';
   if (pb.f === 'all' && !q) html += card('free', curPlayId === 'free' ? 'on' : '', `<canvas></canvas>${curPlayId === 'free' ? '<span class="now">NOW PLAYING</span>' : ''}<div class="inf"><b>🎲 Free play</b><span class="tag kind">READ &amp; REACT</span><small>No set play – the players read the defense and react. Different every possession.</small></div>`);
-  html += list.map(p => card(p.id, p.id === curPlayId ? 'on' : '', `<canvas></canvas>${p.id === curPlayId ? '<span class="now">NOW PLAYING</span>' : ''}<div class="inf"><b>${escapeHtml(p.name)}</b>${pbTags(p)}<span class="tag" style="background:none;border:1px solid var(--line2);color:var(--mute)">${p.phases.length - 1} STEPS</span><small>${escapeHtml(p.desc || '')}</small>${showProg ? pbProg(playProgress(p)) : ''}</div>`,
-    coach ? `<div class="acts"><button data-a="edit" title="Change this play">✏️</button><button data-a="copy" title="Make a copy">⧉</button><button data-a="del" title="Delete">🗑</button></div>` : '')).join('');
+  const pcard = p => card(p.id, p.id === curPlayId ? 'on' : '', `<canvas></canvas>${p.id === curPlayId ? '<span class="now">NOW PLAYING</span>' : ''}<div class="inf"><b>${escapeHtml(p.name)}</b>${pbTags(p)}${isSample(p) && !p.placeholder ? '<span class="tag" style="background:rgba(240,180,60,.16);color:#f0c25a">SAMPLE</span>' : ''}<span class="tag" style="background:none;border:1px solid var(--line2);color:var(--mute)">${p.phases.length - 1} STEPS</span><small>${escapeHtml(p.desc || '')}</small>${coach && isSample(p) ? '<small style="color:#f0c25a">✏️ Not right? Tap the pencil to fix it.</small>' : ''}${showProg ? pbProg(playProgress(p)) : ''}</div>`,
+    coach ? `<div class="acts"><button data-a="edit" title="Change this play">✏️</button><button data-a="copy" title="Make a copy">⧉</button><button data-a="del" title="Delete">🗑</button></div>` : '');
+  const own = list.filter(p => !isSample(p)), smp = list.filter(isSample), smpOpen = !!q || localStorage.getItem('piq_smp_open') === '1';
+  html += own.map(pcard).join('');
   if (coach && !q) html += `<div class="pbcard pbnew" role="button" tabindex="0" data-id="+new" style="--i:${i++}"><i>＋</i>New play<small style="font-weight:500;color:var(--mute)">Draw it, or tell Coach AI</small></div>`;
+  if (smp.length) html += `<button class="pbSec ${smpOpen ? 'open' : ''}" id="pbSmp"><i>▸</i> Sample plays <span>${smp.length}</span><small>${coach ? 'Starter examples – they may not be how we run them. Open one with the pencil to fix it; once saved it joins our plays.' : 'Starter examples. Coach may still be correcting these.'}</small></button>` + (smpOpen ? smp.map(pcard).join('') : '');
   if (!list.length && q) html += `<div class="pbEmpty">No play matches “${escapeHtml(pb.q)}”.</div>`;
   $('#pbGrid').innerHTML = html;
+  if ($('#pbSmp')) $('#pbSmp').onclick = () => { if (q) return; localStorage.setItem('piq_smp_open', smpOpen ? '0' : '1'); renderPlaybook(); renderPlayList(); };
   pb.free = pb.free || freePlay(11);
   $$('#pbGrid .pbcard').forEach(c => {
     const id = c.dataset.id, pl = id === 'free' ? (curPlayId === 'free' && freeCur ? freeCur : pb.free) : plays.find(p => p.id === id), cv = c.querySelector('canvas');
@@ -3920,7 +3958,7 @@ function renderYou() {
   else if (pr.best == null) { next = `Practice <b>${escapeHtml(p.name)}</b> as the ${selPos} at Walk speed`; act = 'practice'; }
   else if ((pr.bestGame ?? 0) < 80) { next = `Get <b>${escapeHtml(p.name)}</b> to Game speed (score 80+)`; act = 'practice'; }
   else { next = 'You know it! Play a <b>Mini Game</b>'; act = 'game'; }
-  box.innerHTML = `<div class="you"><span class="badge">${selPos}</span><div style="flex:1"><b>${escapeHtml(me.name)} · ${pos[1]}</b><small>${spotFor(p.id) ? `${me.playSpots?.[p.id] ? `Coach has you at the ${spotFor(p.id)} in ${escapeHtml(p.name)}` : 'Position set by Coach'}${allSpots().length > 1 ? ` · You play: ${allSpots().join(' · ')}` : ''}` : me.guest ? 'Guest – sign in to save your progress' : 'Coach hasn’t set your position yet'}</small></div></div>
+  box.innerHTML = `<div class="you"><span class="badge">${selPos}</span><div style="flex:1"><b>${me.guest ? 'You' : escapeHtml(me.name)} · ${pos[1]}</b><small>${spotFor(p.id) ? `${me.playSpots?.[p.id] ? `Coach has you at the ${spotFor(p.id)} in ${escapeHtml(p.name)}` : 'Position set by Coach'}${allSpots().length > 1 ? ` · You play: ${allSpots().join(' · ')}` : ''}` : me.guest ? 'Pick the position you play, then watch your spot' : 'Coach hasn’t set your position yet'}</small></div></div>
     <button class="card next" id="nextBtn"><span style="font-size:20px">🎯</span><span><small style="margin:0">Next up</small>${next}</span><span class="go">GO ›</span></button>`;
   $('#nextBtn').onclick = () => {
     if (act === 'watch') { setUiMode('watch'); if (!playing) togglePlay(); }
@@ -4099,7 +4137,7 @@ function showTourStep() {
   const st = tour.steps[tour.i];
   if (st.ui) setUiMode(st.ui);
   if (st.ctab) setCoachTab(st.ctab);
-  $('#tourT').textContent = st.t.replace('NAME', (tour.kind === 'coach' ? me?.name : me?.name?.split(' ')[0]) || 'there');
+  $('#tourT').textContent = st.t.replace('NAME', (me?.guest ? '' : tour.kind === 'coach' ? me?.name : me?.name?.split(' ')[0]) || 'there');
   $('#tourP').innerHTML = st.p;
   $('#tourDots').innerHTML = tour.steps.map((_, i) => `<i class="${i === tour.i ? 'on' : ''}"></i>`).join('');
   $('#tourBack').style.visibility = tour.i ? 'visible' : 'hidden';
@@ -4126,23 +4164,27 @@ function showTourStep() {
 function endTour() {
   $('#tour').style.display = 'none';
   if (tour?.kind === 'coach') setCoachTab('team');
-  tour = null; updateMe(u => u.toured = true); if (me?.guest) me.toured = true;
+  tour = null; updateMe(u => u.toured = true); if (me?.guest) { me.toured = true; localStorage.setItem('piq_guest_toured', '1'); }
 }
 $('#tourNext').onclick = () => { if (tour.i >= tour.steps.length - 1) return endTour(); tour.i++; showTourStep(); };
 $('#tourBack').onclick = () => { if (tour.i > 0) { tour.i--; showTourStep(); } };
 $('#tourSkip').onclick = endTour;
 addEventListener('resize', () => { if (tour) showTourStep(); });
-async function initAuth() {
-  applyUser();
-  $('#authCard').innerHTML = '<div class="crest"><b>SA</b></div><h1>PLAY<em>IQ</em></h1><div class="who">Connecting…</div>'; $('#auth').style.display = 'flex';
-  if (await cloud.ready) {
+async function initAuth() {   // the app opens straight away for everyone; only the coach has an account
+  const sid = localStorage.getItem('piq_session');
+  enterGuest(false);
+  const on = await cloud.ready;
+  if (sid === 'dev') return enterDev('');
+  if (on) {
     const user = await new Promise(res => { const off = F().onAuthStateChanged(cloud.auth, u => { off(); res(u); }); });
     const acc = user && await cloudStart(user).catch(e => { console.warn(e); return null; });
-    if (acc) { me = acc; $('#auth').style.display = 'none'; applyUser(); renderTeamCode(); return; }
-    return showAuth('signin');
+    if (acc) { me = acc; applyUser(); renderTeamCode(); cloudPushPublic(); return; }
+    cloudGuest();
+  } else {
+    const acc = sid && loadUsers().find(u => u.id === sid);
+    if (acc) { me = acc; localStorage.setItem('piq_session', sid); applyUser(); return; }
   }
-  const id = localStorage.getItem('piq_session'), acc = id && loadUsers().find(u => u.id === id);
-  if (acc) { me = acc; $('#auth').style.display = 'none'; applyUser(); } else { applyUser(); showAuth('signin'); }
+  if (!me.toured) setTimeout(() => startTour('player'), 400);
 }
 
 // ---------------------------------------------------------------------------

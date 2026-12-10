@@ -3,6 +3,7 @@ rules_version = '2';
 //  logins/{username}  username -> sign-in email (looked up before signing in; holds no names)
 //  users/{uid}        one profile per account (role: coach | player)
 //  team/main          playbook, game recaps, jersey numbers - only coaches change it
+//  team/public        the playbook only, readable without an account
 //  team/secret        the team code players need to make their own account - coaches only
 //  attempts/{id}      practice / game results
 service cloud.firestore {
@@ -32,6 +33,11 @@ service cloud.firestore {
     }
     match /team/main {
       allow read: if isMember();
+      allow create, update: if isCoach();
+    }
+    // a copy of just the playbook that anyone can read - players no longer sign in
+    match /team/public {
+      allow read: if true;
       allow create, update: if isCoach();
     }
     match /team/secret {
