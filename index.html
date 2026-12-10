@@ -217,7 +217,6 @@
   #userMenu button:hover{background:var(--panel3)}
   #aiFab{position:fixed;right:18px;bottom:132px;z-index:40;align-items:center;gap:8px;padding:11px 16px 11px 13px;border-radius:999px;border:1px solid #37c79f;background:linear-gradient(135deg,#17806a,#0e4a3c);color:#fff;font:800 14px system-ui;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 4px rgba(31,163,127,.18)}
   #aiFab:hover{filter:brightness(1.12)}
-  body.aiOpen #aiFab{display:none!important}
   #aiPanel{position:fixed;right:18px;bottom:18px;z-index:55;width:min(380px,calc(100vw - 24px));max-height:min(620px,calc(100dvh - 90px));display:none;flex-direction:column;background:rgba(10,16,14,.97);border:1px solid var(--line2);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.65);backdrop-filter:blur(10px);overflow:hidden}
   body.aiOpen #aiPanel{display:flex}
   .aiHead{display:flex;align-items:center;gap:8px;padding:12px 12px 10px 16px;border-bottom:1px solid var(--line)}
@@ -641,6 +640,25 @@
   #tlLbl{min-width:60px;font-size:11px}
   #aiFab{bottom:74px}#aiPanel{bottom:86px}
   @media (max-width:760px){#aiFab{bottom:108px}#aiPanel{bottom:120px}}
+  /* ============ v6: IQ is a small glowing orb ============ */
+  #aiFab,#aiFab:hover{width:64px;height:64px;padding:0;background:none;border:0;box-shadow:none;border-radius:50%;right:8px;bottom:58px;animation:none;filter:none;cursor:pointer;transition:transform .25s var(--spring)}
+  #aiFab:before{display:none}#aiFab{outline:0}#aiFab:focus-visible #aiOrb{filter:drop-shadow(0 0 4px #fff)}
+  #aiFab:hover{transform:scale(1.08)}#aiFab:active{transform:scale(.94)}
+  #aiOrb{width:64px;height:64px;display:block;pointer-events:none}
+  #aiPanel{right:70px;bottom:71px;width:min(250px,calc(100vw - 84px));align-items:flex-end;gap:3px}
+  body.aiOpen #aiPanel{animation:none}
+  #aiLog{width:100%;align-items:flex-end;text-align:right;max-height:92px;padding:0 4px 2px}
+  #aiLog .m{animation:rise .3s var(--out) both,capOut .7s 10s forwards}
+  #aiLog .m:has(details[open]),#aiLog .m:has(.think),#aiLog:hover .m{animation:rise .3s var(--out) both}
+  @keyframes capOut{to{opacity:0;visibility:hidden}}
+  #aiLog .u{align-self:flex-end}#aiLog .u:before{content:""}
+  #aiLog .a ul{text-align:left}
+  #aiHear{width:100%;text-align:right;color:#dfe6ea;font-style:italic;min-height:0}
+  #aiHear:empty{display:none}
+  #aiViz,#aiTry,#aiMic{display:none!important}
+  .aiRow{width:100%;height:38px;box-sizing:border-box;animation:pop .3s var(--spring)}
+  .aiRow:before{opacity:.55}
+  @media (max-width:760px){#aiFab,#aiFab:hover{bottom:92px;right:4px}#aiPanel{bottom:105px;right:64px;left:auto;width:min(250px,calc(100vw - 72px))}}
   @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#intro{display:none}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -901,7 +919,7 @@
   <div class="pbHead"><h2>Playbook</h2><input type="text" id="pbSearch" placeholder="🔍 Find a play…"><div class="pbChips" id="pbChips"></div><span class="grow"></span><button class="btn" id="pbClose">✕ Close</button></div>
   <div id="pbGrid"></div>
 </div>
-<button id="aiFab" class="coachOnly" title="IQ – tell PlayIQ what to do"><i data-ic="zap"></i><span>IQ</span></button>
+<button id="aiFab" class="coachOnly" title="IQ – tap and talk. Tap again to stop listening." aria-label="IQ assistant"><canvas id="aiOrb"></canvas></button>
 <div id="aiPanel">
   <div class="aiHead"><b><i data-ic="zap"></i> IQ</b><small>powered by Claude</small><span class="grow"></span><label class="ck" title="Read answers out loud"><input type="checkbox" id="aiSpeak" checked> Voice</label><button class="iconbtn" id="aiClose" title="Close"><i data-ic="x"></i></button></div>
   <div id="aiLog"></div>
@@ -1068,7 +1086,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.98;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x070a09);
 scene.fog = new THREE.Fog(0x070a09, 120, 230);
@@ -1080,12 +1098,8 @@ controls.enabled = false; controls.maxPolarAngle = Math.PI * 0.49;
 
 scene.add(new THREE.HemisphereLight(0xfff4e6, 0x7a5a30, 0.95));   // the ground colour is the light bouncing back up off the maple
 { const fill = new THREE.DirectionalLight(0xfff0e0, 0.75); fill.position.set(8, 22, -18); fill.target.position.set(0, 4, 30); scene.add(fill, fill.target); }   // front fill so faces and jerseys read
-{ // arena light banks: bright panels overhead that show up as soft pools of light in the floor finish
-  const lm = new THREE.MeshBasicMaterial({ color: 0x8c8676, side: THREE.DoubleSide, fog: false });
-  for (const z of [-30, -8, 14, 36]) for (const x of [-16, 16]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(6, 2), lm); m.rotation.x = Math.PI / 2; m.position.set(x, 46, z); scene.add(m); }
-}
-{ const rim = new THREE.DirectionalLight(0xcfe6ff, 0.8); rim.position.set(30, 25, 80); rim.target.position.set(0, 0, 25); scene.add(rim, rim.target); }   // cool back light outlines the players
-const sun = new THREE.DirectionalLight(0xfff4e2, 1.6);
+{ const rim = new THREE.DirectionalLight(0xcfe6ff, 0.32); rim.position.set(30, 25, 80); rim.target.position.set(0, 0, 25); scene.add(rim, rim.target); }   // cool back light outlines the players
+const sun = new THREE.DirectionalLight(0xfff4e2, 1.25);
 sun.position.set(-18, 60, 14); sun.target.position.set(0, 0, 26);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004;
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 10, far: 120 });
@@ -1173,7 +1187,7 @@ function makeCourtTexture() {
 }
 const FLOOR_GEO = new THREE.PlaneGeometry(50 + CB * 2, 94 + CB * 2);
 const floor = new THREE.Mesh(FLOOR_GEO,
-  new THREE.MeshPhysicalMaterial({ map: makeCourtTexture(), roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05, envMap: ENV, envMapIntensity: 0.32 }));
+  new THREE.MeshPhysicalMaterial({ map: makeCourtTexture(), roughness: 0.46, clearcoat: 0.9, clearcoatRoughness: 0.035, envMap: ENV, envMapIntensity: 0.14 }));
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 // Mirror pass: a Reflector renders the scene upside-down into a texture (players, hoops, ball);
 // the floor shader blends a softened copy of it on top of the wood, like a fresh gym finish.
@@ -1191,7 +1205,7 @@ refl.material.colorWrite = false; refl.material.depthWrite = false; refl.renderO
 }
 scene.add(refl);
 { const rt = refl.getRenderTarget(); renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.setRenderTarget(null); }
-const reflUni = { tRefl: { value: refl.getRenderTarget().texture }, reflMat: refl.material.uniforms.textureMatrix, reflStr: { value: 0.52 }, reflTexel: { value: new THREE.Vector2(1 / 1024, 1 / 1024) } };
+const reflUni = { tRefl: { value: refl.getRenderTarget().texture }, reflMat: refl.material.uniforms.textureMatrix, reflStr: { value: 0.42 }, reflTexel: { value: new THREE.Vector2(1 / 1024, 1 / 1024) } };
 window.__refl = { refl, reflUni };
 floor.material.onBeforeCompile = sh => {
   Object.assign(sh.uniforms, reflUni);
@@ -1204,7 +1218,7 @@ floor.material.onBeforeCompile = sh => {
       for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { float w = 1.0 / (1.0 + float(i * i + j * j)); rc += texture2D(tRefl, ruv + vec2(float(i), float(j)) * reflTexel * 2.2).rgb * w; tw += w; }
       rc /= tw; rc = pow(clamp(rc / (1.0 + rc * 0.35), 0.0, 1.0), vec3(1.0 / 2.2));   // linear target -> display space
       vec3 V = normalize(cameraPosition - vWorldPositionR);
-      float fres = 0.2 + 0.8 * pow(1.0 - clamp(V.y, 0.0, 1.0), 3.2);
+      float fres = 0.16 + 0.84 * pow(1.0 - clamp(V.y, 0.0, 1.0), 3.6);
       float k = reflStr * fres; gl_FragColor.rgb = gl_FragColor.rgb * (1.0 - 0.1 * k) + rc * 0.8 * k;
     }`);
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorldPositionR;')
@@ -1281,13 +1295,16 @@ function makeHoop(end) {
   // stanchion: padded green pole + arm + base, behind the baseline
   const arm = new THREE.Mesh(new THREE.BoxGeometry(.5, .5, 7.6), steel); arm.position.set(0, 11.2, 46.9); arm.rotation.x = .08; g.add(arm);
   const brace = new THREE.Mesh(new THREE.BoxGeometry(.3, .3, 5.4), steel); brace.position.set(0, 9.6, 47.8); brace.rotation.x = -.42; g.add(brace);
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, 9.5, 16), pad); pole.position.set(0, 6.6, 50.6); g.add(pole);
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const c = cv.getContext('2d');
   c.fillStyle = GREEN2; c.fillRect(0, 0, 512, 256); c.fillStyle = '#fff'; c.fillRect(0, 0, 512, 10); c.fillRect(0, 246, 512, 10);
   c.font = '84px Graduate, Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('SALEM', 256, 128);
   const baseTex = new THREE.CanvasTexture(cv); baseTex.colorSpace = THREE.SRGBColorSpace;
-  const baseMat = new THREE.MeshStandardMaterial({ map: baseTex, roughness: .8 });
-  const base = new THREE.Mesh(new THREE.BoxGeometry(5, 2.4, 6), [pad, pad, pad, pad, pad, baseMat]); base.position.set(0, 1.2, 52.2); base.rotation.y = 0; g.add(base);
+  { // low wedge base (side profile, extruded across) with the name plate on its nose
+    const sh = new THREE.Shape(); sh.moveTo(49.3, .12); sh.lineTo(55.4, .12); sh.lineTo(55.4, 1.25); sh.quadraticCurveTo(55.3, 2.0, 54.4, 2.05); sh.lineTo(52.2, 2.05); sh.quadraticCurveTo(50.6, 2.0, 49.3, .8); sh.closePath();
+    const base = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 4.2, bevelEnabled: true, bevelSize: .14, bevelThickness: .14, bevelSegments: 4, curveSegments: 10 }), pad);
+    base.rotation.y = -Math.PI / 2; base.position.x = 2.1; g.add(base);
+    const plate2 = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .55), new THREE.MeshStandardMaterial({ map: baseTex, roughness: .7 })); plate2.position.set(0, .5, 49.13); plate2.rotation.y = Math.PI; g.add(plate2);
+  }
   { // hardware: rim plate and net hooks, truss arms to the board, shot clock, light strip, wheels
     const tube = (a, b, r, mat) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, A.distanceTo(B), 10), mat); m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); g.add(m); return m; };
     const chrome = new THREE.MeshStandardMaterial({ color: 0xc9d0d4, metalness: .95, roughness: .22, envMap: ENV, envMapIntensity: 1.1 });
@@ -1301,8 +1318,8 @@ function makeHoop(end) {
       for (const z of [50.4, 54]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .3, 18), black); w.rotation.z = Math.PI / 2; w.position.set(sx * 2.3, .34, z); g.add(w); }
     }
     const back = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.5, .16), steel); back.position.set(0, 10.6, 43.2); g.add(back);
-    const cw = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.1, 1.6), black); cw.position.set(0, 2.95, 54.2); g.add(cw);
-    const fpad = new THREE.Mesh(new THREE.BoxGeometry(5.1, 4.6, .5), pad); fpad.position.set(0, 2.5, 49.1); fpad.rotation.x = -.1; g.add(fpad);
+const mast = tube([0, 1.9, 53.2], [0, 11.25, 50.2], .46, pad); mast.geometry = new THREE.CapsuleGeometry(.46, 9.8, 6, 16);
+    tube([0, 1.9, 54.6], [0, 7.2, 51.6], .16, steel);
     const sc = document.createElement('canvas'); sc.width = 256; sc.height = 160; const x2 = sc.getContext('2d');
     x2.fillStyle = '#050606'; x2.fillRect(0, 0, 256, 160); x2.fillStyle = '#ff3b1f'; x2.font = '900 120px "Courier New", monospace'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.shadowColor = '#ff3b1f'; x2.shadowBlur = 18; x2.fillText('24', 128, 86);
     const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace;
@@ -3907,7 +3924,83 @@ const PATCH_NOTES = [
 // checks the caller is the signed-in coach. Everything Claude can do in the app is one of the ops below.
 // ---------------------------------------------------------------------------
 const ASSIST_URL = localStorage.getItem('piq_assist_url') || 'https://playiq-assistant.vercel.app/api/coach';   // our relay on Vercel – it holds the Anthropic key
-const ai = { busy: false, history: [], rec: null, live: false, mute: false, q: [] };
+const ai = { busy: false, history: [], rec: null, live: false, mute: false, q: [], lastUndo: null, abort: null };
+// The orb: a sphere of fine contour lines that changes shape with what IQ is doing – calm when idle, waves running
+// inward while it listens, spinning with a band of light while it thinks, waves running outward while it talks.
+// The line sphere is adapted from the "Voice Orb" component (chatcn, via 21st.dev); the glass core, halo and silver shading are ours.
+const orb = (() => {
+  const cv = $('#aiOrb'), ctx = cv.getContext('2d'), SZ = 64, LINES = 8, SAMPLES = 60, TILT = 0.36, CT = Math.cos(TILT), ST = Math.sin(TILT);
+  const F = p => ({ scale: .9, flow: 0, stir: 0, wave: 0, travel: 0, turn: 0, breathe: 0, ink: 1, back: .16, split: 0, squash: 0, shimmer: 0, glow: .35, ...p });
+  const FORMS = {
+    idle: F({ flow: .03, stir: .34, turn: .2, breathe: .022, glow: .3 }),
+    listening: F({ flow: .045, stir: .75, wave: .026, travel: -1, turn: .26, breathe: .012, glow: .7 }),
+    thinking: F({ scale: .8, flow: .1, stir: 1.5, turn: 1.6, breathe: .03, shimmer: 1, glow: .55 }),
+    speaking: F({ flow: .03, stir: .8, wave: .034, travel: 1.4, turn: .3, glow: .9 }),
+    done: F({ scale: 1.02, flow: .02, stir: .5, turn: .35, glow: 1.15 }),
+    error: F({ scale: .84, ink: .6, back: .06, split: 1, squash: .1, glow: .25 }),
+  };
+  const TINT = { idle: [226, 233, 239], listening: [214, 236, 255], thinking: [240, 244, 248], speaking: [255, 255, 255], done: [222, 255, 240], error: [255, 170, 150] };
+  const KEYS = Object.keys(FORMS.idle), form = { ...FORMS.idle }, ph = { flow: 1.3, wave: 2.2, turn: .6, breath: 0, sweep: .4 }, tint = [...TINT.idle];
+  let state = 'idle', level = 0, kick = 0, last = 0, flashT = 0, syl = 0;
+  const ap = (c, t, r, dt) => c + (t - c) * (1 - Math.exp(-r * dt));
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (document.hidden || !cv.offsetParent) { last = 0; return; }
+    const dt = last ? Math.min(.05, (now - last) / 1000) : 1 / 60; last = now;
+    const dpr = Math.min(3, devicePixelRatio || 1); if (cv.width !== SZ * dpr) { cv.width = cv.height = SZ * dpr; }
+    // level: mic activity while listening, a speech-like flutter while talking
+    if (state === 'speaking') { syl += dt * 4.4; const u = syl % 1, a = .45 + .55 * Math.abs(Math.sin(Math.floor(syl) * 12.9898) * 43758.5453 % 1); kick = Math.max(kick, a * (u < .22 ? u / .22 : Math.pow(1 - (u - .22) / .78, 1.5))); }
+    kick = Math.max(0, kick - dt * 2.6); level = ap(level, kick, kick > level ? 16 : 5, dt);
+    const base = FORMS[state], tg = { ...base };
+    if (state === 'listening') { tg.scale += .07 * level; tg.flow += .06 * level; tg.stir += 1.2 * level; tg.wave += .06 * level; tg.travel -= 2.4 * level; }
+    if (state === 'speaking') { tg.scale += .09 * level; tg.flow += .03 * level; tg.stir += 1.4 * level; tg.wave += .07 * level; tg.travel += 2.6 * level; }
+    for (const k of KEYS) form[k] = ap(form[k], tg[k], k === 'split' || k === 'squash' ? 11 : 6, dt);
+    for (let i = 0; i < 3; i++) tint[i] = ap(tint[i], TINT[state][i], 5, dt);
+    ph.flow += dt * form.stir; ph.wave += dt * form.travel * 6; ph.turn += dt * form.turn; ph.breath += dt * Math.PI * 2 / (state === 'thinking' ? 1.8 : state === 'listening' ? 3.4 : 4.6); ph.sweep = (ph.sweep + dt / 1.6) % 1;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, SZ, SZ);
+    const cx = SZ / 2, cy = SZ / 2, R0 = 20, rad = R0 * form.scale * (1 + form.breathe * Math.sin(ph.breath)), col = `${tint[0] | 0},${tint[1] | 0},${tint[2] | 0}`, gl = form.glow * (1 + .8 * level);
+    // halo
+    let g = ctx.createRadialGradient(cx, cy, rad * .6, cx, cy, SZ / 2);
+    g.addColorStop(0, `rgba(${col},${Math.min(.55, .3 * gl)})`); g.addColorStop(.55, `rgba(${col},${Math.min(.22, .1 * gl)})`); g.addColorStop(1, `rgba(${col},0)`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, SZ, SZ);
+    // glass core with a lit centre
+    g = ctx.createRadialGradient(cx - rad * .3, cy - rad * .38, rad * .05, cx, cy, rad);
+    g.addColorStop(0, `rgba(${col},${Math.min(.85, .28 + .4 * gl)})`); g.addColorStop(.45, `rgba(70,80,88,${.5 + .12 * gl})`); g.addColorStop(1, 'rgba(8,11,13,.82)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx, cy, rad * (1 + form.squash * .5), rad * (1 - form.squash), 0, 0, 7); ctx.fill();
+    // contour lines
+    const ct = Math.cos(ph.turn), st = Math.sin(ph.turn), sx = 1 + form.squash * .5, sy = 1 - form.squash;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const paint = () => {
+      for (let i = 0; i < LINES; i++) {
+        const lat = -Math.PI / 2 + Math.PI * (i + 1) / (LINES + 1), cl = Math.cos(lat), sl = Math.sin(lat);
+        const off = (1 - (i + .5) / LINES - (ph.sweep * 1.3 - .15)) / .2, lit = 1 - form.shimmer * (1 - Math.exp(-off * off));
+        let px = 0, py = 0, pz = 0;
+        for (let j = 0; j <= SAMPLES; j++) {
+          const a = j / SAMPLES * Math.PI * 2, ux = cl * Math.cos(a), uz = cl * Math.sin(a), fx = ux * ct - uz * st, fz = ux * st + uz * ct, vy = sl * CT - uz * ST, vz = sl * ST + uz * CT;
+          const fl = .5 * Math.sin(2.3 * fx + 1.4 * sl + ph.flow) + .3 * Math.sin(3.1 * sl - 1.9 * fz - ph.flow * 1.27 + 1.1) + .2 * Math.sin(4.3 * fz + 2.6 * fx + ph.flow * .71 + 2.4);
+          const wv = Math.sin(Math.acos(Math.min(1, Math.max(-1, vz))) * 8 - ph.wave) * Math.max(vz, 0), give = .3 + .7 * cl, rr = rad * (1 + give * (form.flow * fl + form.wave * wv));
+          const x = cx + ux * rr * sx, y = cy - (vy * rr + form.wave * wv * rad * .7 * give) * sy;
+          if (j) { const z = (pz + vz) / 2; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y);
+            ctx.strokeStyle = `rgba(${col},${(z < 0 ? form.back : (.3 + .7 * Math.pow(z, .8)) * (.4 + .6 * lit)) * form.ink})`; ctx.lineWidth = z < 0 ? .6 : .7 + .6 * z; ctx.stroke(); }
+          px = x; py = y; pz = vz;
+        }
+      }
+    };
+    if (form.split > .02) { const gap = form.split * 3; for (const h of [-1, 1]) { ctx.save(); ctx.translate(0, gap / 2 * h); ctx.beginPath(); ctx.rect(0, h < 0 ? 0 : cy, SZ, cy); ctx.clip(); paint(); ctx.restore(); } } else paint();
+    // specular glint
+    g = ctx.createRadialGradient(cx - rad * .38, cy - rad * .46, 0, cx - rad * .38, cy - rad * .46, rad * .5);
+    g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, 7); ctx.fill();
+  }
+  requestAnimationFrame(frame);
+  const rest = () => ai.busy ? 'thinking' : ai.live ? 'listening' : 'idle';
+  return {
+    set(s) { clearTimeout(flashT); state = FORMS[s] ? s : 'idle'; cv.parentNode.dataset.state = state; },
+    sync() { this.set(rest()); },
+    flash(s, ms = 900) { this.set(s); flashT = setTimeout(() => this.set(rest()), ms); },
+    pulse(v = .8) { kick = Math.max(kick, v); },
+    get state() { return state; },
+  };
+})();
 const aiSpot = name => { const q = SPOTS.find(z => z[0] === name); return q ? [q[1], q[2]] : null; };
 const aiPt = a => (a.spot && aiSpot(a.spot)) || (a.x != null && a.y != null ? r05(clampCourt([+a.x, +a.y])) : null);
 function aiEditor() {   // make sure the drawing board is open on a play
@@ -3952,6 +4045,7 @@ function aiDo(a) {
     case 'set_ball': { const n = need(a.player, 'Who has the ball?'); const ph = ed.phases[edSel], was = ph.ball; ph.ball = n; if (edSel === 0) for (let i = 1; i < ed.phases.length && ed.phases[i].ball === was; i++) ed.phases[i].ball = n; edChanged(); return `${n} has the ball`; }
     case 'next_step': edInsertStep(); edChanged(); return `Step ${edSel}`;
     case 'goto_step': edSel = clamp(Math.round(need(a.n, 'Which step?')), 0, ed.phases.length - 1); edRender(); edPreview(); return edSel ? `On step ${edSel}` : 'On the setup';
+    case 'revert': { const u = ai.lastUndo; if (!u) throw new Error('Nothing of mine to take back'); ai.lastUndo = null; u(true); return 'Took back my last change'; }
     case 'undo': if (!edUndo.length) throw new Error('Nothing to undo'); $('#edUndo').click(); return 'Undid the last change';
     case 'clear_step': if (!edSel) throw new Error('The setup can’t be cleared'); $('#edClearStep').click(); return `Cleared step ${edSel}`;
     case 'erase': { if (!edSel) throw new Error('Nothing to erase in the setup'); const n = need(a.player, 'Erase which player?'); edErase(ed.phases[edSel].pos[n]); return `Erased ${n}'s move`; }
@@ -3983,9 +4077,9 @@ function aiRun(actions) {   // run a list; returns { done:[...], failed:[...], u
   return { done, failed, undo: before && touched ? () => { ed = JSON.parse(before.ed); edSel = Math.min(before.sel, ed.phases.length - 1); edLast = JSON.stringify(ed); aiEditor(); edRender(); edPreview(); toast('Put it back the way it was'); } : null };
 }
 function aiMsg(cls, html) { const d = document.createElement('div'); d.className = 'm ' + cls; d.innerHTML = html; $('#aiLog').appendChild(d); $('#aiLog').scrollTop = 1e9; return d; }
-function aiSay(t) { if (!$('#aiSpeak').checked || !window.speechSynthesis || !t) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 1.15; if (ai.live) { ai.mute = true; const un = () => setTimeout(() => { ai.mute = false; }, 250); u.onend = un; u.onerror = un; setTimeout(() => { ai.mute = false; }, 6000); } speechSynthesis.speak(u); } catch (e) {} }
+function aiSay(t) { if (!$('#aiSpeak').checked || !window.speechSynthesis || !t) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 1.15; ai.mute = ai.live; const un = () => { orb.sync(); setTimeout(() => { ai.mute = false; }, 250); }; u.onstart = () => orb.set('speaking'); u.onend = un; u.onerror = un; setTimeout(() => { ai.mute = false; if (orb.state === 'speaking') orb.sync(); }, 7000); speechSynthesis.speak(u); } catch (e) {} }
 const AI_QUICK = [   // said often, answered on the spot without asking the server
-  [/^(undo|undo (that|it)|take that back|scratch that)$/, [{ op: 'undo' }], 'Undone.'],
+  [/^(undo|undo (that|it)|take that back|scratch that|no|nope|not that|wrong|go back)$/, () => [{ op: ai.lastUndo ? 'revert' : 'undo' }], 'Undone.'],
   [/^(play|play it|run it|run that|watch|watch it|go|show me)$/, [{ op: 'watch' }], 'Playing.'],
   [/^(pause|pause it|stop|stop it|hold up|hold on|freeze|wait)$/, [{ op: 'pause' }], 'Paused.'],
   [/^(restart|start over|from the top|run it back|again|one more time)$/, [{ op: 'restart' }, { op: 'watch' }], 'From the top.'],
@@ -3996,55 +4090,91 @@ const AI_QUICK = [   // said often, answered on the spot without asking the serv
 function aiQuick(text) {
   const t = text.toLowerCase().replace(/[.,!?]/g, '').replace(/\s+/g, ' ').trim();
   if (/^(stop listening|mic off|turn off the mic|that's all|thats all)$/.test(t)) { if (ai.live) aiListen(); aiMsg('a', 'Mic off.'); return true; }
-  for (const [re, acts, say] of AI_QUICK) { const m = t.match(re); if (!m) continue; const res = aiRun(typeof acts === 'function' ? acts(m) : acts); aiMsg('a', res.failed.length ? `<span class="bad">⚠️ ${escapeHtml(res.failed[0])}</span>` : say); return true; }
+  for (const [re, acts, say] of AI_QUICK) { const m = t.match(re); if (!m) continue; const res = aiRun(typeof acts === 'function' ? acts(m) : acts); orb.flash(res.failed.length ? 'error' : 'done', 700); aiMsg('a', res.failed.length ? `<span class="bad">⚠️ ${escapeHtml(res.failed[0])}</span>` : say); return true; }
   return false;
 }
-function aiQueue(text) { if (ai.busy) { if (ai.q.length < 4) ai.q.push(text); } else aiAsk(text); }
+const aiReport = res => ` [App result – done: ${res.done.join('; ') || 'nothing'}${res.failed.length ? `. FAILED: ${res.failed.join('; ')}` : ''}]`;
+// Playback by voice, on the spot: "play it from the start", "replay that possession", "slow it down from the last possession", "normal speed"
+function aiLocal(text, dry) {
+  const t = text.toLowerCase().replace(/[.,!?]/g, ' ').replace(/\b(now|ok|okay|alright|all right|please|iq|hey|boom|and|then|can you|could you|let's|lets|let me see|go ahead and|just|coach)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!t || t.split(' ').length > 12) return false;
+  if (/\b(cuts?|pass(es)?|screens?|dribbles?|shoots?|shot|moves?|curls?|put|new play|step|save|open|draw|add|set|make|change|have|instead|player|[1-5]|one|two|three|four|five)\b/.test(t)) return false;   // that's an edit – IQ handles it
+  const slow = /\bslow|slo ?mo\b/.test(t), norm = /\b(normal|full|regular|real|real time) ?speed\b|speed (it |that )?(back )?up|back to normal|\bfaster\b/.test(t);
+  const replay = /\b(replay|again|run it back|run that back|one more time|from the (start|top|beginning)|start over|restart|(last|that|same) possession|play (it|that|the whole thing)|show (me )?(it|that)|watch (it|that)|see (it|that))\b/.test(t) || /^(play|watch|go|run it|run that)$/.test(t);
+  const pause = /^(pause|stop|freeze|hold up|hold on|wait)( it| that| there| right there)?$/.test(t);
+  if (!(slow || norm || replay || pause)) return false;
+  if (dry) return true;
+  let fail = '';
+  if (slow) setSlow(true); else if (norm) setSlow(false);
+  if (pause) { playing = false; updatePlayBtn(); }
+  else if (replay) { if (slow && uiMode !== 'watch' && !(ed && uiMode === 'coach')) setUiMode('watch'); const r = aiRun([{ op: 'restart' }]); fail = r.failed[0] || ''; }
+  orb.flash(fail ? 'error' : 'done', 600);
+  aiMsg('a', fail ? `<span class="bad">${escapeHtml(fail)}</span>` : pause ? 'Paused.' : replay ? (slow ? 'Replaying in slow motion.' : norm ? 'Replaying at normal speed.' : 'From the top.') : slow ? 'Slow motion.' : 'Normal speed.');
+  return true;
+}
+function aiQueue(text) {
+  if (ai.busy && /^(cancel|never ?mind|stop|forget it|scratch that)[.!]?$/i.test(text.trim())) { ai.q.length = 0; ai.abort?.abort(); return; }
+  if (ai.busy) { if (ai.q.length < 4) ai.q.push(text); } else aiAsk(text);
+}
 async function aiAsk(text) {
   text = (text || '').trim(); if (!text || ai.busy) return;
   $('#aiText').value = ''; $('#aiHear').textContent = ''; $('#aiLog .hint')?.remove();
   aiMsg('u', escapeHtml(text));
-  if (/^(slow (it |that |this )?(way )?down|slow ?mo(tion)?|slower)\b/i.test(text)) { setSlow(true); aiMsg('a', 'Slow motion is on. Say “normal speed” to go back.'); return; }
-  if (/^(normal speed|full speed|regular speed|speed (it )?(back )?up|back to normal)\b/i.test(text)) { setSlow(false); aiMsg('a', 'Back to normal speed.'); return; }
-  if (aiQuick(text)) return;
+  if (aiQuick(text) || aiLocal(text)) return;
   if (!ASSIST_URL) { aiMsg('a', 'The assistant isn’t connected yet – its server still needs to be set up.'); return; }
-  ai.busy = true; [...$('#aiLog').children].slice(0, -5).forEach(x => x.remove()); const wait = aiMsg('a', '<span class="think">Working on it…</span>');
-  try {
-    const body = { text, fast: text.length <= 140, state: { ...aiState(), replyRules: 'IMPORTANT for "say": answer like a terse assistant. One sentence, 10 words or fewer. No greeting, no filler, do not repeat the request back. Example: "Done. 2 curls to the left wing."' }, history: ai.history.slice(-8) }, dev = me?.dev && localStorage.getItem('piq_dev_key');
+  ai.busy = true; orb.set('thinking'); [...$('#aiLog').children].slice(0, -3).forEach(x => x.remove()); const wait = aiMsg('a', '<span class="think">Working…</span>');
+  const RULES = 'IMPORTANT for "say": answer like a terse assistant. One sentence, 10 words or fewer. No greeting, no filler, do not repeat the request back. Example: "Done. 2 curls to the left wing."';
+  const big = /\b(new play|build|draw up|set up|install|run (a|an|the|our)|horns|spain|floppy|flex|motion|zipper|iverson|stagger|elevator|hammer|chicago|triple|whole|entire|everything|mirror|other side|same thing)\b/i;
+  const call = async (msg, fast) => {
+    const body = { text: msg, fast, state: { ...aiState(), replyRules: RULES }, history: ai.history.slice(-8) }, dev = me?.dev && localStorage.getItem('piq_dev_key');
     if (me?.dev && !dev) throw new Error('IQ needs your dev code. Sign out, open Developer login again and type it in.');
     if (dev) body.devKey = dev; else if (cloud.auth?.currentUser) body.idToken = await cloud.auth.currentUser.getIdToken();
-    const r = await fetch(ASSIST_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    ai.abort = new AbortController();
+    const r = await fetch(ASSIST_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: ai.abort.signal });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || `The assistant didn’t answer (${r.status}).`);
-    const res = aiRun(j.actions);
-    const nDone = res.done.length;
-    wait.innerHTML = escapeHtml(j.say || 'Done.') + res.failed.map(x => `<div class="bad">⚠️ ${escapeHtml(x)}</div>`).join('') + (nDone ? `<details><summary>${nDone} change${nDone > 1 ? 's' : ''} ›${res.undo ? ' <span class="undo"><button>Undo</button></span>' : ''}</summary><ul>${res.done.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul></details>` : '');
-    if (res.undo) wait.querySelector('.undo button').onclick = e => { e.preventDefault(); res.undo(); e.target.disabled = true; e.target.textContent = 'Undone'; };
-    ai.history.push({ role: 'user', content: text }, { role: 'assistant', content: (j.say || '') + (res.failed.length ? ` (These did not work: ${res.failed.join('; ')})` : '') });
-    aiSay(res.failed.length && !res.done.length ? res.failed[0] : j.say);
-  } catch (e) { wait.innerHTML = `<span class="bad">⚠️ ${escapeHtml(e.message || 'Something went wrong')}</span>`; }
-  ai.busy = false; $('#aiLog').scrollTop = 1e9;
+    return j;
+  };
+  try {
+    let j = await call(text, text.length <= 90 && !big.test(text));
+    let res = aiRun(j.actions); const undos = [res.undo], done = [...res.done];
+    ai.history.push({ role: 'user', content: text }, { role: 'assistant', content: (j.say || '') + aiReport(res) });
+    if (res.failed.length) {   // it didn't all work – tell IQ exactly what happened and let it finish the job with the play as it stands now
+      wait.innerHTML = '<span class="think">Fixing…</span>';
+      const fix = `(From the app, not the coach.) Some of your actions failed: ${res.failed.join('; ')}. APP STATE now shows the play after the actions that did work. Send only the actions still needed to finish what the coach asked: “${text}”. If it cannot be done, say why in a few words and send no actions.`;
+      try { const j2 = await call(fix, false), r2 = aiRun(j2.actions); undos.push(r2.undo); done.push(...r2.done); ai.history.push({ role: 'user', content: fix }, { role: 'assistant', content: (j2.say || '') + aiReport(r2) }); j = j2; res = r2; } catch (e) { if (e.name === 'AbortError') throw e; }
+    }
+    const undo = undos.find(Boolean) || null, nDone = done.length;
+    if (undo) ai.lastUndo = undo;
+    wait.innerHTML = escapeHtml(j.say || 'Done.') + res.failed.map(x => `<div class="bad">${escapeHtml(x)}</div>`).join('') + (nDone ? `<details><summary>${nDone} change${nDone > 1 ? 's' : ''} ›${undo ? ' <span class="undo"><button>Undo</button></span>' : ''}</summary><ul>${done.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul></details>` : '');
+    if (undo) wait.querySelector('.undo button').onclick = e => { e.preventDefault(); undo(); if (ai.lastUndo === undo) ai.lastUndo = null; e.target.disabled = true; e.target.textContent = 'Undone'; };
+    ai.busy = false; orb.flash(res.failed.length && !nDone ? 'error' : 'done', 800);
+    aiSay(res.failed.length && !nDone ? res.failed[0] : j.say);
+  } catch (e) { ai.busy = false; const stopped = e.name === 'AbortError'; wait.innerHTML = stopped ? 'Stopped.' : `<span class="bad">${escapeHtml(e.message || 'Something went wrong')}</span>`; orb.flash(stopped ? 'idle' : 'error', stopped ? 10 : 1500); }
+  ai.busy = false; ai.abort = null; $('#aiLog').scrollTop = 1e9;
   if (ai.q.length) aiAsk(ai.q.shift());
 }
 function aiListen() {   // live mic: stays on, and every phrase is carried out as soon as you stop talking
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { aiMsg('a', 'This browser can’t do voice. Use Chrome, Edge or Safari – or just type.'); return; }
-  const off = () => { ai.live = false; clearTimeout(ai.t); try { ai.rec?.stop(); } catch (e) {} ai.rec = null; $('#aiMic').classList.remove('on'); $('#aiViz').classList.remove('on'); $('#aiHear').textContent = ''; };
+  if (!SR) { aiMsg('a', 'No voice in this browser – type instead.'); $('#aiText').focus(); return; }
+  const off = () => { ai.live = false; clearTimeout(ai.t); clearTimeout(ai.t2); try { ai.rec?.stop(); } catch (e) {} ai.rec = null; $('#aiMic').classList.remove('on'); $('#aiViz').classList.remove('on'); $('#aiHear').textContent = ''; orb.sync(); };
   if (ai.live) return off();
   ai.live = true; try { speechSynthesis.cancel(); } catch (e) {}
-  $('#aiMic').classList.add('on'); $('#aiViz').classList.add('on'); $('#aiHear').textContent = 'Listening – just talk';
+  $('#aiMic').classList.add('on'); orb.sync(); $('#aiHear').textContent = 'Listening…';
   const start = () => {
     if (!ai.live) return;
     const rec = ai.rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = true;
     let sent = 0, pend = '';
-    const flush = () => { const t = pend.trim(); pend = ''; $('#aiHear').textContent = ai.live ? 'Listening – just talk' : ''; if (t) aiQueue(t); };
+    const flush = () => { const t = pend.trim(); pend = ''; $('#aiHear').textContent = ''; if (t) aiQueue(t); };
     rec.onresult = e => {
       if (ai.mute) { sent = e.results.length; pend = ''; return; }   // that was the app talking, not Coach
-      let interim = '';
+      let interim = ''; orb.pulse(.9);
       for (let i = Math.max(sent, e.resultIndex); i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) { pend += ' ' + r[0].transcript; sent = i + 1; } else interim += r[0].transcript; }
       $('#aiHear').textContent = '“' + (pend + ' ' + interim).trim() + '”';
-      clearTimeout(ai.t);
-      if (pend.trim()) ai.t = setTimeout(flush, interim ? 1400 : 380);   // act as soon as there's a short pause
+      clearTimeout(ai.t); clearTimeout(ai.t2);
+      const full = (pend + ' ' + interim).trim();
+      if (interim && !ai.busy && aiLocal(full, true)) { const n = e.results.length; ai.t2 = setTimeout(() => { sent = n; pend = ''; clearTimeout(ai.t); $('#aiHear').textContent = ''; aiAsk(full); }, 280); }
+      if (pend.trim()) ai.t = setTimeout(flush, interim ? 1100 : 320);   // act as soon as there's a short pause
     };
     rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { off(); aiMsg('a', 'I need permission to use the microphone – allow it in the browser’s address bar, then tap the mic again.'); } };
     rec.onend = () => { if (pend.trim()) { clearTimeout(ai.t); flush(); } if (ai.live) setTimeout(start, 120); };   // the browser stops now and then – start again
@@ -4055,8 +4185,8 @@ function aiListen() {   // live mic: stays on, and every phrase is carried out a
 const AI_TRY = ['4 sets a pin-down for 2, 2 curls to the right elbow', 'Run a pick and roll with 1 and 5', 'New play called Navigator – horns set', 'Play it at half speed'];
 $('#aiTry').innerHTML = AI_TRY.map(t => `<button>${escapeHtml(t)}</button>`).join('');
 $$('#aiTry button').forEach(b => b.onclick = () => aiAsk(b.textContent));
-$('#aiFab').onclick = () => { document.body.classList.add('aiOpen'); if (!$('#aiLog').children.length) { const h = document.createElement('div'); h.className = 'hint'; h.innerHTML = 'Tap the mic once and just talk – it stays on. “2 curls off 5 to the left wing” · “undo” · “slow it down”'; $('#aiLog').appendChild(h); } $('#aiText').focus(); };
-$('#aiClose').onclick = () => { document.body.classList.remove('aiOpen'); if (ai.live) aiListen(); try { speechSynthesis.cancel(); } catch (e) {} };
+$('#aiFab').onclick = () => { document.body.classList.add('aiOpen'); $('#aiLog .hint')?.remove(); aiListen(); };
+$('#aiClose').onclick = () => { document.body.classList.remove('aiOpen'); $('#aiLog').innerHTML = ''; if (ai.live) aiListen(); try { speechSynthesis.cancel(); } catch (e) {} };
 $('#aiMic').onclick = aiListen;
 $('#aiSend').onclick = () => aiAsk($('#aiText').value);
 $('#aiText').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') aiAsk($('#aiText').value); };
