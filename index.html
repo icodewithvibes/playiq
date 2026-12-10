@@ -4440,7 +4440,7 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Auto-update: version.txt holds the newest build. A page left open on an older one reloads itself – at once if nobody is in
 // the middle of something, otherwise as soon as they finish (or come back to the tab).
-const BUILD = '2026-12-11e';
+const BUILD = '2026-12-11f';
 { let newer = false;
   const busyNow = () => !!game || mode === 'run' || mode === 'countdown' || ai.busy || ai.live || (ed && uiMode === 'coach' && coachTab === 'draw') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || !!document.querySelector('.modal.show,.modal[open]');
   const go = () => { if (!newer || busyNow()) return; try { sessionStorage.setItem('piq_updated', '1'); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
@@ -4451,12 +4451,14 @@ const BUILD = '2026-12-11e';
 }
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-11e';
+const NOTES_V = '2026-12-11f';
 const PATCH_NOTES = [
   { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
     ['🏀', '<b>Smoother ball, smoother app.</b> The ball no longer trails the hand or pops when it is caught, and the court now does less work each frame so it runs better on slower laptops.'],
     ['✨', '<b>IQ moved.</b> The orb sits bottom-centre with new colours and orbit rings, and its words flow in one at a time.'],
     ['🐊', '<b>Meet Navi.</b> IQ has a mascot: a hand-painted little Navigators gator standing beside the mic. He cups his hand to his head when he’s listening, rubs his chin when he’s thinking, moves his mouth when IQ talks, and jumps when it’s done. He acts out the words as they’re said (a pass, a shot, a screen, a cut, pointing left or right, holding up the player’s number), gets out his whistle, pointer and clipboard when Coach is teaching, and blinks, looks around, waves and dribbles while he waits.'],
+    ['🗣️', '<b>IQ understands a lot more of what you say.</b> “Pause it right there”, “keep going”, “speed it up” (one notch at a time), “top view”, “next play”, “open Houston at game speed”, “explain this step”, “explain the play”, “what does the 5 do here?”, “who sets the screen?”, “who shoots?” – all answered on the spot, out loud. “Next” and “back” now move one step even if the last one is still running.'],
+    ['👂', '<b>Fewer repeats.</b> If the browser cuts the mic off in the middle of a sentence, IQ keeps what it heard and acts on it. It also stops waiting on a slow browser and goes as soon as you stop talking, and it only closes its ears while it is actually speaking.'],
     ['✏️', '<b>Drawing plays got easier.</b> In the editor, just <b>tap a player</b> and pick what he does from a list: draw his move, screen for a teammate (he screens right where he stands if he’s already beside him), pass, shoot, or undo. No more grabbing the wrong player – pick him first and the pen is his. Tool buttons now work for one line and go back to Smart drawing, and the wrong button still does what you meant.'],
     ['⏱️', '<b>Things can happen at the same time – in order.</b> Tap a player and set <b>When</b>: First, Together or After. So 5 can set the screen first and 2 can come off it a beat later, all inside one step. The seconds you type for a step now stay put.'],
     ['🎙️', '<b>Mic stays on and hears better.</b> IQ no longer swaps listening engines in the middle of a sentence, stays open for 15 minutes of quiet, turns itself back on next time, and answers out loud for every command.'],
@@ -4943,20 +4945,20 @@ function aiSay(t) {
   if (!$('#aiSpeak').checked || !t) return;
   const spoken = speakable(t); if (!spoken) return;
   const my = ++sayId;
-  ai.mute = ai.live; const un = () => { clearTimeout(guard); if (my !== sayId) return; orb.sync(); setTimeout(() => { if (my === sayId) ai.mute = false; }, 250); };
+  const hush = () => { if (my === sayId) ai.mute = ai.live; }; const un = () => { clearTimeout(guard); if (my !== sayId) return; orb.sync(); setTimeout(() => { if (my === sayId) ai.mute = false; }, 250); };
   const guard = setTimeout(() => { if (my !== sayId) return; ai.mute = false; if (orb.state === 'speaking') orb.sync(); }, 6000 + spoken.length * 95);   // long answers keep the mic closed until they end
-  const browser = () => { if (!window.speechSynthesis) { un(); return; } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(spoken); u.rate = 1.05; const bv = bestVoice(); if (bv) { u.voice = bv; u.lang = bv.lang; } let bp = -1; u.onboundary = e => { bp = e.charIndex / Math.max(1, spoken.length); }; u.onstart = () => { orb.set('speaking'); navi.sync(() => bp >= 0 ? bp : null); }; u.onend = un; u.onerror = un; speechSynthesis.speak(u); } catch (e) { un(); } };
+  const browser = () => { if (!window.speechSynthesis) { un(); return; } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(spoken); u.rate = 1.05; const bv = bestVoice(); if (bv) { u.voice = bv; u.lang = bv.lang; } let bp = -1; u.onboundary = e => { bp = e.charIndex / Math.max(1, spoken.length); }; u.onstart = () => { hush(); orb.set('speaking'); navi.sync(() => bp >= 0 ? bp : null); }; u.onend = un; u.onerror = un; speechSynthesis.speak(u); } catch (e) { un(); } };
   voice.stop(); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
   (async () => {
     const cb = await voice.cloud(spoken, await aiAuth()); if (my !== sayId) return;
-    if (cb) { voice.play(cb, () => { orb.set('speaking'); navi.sync(() => voice.el && voice.el.duration && isFinite(voice.el.duration) ? voice.el.currentTime / voice.el.duration : null); }, un, 1); return; }
+    if (cb) { voice.play(cb, () => { hush(); orb.set('speaking'); navi.sync(() => voice.el && voice.el.duration && isFinite(voice.el.duration) ? voice.el.currentTime / voice.el.duration : null); }, un, 1); return; }
     if (voice.state !== 'ready') { voice.load(); browser(); return; }
     const ch = speakChunks(spoken); let next = voice.say(ch[0]);
     for (let i = 0; i < ch.length; i++) {
       const b = await next; if (my !== sayId) return;
       if (!b) { if (i === 0) browser(); else un(); return; }
       next = i + 1 < ch.length ? voice.say(ch[i + 1]) : null;
-      await new Promise(res => voice.play(b, () => { orb.set('speaking'); navi.sync(() => voice.el && voice.el.duration ? (i + voice.el.currentTime / voice.el.duration) / ch.length : null); }, res, sayTone(ch[i], i, ch.length)));
+      await new Promise(res => voice.play(b, () => { hush(); orb.set('speaking'); navi.sync(() => voice.el && voice.el.duration ? (i + voice.el.currentTime / voice.el.duration) / ch.length : null); }, res, sayTone(ch[i], i, ch.length)));
       if (my !== sayId) return;
     }
     un();
@@ -4964,12 +4966,13 @@ function aiSay(t) {
 }
 const AI_QUICK = [   // said often, answered on the spot without asking the server
   [/^(undo|undo (that|it)|take that back|scratch that|no|nope|not that|wrong|go back)$/, () => [{ op: ai.lastUndo ? 'revert' : 'undo' }], 'Undone.'],
+  [/^(resume|unpause|keep going|continue|carry on|keep playing)$/, [{ op: 'watch' }], 'Playing.'],
   [/^(play|play it|run it|run that|watch|watch it|go|show me)$/, [{ op: 'watch' }], 'Playing.'],
   [/^(pause|pause it|stop|stop it|hold up|hold on|freeze|wait)$/, [{ op: 'pause' }], 'Paused.'],
   [/^(restart|start over|from the top|run it back|again|one more time)$/, [{ op: 'restart' }, { op: 'watch' }], 'From the top.'],
   [/^(next|next step|new step)$/, [{ op: 'next_step' }], 'Next step.'],
   [/^(walk|half|practice|game) speed$/, m => [{ op: 'speed', text: m[1] }], 'Speed set.'],
-  [/^(2d|two d|3d|three d)( view)?$/, m => [{ op: 'view', text: /2|two/.test(m[1]) ? '2d' : '3d' }], 'View changed.'],
+  [/^(?:(?:switch|go|change|flip)(?: it)?(?: back)? to |show (?:me |us )?|give me |put it in |back to )?(?:the |a )?(2d|two d|whiteboard|white board|top view|top down|overhead|birds eye|bird's eye|from above|3d|three d|court view|normal view|regular view)(?: view| mode| board)?$/, m => [{ op: 'view', text: /3|three|court|normal|regular/.test(m[1]) ? '3d' : '2d' }], 'View changed.'],
 ];
 function aiQuick(text) {
   const t = text.toLowerCase().replace(/[.,!?]/g, '').replace(/\s+/g, ' ').trim();
@@ -4985,16 +4988,20 @@ function aiLocal(text, dry) {
   if (/\b(cuts?|pass(es)?|screens?|dribbles?|shoots?|shot|moves?|curls?|put|new play|step|save|open|draw|add|set|make|change|have|instead|player|[1-5]|one|two|three|four|five)\b/.test(t)) return false;   // that's an edit – IQ handles it
   const slow = /\bslow|slo ?mo\b/.test(t), norm = /\b(normal|full|regular|real|real time) ?speed\b|speed (it |that )?(back )?up|back to normal|\bfaster\b/.test(t);
   const replay = /\b(replay|again|run it back|run that back|one more time|from the (start|top|beginning)|start over|restart|(last|that|same) possession|play (it|that|the whole thing)|show (me )?(it|that)|watch (it|that)|see (it|that))\b/.test(t) || /^(play|watch|go|run it|run that)$/.test(t);
-  const pause = /^(pause|stop|freeze|hold up|hold on|wait)( it| that| there| right there)?$/.test(t);
+  const pause = /^(pause|stop|freeze|hold up|hold on|hold it|wait)( it| that| the play)?( there| right there| here| right here| for a second| a second)?$/.test(t);
+  const up = /speed (it |that |things )?up|\bfaster\b|pick (it |that |the pace )up/.test(t) && !/\bback\b/.test(t), down = /\bslower\b/.test(t);
   if (!(slow || norm || replay || pause)) return false;
   if (dry) return true;
   let fail = '';
-  if (slow) setSlow(true); else if (norm) setSlow(false);
+  let paceSay = ''; const pi = PACES.findIndex(z => Math.abs(z.v - pace) < .01);
+  if (up && !slowMo && pi >= 0) { if (pi < PACES.length - 1) { setPace(PACES[pi + 1].v); paceSay = PACES[pi + 1].name + ' speed.'; } else paceSay = 'That’s as fast as it goes – game speed.'; }
+  else if (down && slowMo && pi > 0) { setPace(PACES[pi - 1].v); paceSay = PACES[pi - 1].name + ' speed, slow motion.'; }
+  else if (slow) setSlow(true); else if (norm) setSlow(false);
   const ended = !playing && playTime >= total - .05;
   if (pause) { playing = false; updatePlayBtn(); }
   else if (replay || ((slow || norm) && ended && mode === 'watch' && !game)) { if (slow && uiMode !== 'watch' && !(ed && uiMode === 'coach')) setUiMode('watch'); const r = aiRun([{ op: 'restart' }]); fail = r.failed[0] || ''; }
   orb.flash(fail ? 'error' : 'done', 600);
-  { const line = fail || (pause ? 'Paused.' : (replay || ended) ? (slow ? 'Replaying in slow motion.' : norm ? 'Replaying at normal speed.' : 'From the top.') : slow ? 'Slow motion.' : 'Normal speed.'); aiMsg('a', fail ? `<span class="bad">${escapeHtml(fail)}</span>` : line); aiSay(line); }
+  { const line = fail || (!pause && paceSay) || (pause ? 'Paused.' : (replay || ended) ? (slow ? 'Replaying in slow motion.' : norm ? 'Replaying at normal speed.' : 'From the top.') : slow ? 'Slow motion.' : 'Normal speed.'); aiMsg('a', fail ? `<span class="bad">${escapeHtml(fail)}</span>` : line); aiSay(line); }
   return true;
 }
 // ---- Is Coach talking to IQ, or to his players? ----
@@ -5091,7 +5098,7 @@ function playNamed(text) {
   let best = null, bs = 0;
   for (const q of plays) {
     const nm = String(q.name || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9 ]/g, ' ').trim(); if (!nm) continue;
-    const toks = nm.split(/\s+/).filter(w => !/^(the|a|play|set)$/.test(w)); if (!toks.length) continue;
+    const toks = nm.split(/\s+/).filter(w => !/^(the|a|play|set)$/.test(w)).map(w => SPOKEN_N[w] || w); if (!toks.length) continue;
     let hit = 0; for (const k of toks) { if (wsnd.includes(snd(k)) || words.some(w => w === k || (k.length >= 4 && lev(w, k) <= (k.length >= 7 ? 2 : 1)) || (k.length >= 5 && w.length >= 4 && (w + 's' === k || k + 's' === w)))) hit++; }
     let sc = hit === toks.length ? 2 + toks.length + nm.length / 100 : 0;
     if (!sc && nm.replace(/ /g, '').length >= 5 && joined.includes(nm.replace(/ /g, ''))) sc = 2 + toks.length;   // "pin down" heard as "pindown"
@@ -5101,11 +5108,14 @@ function playNamed(text) {
   return best;
 }
 function aiOpenLocal(text) {
-  const q = playNamed(text); if (!q) return false;
   const t = ' ' + text.toLowerCase().replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const hop = / (next|following) (play|set) /.test(t) ? 1 : / (previous|prior) (play|set) | (play|set|one) before (this|that) | last play /.test(t) ? -1 : 0;
+  let q = null;
+  if (hop && t.trim().split(' ').length <= 9 && !game && !(ed && uiMode === 'coach' && coachTab === 'draw') && plays.length > 1) { const i = Math.max(0, plays.findIndex(z => z.id === curPlayId)); q = plays[(i + hop + plays.length) % plays.length]; }
+  if (!q) q = playNamed(text); if (!q) return false;
   if (/ (change|move|put|add|delete|remove|erase|rename|save|instead|make|have|draw|create|fix|edit) /.test(t) || IQ_NAME.test(text) && / (what|why|how|who|explain|tell) /.test(t)) return false;   // that's a job for IQ
   const ask = / (see|show|open|pull up|bring up|load|go to|switch to|put up|run|watch|look at|lets|let me|give me|play|want) /.test(t), bare = t.trim().split(' ').length <= 4;
-  if (!ask && !bare) return false;
+  if (!ask && !bare && !hop) return false;
   const res = aiRun([{ op: 'open_play', text: q.name }, { op: 'restart' }]); orb.flash(res.failed.length ? 'error' : 'done', 700);
   const say = res.failed.length ? res.failed[0] : `Here’s ${q.name}.`; aiMsg('a', res.failed.length ? `<span class="bad">${escapeHtml(say)}</span>` : escapeHtml(say)); aiSay(say);
   return true;
@@ -5114,19 +5124,21 @@ function aiOpenLocal(text) {
 // "play it step by step", "next", "back", "from step 2 at walk speed". Handled right here, nothing sent anywhere.
 function explainStep(k) {
   if (k <= 0) return 'This is the setup. ' + [1, 2, 3, 4, 5].map(n => `${n} is at the ${String(spotName(play.phases[0].pos[n])).replace(/^the /i, '')}`).join(', ') + '.';
-  const parts = []; for (const n of [1, 2, 3, 4, 5]) { const d = stepDoes(play, k, n); if (d && !parts.includes(d)) parts.push(d); }
+  let parts = []; for (const n of [1, 2, 3, 4, 5]) { const d = stepDoes(play, k, n); if (d && !parts.includes(d)) parts.push(d); }
+  if (parts.some(d => /pass(es)? to|lob/i.test(d))) parts = parts.filter(d => !/^\d catches$/.test(d));   // "1 passes to 2" already says 2 catches it
   const still = [1, 2, 3, 4, 5].filter(n => !stepDoes(play, k, n));
-  return `Step ${k}. ` + (parts.length ? parts.join('. ') + '.' : (play.phases[k].short || play.phases[k].note || 'Everybody holds.') + '') + (parts.length && still.length && still.length <= 3 ? ` ${still.join(' and ')} ${still.length > 1 ? 'hold their spots' : 'holds his spot'}.` : '');
+  return `Step ${k}. ` + (parts.length ? parts.join('. ') + '.' : (play.phases[k].short || play.phases[k].note || 'Everybody holds.') + '') + (parts.length && still.length && still.length <= 3 ? ` ${still.length > 2 ? still.slice(0, -1).join(', ') + ' and ' + still[still.length - 1] : still.join(' and ')} ${still.length > 1 ? 'hold their spots' : 'holds his spot'}.` : '');
 }
 function runSteps(a, b, stop) {   // play steps a…b; stop at the end of b when asked
   const last = play.phases.length - 1; a = Math.max(1, Math.min(a, last)); b = Math.max(a, Math.min(b, last));
-  teach.focus = null; playTime = Math.max(0, cum[a] + .001); hold.k = -1; resetFigures(); playing = true; updatePlayBtn(); teach.stopAt = stop ? stepEnd(b) : null;
+  teach.focus = null; playTime = Math.max(0, cum[a] + .001); hold.k = -1; resetFigures(); playing = true; updatePlayBtn(); teach.stopAt = stop ? stepEnd(b) : null; teach.cur = stop ? b : 0;
 }
 function aiPlayCmd(text) {
   if (mode !== 'watch' || game || (ed && uiMode === 'coach' && coachTab === 'draw')) return false;
   let t = ' ' + text.toLowerCase().replace(/[’`]/g, "'").replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ') + ' ';
   if (t.trim().split(' ').length > 16) return false;
-  const last = play.phases.length - 1; let step = null;
+  t = t.replace(/^ (?:(?:hey|ok|okay|alright|please|now|coach|so|iq|i q|eye q|just|can you|could you|lets|let's|go ahead and) )+/, ' ');
+  let last = play.phases.length - 1, step = null;
   t = t.replace(/ steps? (?:number )?(one|two|three|four|five|six|seven|eight|[1-9]) /, (m, a) => { step = ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 })[a] || +a; return ' STEP '; });
   t = t.replace(/ (?:the )?(first|second|third|fourth|fifth|sixth|last|final) (?:step|part|action) /, (m, a) => { step = ({ first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6 })[a] || last; return ' STEP '; });
   if (/ (add|change|move|put|delete|remove|erase|save|rename|new play|draw|create|instead|insert|screen for|pass(es)? to|cuts? to|have [1-5]|make [1-5]) /.test(t)) return false;   // that's an edit
@@ -5134,28 +5146,38 @@ function aiPlayCmd(text) {
   const paceId = / walk(ing)?( ?through)?( speed| pace)? /.test(t) && / (speed|pace|walk ?through|walk it) /.test(t) ? 'walk' : / half( speed| pace) /.test(t) ? 'half' : / practice( speed| pace) /.test(t) ? 'prac' : / (game|live|full game)( speed| pace) /.test(t) ? 'game' : null;
   const slow = / (slow|slo ?mo|slower|slowly|slow motion) /.test(t), norm = !slow && (/ (normal|full|regular|real|real time)( speed)? /.test(t) && / speed|normal|real time/.test(t) || / (speed (it |that )?(back )?up|back to normal|faster|not slow|no slow) /.test(t));
   const stepwise = / (step by step|one step at a time|a step at a time|one at a time) /.test(t);
-  const next = /^ (next|next step|next one|keep going|continue|go on|go ahead|and then what|then what|whats next|what's next) $/.test(t), prev = /^ (back|go back|back one|back a step|previous|previous step|step back|before that|the one before) $/.test(t);
+  const resume = /^ (keep going|continue|resume|go on|go ahead|unpause|keep playing|keep it going|play on|carry on|keep rolling|let it play|let it run) $/.test(t);
+  const h0 = locate(playTime).k, midPause = !playing && playTime > cum[h0] + .06 && playTime < stepEnd(h0) - .06, resumeOnly = resume && (!teach.walk || midPause);   // paused in the middle of a step: finish that step
+  const next = /^ (next|next step|next one|the next one|and then what|then what|whats next|what's next|what happens next|what comes next) $/.test(t) || (resume && !resumeOnly), prev = /^ (back|go back|back one|back a step|previous|previous step|step back|before that|the one before) $/.test(t);
   const explain = / (explain|break (it|that|this) down|what happens|whats happening|what's happening|tell (me|us|them) (about|what)|describe|talk (me|us) through|walk (me|us) through) /.test(t);
   const stopOn = step != null && / (stop|pause|freeze|hold|end)( it| that| the play)? (on|at|after|when (it|we) (gets?|hits?) to) STEP /.test(t) || step != null && / (up to|until|through|to) STEP /.test(t) && !/ (go|jump|skip|back|take me|straight) to STEP /.test(t);
   const from = step != null && / (from|start(ing)? (at|from|on|with)|pick (it )?up (at|from)) STEP /.test(t);
   const replay = / (replay|again|run it back|run that back|one more time|from the (start|top|beginning)|start over|restart|play it|run it|show it|watch it) /.test(t);
-  if (!(paceId || stepwise || next || prev || step != null || (explain && (slow || norm)))) return false;   // plain "slow it down" / "replay" are handled elsewhere
-  if ((next || prev) && !(teach.walk || (!playing && playTime > .05))) return false;   // "next" only means the next step once we're stepping through
+  const explainOnly = explain && step == null && !stepwise && !next && !prev && !/ (why|how come|should|p?[1-5]|one|two|three|four|five|point|guard|forward|center|big) /.test(t) && t.trim().split(' ').length <= 9;
+  const explainWhole = explainOnly && / (play|whole thing|everything|all of it|the set|from the (top|start|beginning)) /.test(t);
+  if (!(paceId || stepwise || next || prev || step != null || resumeOnly || explainOnly || (explain && (slow || norm)))) return false;   // plain "slow it down" / "replay" are handled elsewhere
+  let opened = '';   // "open Houston at game speed": the play first, then the rest
+  { const qn = playNamed(text); if (qn && qn.id !== curPlayId && String(qn.name).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).every(w => t.includes(' ' + w + ' '))) { const r = aiRun([{ op: 'open_play', text: qn.name }]); if (!r.failed.length) { opened = qn.name; last = play.phases.length - 1; playTime = 0; playing = false; teach.walk = false; } } }
   if (step != null && step > last) { const say = `This play only has ${last} step${last === 1 ? '' : 's'}.`; orb.flash('error', 600); aiMsg('a', `<span class="bad">${escapeHtml(say)}</span>`); aiSay(say); return true; }
   const said = [];
   if (paceId) { const pc = PACES.find(z => z.id === paceId); setPace(pc.v); said.push(pc.name + ' speed'); if (!slow) setSlow(false); }
   if (slow) { setSlow(true); said.push('slow motion'); } else if (norm) { setSlow(false); if (!paceId) said.push('normal speed'); }
   let here = locate(playTime).k; if (!playing && here > 1 && playTime <= cum[here] + .06) here--;   // stopped exactly on a boundary: we just finished the step before
   const atEnd = !playing && here >= 1 && playTime >= stepEnd(here) - .06;
+  const cur = teach.walk && teach.cur && teach.cur <= last && playTime >= cum[teach.cur] - .1 && playTime <= stepEnd(teach.cur) + .1 ? teach.cur : 0;   // the step he last asked for, even if he says "next" before it finishes
   let talk = '';
   if (stepwise) { teach.walk = true; runSteps(1, 1, true); said.unshift('Step by step. Say next for the next one'); if (explain) talk = explainStep(1); }
-  else if (next) { const k = atEnd ? here + 1 : Math.max(1, here); if (k > last) { teach.walk = false; const say = 'That’s the end of the play.'; aiMsg('a', say); aiSay(say); return true; } runSteps(k, k, true); said.unshift('Step ' + k); if (teach.explainWalk) talk = explainStep(k); }
-  else if (prev) { const k = Math.max(1, (atEnd ? here : here) - 1) || 1; runSteps(k, k, true); said.unshift('Back to step ' + k); }
+  else if (next) { const k = cur ? cur + 1 : playTime < .05 ? 1 : here + 1; if (k > last) { teach.walk = false; const say = 'That’s the end of the play.'; aiMsg('a', say); aiSay(say); return true; } runSteps(k, k, true); said.unshift('Step ' + k); if (teach.explainWalk) talk = explainStep(k); }
+  else if (prev) { const k = Math.max(1, (cur || here) - 1) || 1; runSteps(k, k, true); said.unshift('Back to step ' + k); }
   else if (stopOn) { teach.walk = true; const a = replay || playTime >= stepEnd(step) - .06 || !playing ? 1 : null; if (a) runSteps(a, step, true); else { teach.stopAt = stepEnd(step); playing = true; updatePlayBtn(); } said.unshift('Stopping on step ' + step); if (explain) talk = explainStep(step); }
   else if (from) { teach.walk = false; runSteps(step, last, false); said.unshift('From step ' + step); }
   else if (step != null) { teach.walk = true; runSteps(step, step, true); said.unshift('Step ' + step); if (explain) talk = explainStep(step); }
+  else if (explainWhole) { teach.walk = true; runSteps(1, 1, true); talk = explainStep(1) + ' Say next for the next step.'; }
+  else if (explainOnly) { talk = explainStep(cur || (playTime < .05 ? 0 : here)); }
+  else if (resumeOnly) { teach.stopAt = teach.walk && midPause ? stepEnd(h0) : null; if (!playing) { if (playTime >= total - .05) { playTime = 0; hold.k = -1; resetFigures(); } playing = true; updatePlayBtn(); } said.unshift('Playing'); }
   else { teach.walk = false; if (replay || (!playing && playTime >= total - .05) || playTime < .05) { playTime = 0; hold.k = -1; resetFigures(); playing = true; updatePlayBtn(); teach.stopAt = null; } }
-  teach.explainWalk = stepwise ? explain : (next || prev) ? teach.explainWalk : false;
+  teach.explainWalk = stepwise || explainWhole ? explain : (next || prev) ? teach.explainWalk : false;
+  if (opened) said.unshift(opened);
   const line = said.join(', ').replace(/^./, c => c.toUpperCase()) + '.';
   orb.flash('done', 600); aiMsg('a', escapeHtml(talk ? talk : line)); aiSay(talk || line);
   return true;
@@ -5206,9 +5228,21 @@ function aiTeach(text) {   // true = he was explaining; we showed it and changed
   const I = aiIntent(text); if (I.iq || I.edit > I.teach) return false;
   const editing = !!ed && uiMode === 'coach' && coachTab === 'draw';
   if (editing && I.teach < 2) return false;                        // drawing a play: plain "4 screens for 2" is an instruction
+  const tq = ' ' + text.toLowerCase().replace(/[’`]/g, "'").replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ') + ' ', film = !editing && mode === 'watch' && !game && play.phases.length > 1;
+  const orderFrom = k0 => { const L = play.phases.length - 1, o = []; for (let q = Math.max(1, k0); q <= L; q++) o.push(q); for (let q = 1; q < Math.max(1, k0); q++) o.push(q); return o; };
+  if (film && I.question) {
+    const order = orderFrom(locate(playTime).k); let k = 0, line = '', w = [];
+    if (/ who('s| is)? (sets?|setting|makes?|gets?|has) (the|a|that) (screen|pick) | who screens /.test(tq)) { k = order.find(q => play.phases[q].screens.length) || 0; if (k) { const sc = play.phases[k].screens[0]; w = [sc[0], sc[1]]; line = `Step ${k}: ${sc[0]} screens for ${sc[1]}.`; } else line = 'Nobody sets a screen in this play.'; }
+    else if (/ who('s| is)? (shoots|shooting|takes the shot|scores|gets the shot|finishes|taking the shot) /.test(tq)) { k = order.find(q => play.phases[q].shot) || 0; if (k) { w = [play.phases[k].ball]; line = `Step ${k}: ${play.phases[k].ball} takes the shot.`; } else line = 'Nobody shoots in this play yet.'; }
+    else if (/ who('s| is)? (has|got|have) the ball /.test(tq)) { const kk = locate(playTime).k; line = `${play.phases[kk].ball} has the ball.`; }
+    else if (/ how many steps /.test(tq)) line = `${play.name} has ${play.phases.length - 1} step${play.phases.length === 2 ? '' : 's'}.`;
+    else if (/ (what|which) play (is this|are we (on|in|running|watching)|is that) /.test(tq)) line = `This is ${play.name}.`;
+    if (line) { if (k) teachShow(w, k, line); else { orb.flash('done', 600); aiMsg('a', escapeHtml(line)); } aiSay(line); return true; }
+  }
   const clauses = text.split(/\b(?:and then|after that|and now|then|next)\b/i).map(c => c.trim()).filter(c => c.length > 3);
   const near = locate(playTime).k, recent = teach.last && Date.now() - teach.last.at < 40000 ? teach.last : null;
   const P = teachParse(text);
+  if (!P.who.length && I.question) { const mq = tq.match(/ (?:what|where|when|how)(?:'s| is| does| do| should| will| about) (?:the |our |my )?(one|two|three|four|five|[1-5]|point guard|center|big)(?: man| guy)? /); if (mq) P.who = [NUMW[mq[1]] || +mq[1] || (mq[1] === 'point guard' ? 1 : 5)]; }
   if (!P.who.length && recent && / (he|him|his|she|her|you|your|they|them) /.test(P.t) && (P.act || P.step != null)) P.who = recent.who.slice();   // "now he pops out"
   if (!P.who.length && !P.act && P.step == null) return false;
   if (!P.who.length && P.step == null && I.teach < 2) return false;   // “shoot the three!” with nobody named is just gym talk
@@ -5217,7 +5251,12 @@ function aiTeach(text) {   // true = he was explaining; we showed it and changed
     const f1 = teachFind(play, teachParse(clauses[0]), near), f2 = teachFind(play, teachParse(clauses[clauses.length - 1]), f1.k + 1);
     if (f1.score >= 2 && f2.score >= 2 && f2.k > f1.k && f2.k - f1.k <= 3) { f = f1; kTo = f2.k; }
   }
-  if (f.score >= 2 || (I.teach >= 2 && f.score >= 1)) { teachShow(P.who, f.k, '', kTo); navi.speak(text, { mime: true }); return true; }
+  if (f.score >= 2 || (I.teach >= 2 && f.score >= 1)) { const sd = teachShow(P.who, f.k, '', kTo); if (I.question) aiSay(sd); else navi.speak(text, { mime: true }); return true; }
+  if (film && I.question && P.who.length) {   // "what does the 5 do here?"
+    const n = P.who[0], hereOnly = / (here|this step|right now|on this one|this part|at this point) /.test(tq), order = hereOnly ? [Math.max(1, near)] : orderFrom(near);
+    const k = order.find(q => stepDoes(play, q, n)), line = k ? `Step ${k}: ${stepDoes(play, k, n)}.` : hereOnly ? `${n} holds his spot on this step.` : `${n} holds his spot the whole play.`;
+    if (k) teachShow(P.who, k, line); else { orb.flash('done', 600); aiMsg('a', escapeHtml(line)); } aiSay(line); return true;
+  }
   if (I.teach >= 2 && P.who.length && !editing) { teachShow(P.who, 0); navi.speak(text, { mime: true }); return true; }   // talking about a player, nothing to replay: just light him up
   return false;
 }
@@ -5225,14 +5264,14 @@ const CHATTER_KEEP = /\b(no|nope|not that|wrong|cancel|never ?mind|mic|that's al
 function aiQueue(text) {
   ai.heardAt = Date.now();
   const answering = ai.asked && Date.now() - ai.asked < 45000;
-  if (!ai.busy && !answering && !CHATTER_KEEP.test(text) && !playNamed(text) && !/\b(next|back|previous|continue|keep going|speed|explain)\b/i.test(text)) { $('#aiHear').textContent = ''; return; }   // gym talk that isn't about the play: let it go by
+  if (!ai.busy && !answering && !CHATTER_KEEP.test(text) && !playNamed(text) && !/^\W*back\W*$/i.test(text) && !/\b(next|go back|back one|back a step|step back|previous|continue|keep going|speed|explain|resume|unpause|carry on|view|2d|3d|two d|three d|whiteboard|overhead|top down|freeze|hold up|hold it|break (it|that) down|walk (me|us) through|describe)\b/i.test(text)) { $('#aiHear').textContent = ''; return; }   // gym talk that isn't about the play: let it go by
   if (ai.busy && /^(cancel|never ?mind|stop|forget it|scratch that)[.!]?$/i.test(text.trim())) { ai.q.length = 0; ai.abort?.abort(); return; }
   if (ai.busy) { if (ai.q.length < 4) ai.q.push(text); } else aiAsk(text, true);
 }
 async function aiAsk(text, voiced) {
   text = (text || '').trim(); if (!text || ai.busy) return;
   if ($('#aiSpeak').checked) voice.load();
-  if (voiced && /^(no|nope|not that|wrong|go back)[.!]?$/i.test(text) && !(ai.editAt && Date.now() - ai.editAt < 25000)) { $('#aiHear').textContent = ''; return; }   // “no!” shouted at a player is not “undo”
+  if (voiced && /^(no|nope|not that|wrong|go back)[.!]?$/i.test(text) && !(ai.editAt && Date.now() - ai.editAt < 25000) && !(/back/i.test(text) && mode === 'watch' && !game && !(ed && uiMode === 'coach' && coachTab === 'draw') && (teach.walk || playTime > .05))) { $('#aiHear').textContent = ''; return; }   // “no!” shouted at a player is not “undo”
   $('#aiText').value = ''; $('#aiHear').textContent = ''; $('#aiLog .hint')?.remove();
   aiMsg('u', escapeHtml(text));
   const answering = ai.asked && Date.now() - ai.asked < 45000; ai.asked = 0;
@@ -5375,20 +5414,22 @@ function aiListen() {   // live mic: stays on, and every phrase is carried out a
     if (stt.state === 'ready' && wantLocal()) return local();
     ai.eng = 'browser';
     const rec = ai.rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 3;
-    let sent = 0, pend = '';
-    const flush = () => { const t = pend.trim(); pend = ''; $('#aiHear').textContent = ''; if (t) aiQueue(t); };
+    let sent = 0, pend = '', loose = '', looseAt = 0;
+    const flush = () => { const t = pend.trim(); pend = ''; loose = ''; $('#aiHear').textContent = ''; if (t) aiQueue(t); };
     rec.onresult = e => {
       if (ai.mute) { sent = e.results.length; pend = ''; return; }   // that was the app talking, not Coach
       let interim = ''; orb.pulse(.9);
       for (let i = Math.max(sent, e.resultIndex); i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) { pend += ' ' + r[0].transcript; sent = i + 1; } else interim += r[0].transcript; }
+      loose = interim; looseAt = Date.now();
       $('#aiHear').textContent = '“' + (pend + ' ' + interim).trim() + '”';
       clearTimeout(ai.t); clearTimeout(ai.t2);
       const full = (pend + ' ' + interim).trim();
-      if (interim && !ai.busy && aiLocal(full, true)) { const n = e.results.length; ai.t2 = setTimeout(() => { sent = n; pend = ''; clearTimeout(ai.t); $('#aiHear').textContent = ''; aiAsk(full); }, 280); }
+      if (interim && !ai.busy && aiLocal(full, true)) { const n = e.results.length; ai.t2 = setTimeout(() => { sent = n; pend = ''; loose = ''; clearTimeout(ai.t); $('#aiHear').textContent = ''; aiAsk(full); }, 280); }
       if (pend.trim()) ai.t = setTimeout(flush, interim ? 1100 : 320);   // act as soon as there's a short pause
+      else if (interim.trim()) { const n = e.results.length; ai.t = setTimeout(() => { sent = n; pend = interim; flush(); }, 1500); }   // the browser is slow to confirm: he stopped talking, so go
     };
     rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { off(); aiMsg('a', 'I need permission to use the microphone – allow it in the browser’s address bar, then tap the mic again.'); } };
-    rec.onend = () => { if (pend.trim()) { clearTimeout(ai.t); flush(); } if (ai.live && ai.eng !== 'local') setTimeout(start, 120); };   // the browser stops now and then – start again
+    rec.onend = () => { if (!ai.mute && loose.trim() && Date.now() - looseAt < 4000) pend += ' ' + loose; if (pend.trim()) { clearTimeout(ai.t); clearTimeout(ai.t2); flush(); } if (ai.live && ai.eng !== 'local') setTimeout(start, 120); };   // the browser stops now and then – start again
     try { rec.start(); } catch (e) { setTimeout(start, 400); }
   };
   start();
@@ -5831,7 +5872,7 @@ setTimeout(maybeDimHint, 1500);
 setQualMode(qualMode);
 try { renderer.compile(scene, camera); } catch (e) {}
 frame();
-window.__piq = { edMenu, edWhen, tmU, get plays() { return plays; }, aiPlayCmd, explainStep, get pace() { return pace; }, get slow() { return slowMo; }, get playing() { return playing; }, playNamed, aiOpenLocal, sayTone, aiSay, voice, speakable, speakChunks, teachParse, teachFind, aiIntent, aiWants, get play() { return play; }, renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
+window.__piq = { set playing(v) { playing = !!v; }, edMenu, edWhen, tmU, get plays() { return plays; }, aiPlayCmd, explainStep, get pace() { return pace; }, get slow() { return slowMo; }, get playing() { return playing; }, playNamed, aiOpenLocal, sayTone, aiSay, voice, speakable, speakChunks, teachParse, teachFind, aiIntent, aiWants, get play() { return play; }, renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
 </script>
 </body>
 </html>
