@@ -606,6 +606,41 @@
   .aiRow .ck{font-size:0;display:grid;place-items:center}.aiRow .ck input{height:auto;margin:0;flex:none}
   #aiFab{padding:7px 12px 7px 9px;box-shadow:0 0 26px rgba(63,255,200,.5),0 8px 24px rgba(0,0,0,.4);border:0}
   @media (max-width:760px){#aiPanel{width:min(262px,calc(100vw - 12px))}}
+  /* ============ v5: brushed silver, compact play bar ============ */
+  #shell:before{background:radial-gradient(circle,#cfd8de,transparent 65%);opacity:.22;animation:drift1 13s ease-in-out infinite alternate;filter:blur(70px)}
+  #shell:after{background:radial-gradient(circle,#76838d,transparent 65%);opacity:.26;animation:drift2 16s ease-in-out infinite alternate;filter:blur(70px)}
+  #bar:before,nav.modes:before,#aiFab:before,.aiRow:before,.card.on:before,.pbcard.on:before,#sideTog:before{background:conic-gradient(from var(--a),#33383d,#f7f9fb 10%,#8a9299 22%,#2a2e32 38%,#e3e8ec 52%,#717980 66%,#2c3135 82%,#33383d);animation:spinA 10s linear infinite;opacity:.8}
+  #bar{box-shadow:var(--gs),0 0 26px rgba(225,233,240,.08)}
+  nav.modes{box-shadow:var(--gs)}
+  #navPill{background:linear-gradient(100deg,#8b949b,#f6f8fa 28%,#b5bdc3 50%,#f6f8fa 72%,#8b949b);background-size:300% 100%;animation:shim 8s linear infinite;box-shadow:0 2px 10px rgba(0,0,0,.45),inset 0 1px 0 #fff}
+  .card.on,.pbcard.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 16px rgba(215,224,232,.14)}
+  @keyframes glowS{50%{box-shadow:inset 0 1px 0 #fff,0 0 14px rgba(232,240,246,.4)}}
+  .btn.pri,#bPlay{animation:glowS 3.2s ease-in-out infinite}
+  .btn.pri{background:linear-gradient(120deg,#98a1a8,#f4f6f8 42%,#c2c9cf 60%,#8c959c);background-size:220% 100%;color:#0e1214;border-color:rgba(255,255,255,.65);text-shadow:none}
+  .btn.pri .ic{color:#0e1214}
+  .round,#bPlay{background:linear-gradient(160deg,#fcfdfe,#aab2b9 55%,#6a737a);color:#0d1113;border:1px solid #fff;box-shadow:0 0 0 4px rgba(255,255,255,.07),0 8px 20px rgba(0,0,0,.45)}
+  header{border-bottom-color:rgba(255,255,255,.14);box-shadow:0 1px 20px rgba(0,0,0,.45)}
+  .logo .wm em{text-shadow:none;background:linear-gradient(180deg,#fff,#98a1a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tag{box-shadow:none}.ic{filter:none}
+  .seg button.on{background:linear-gradient(160deg,#f5f7f9,#a9b1b8);color:#0d1113;box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(0,0,0,.4)}
+  .aiRow{box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  #aiFab{background:linear-gradient(160deg,#fcfdfe,#aab2b9 55%,#6a737a);color:#0d1113;box-shadow:0 0 22px rgba(230,238,245,.3),0 8px 24px rgba(0,0,0,.45)}
+  #c{filter:contrast(1.05) saturate(1.14)}
+  /* play bar: one slim row */
+  #bar{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 10px;width:min(840px,calc(100% - 24px))}
+  #bar .tx{flex:1 1 280px;min-width:0;gap:6px}
+  #bar .row{flex:0 0 auto;gap:6px;margin:0}
+  #bar .row .help,#bar .row .grow{display:none}
+  #bPlay{width:34px;height:34px;font-size:13px}
+  #bPrev,#bNext{width:26px;height:26px;padding:0;font-size:12px}
+  #paceSeg{padding:2px;gap:1px}
+  #paceSeg button{padding:4px 9px;font-size:11.5px;line-height:1.25;font-weight:650}
+  #paceSeg button small{display:none}
+  #slowBtn,#viewBtn{padding:5px 9px;font-size:11.5px;min-height:0}
+  .tlwrap{padding-bottom:12px}
+  #tlLbl{min-width:60px;font-size:11px}
+  #aiFab{bottom:74px}#aiPanel{bottom:86px}
+  @media (max-width:760px){#aiFab{bottom:108px}#aiPanel{bottom:120px}}
   @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#intro{display:none}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1033,7 +1068,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x070a09);
 scene.fog = new THREE.Fog(0x070a09, 120, 230);
@@ -1043,8 +1078,13 @@ const camLook = new THREE.Vector3(0, 1, 31);
 const controls = new OrbitControls(camera, canvas);
 controls.enabled = false; controls.maxPolarAngle = Math.PI * 0.49;
 
-scene.add(new THREE.HemisphereLight(0xfff1dc, 0x2a1d12, 0.62));
-{ const rim = new THREE.DirectionalLight(0xbfe3ff, 0.55); rim.position.set(30, 25, 80); rim.target.position.set(0, 0, 25); scene.add(rim, rim.target); }   // cool back light outlines the players
+scene.add(new THREE.HemisphereLight(0xfff4e6, 0x7a5a30, 0.95));   // the ground colour is the light bouncing back up off the maple
+{ const fill = new THREE.DirectionalLight(0xfff0e0, 0.75); fill.position.set(8, 22, -18); fill.target.position.set(0, 4, 30); scene.add(fill, fill.target); }   // front fill so faces and jerseys read
+{ // arena light banks: bright panels overhead that show up as soft pools of light in the floor finish
+  const lm = new THREE.MeshBasicMaterial({ color: 0x8c8676, side: THREE.DoubleSide, fog: false });
+  for (const z of [-30, -8, 14, 36]) for (const x of [-16, 16]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(6, 2), lm); m.rotation.x = Math.PI / 2; m.position.set(x, 46, z); scene.add(m); }
+}
+{ const rim = new THREE.DirectionalLight(0xcfe6ff, 0.8); rim.position.set(30, 25, 80); rim.target.position.set(0, 0, 25); scene.add(rim, rim.target); }   // cool back light outlines the players
 const sun = new THREE.DirectionalLight(0xfff4e2, 1.6);
 sun.position.set(-18, 60, 14); sun.target.position.set(0, 0, 26);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004;
@@ -1076,14 +1116,14 @@ function makeCourtTexture() {
   const S = 20, W = (50 + CB * 2) * S, H = (94 + CB * 2) * S, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
   // planks run the length of the court, staggered joints, per-board colour + grain
-  ctx.fillStyle = '#c98f52'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#b9862f'; ctx.fillRect(0, 0, W, H);
   const pw = 4;
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let x = 0; x < W; x += pw) {
     let y = -rnd() * 160;
     while (y < H) {
       const len = 60 + rnd() * 140, t = rnd();
-      ctx.fillStyle = `rgb(${192 + t * 34 | 0},${130 + t * 32 | 0},${70 + t * 26 | 0})`;
+      ctx.fillStyle = `rgb(${172 + t * 34 | 0},${118 + t * 30 | 0},${36 + t * 22 | 0})`;
       ctx.fillRect(x, y, pw - 0.5, len - 0.7);
       ctx.fillStyle = `rgba(110,60,20,${0.05 + rnd() * 0.08})`;
       for (let g = 0; g < 3; g++) ctx.fillRect(x + rnd() * pw, y + rnd() * len, 0.6, 10 + rnd() * 40);
@@ -1133,7 +1173,7 @@ function makeCourtTexture() {
 }
 const FLOOR_GEO = new THREE.PlaneGeometry(50 + CB * 2, 94 + CB * 2);
 const floor = new THREE.Mesh(FLOOR_GEO,
-  new THREE.MeshPhysicalMaterial({ map: makeCourtTexture(), roughness: 0.4, clearcoat: 0.75, clearcoatRoughness: 0.16, envMap: ENV, envMapIntensity: 0.1 }));
+  new THREE.MeshPhysicalMaterial({ map: makeCourtTexture(), roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05, envMap: ENV, envMapIntensity: 0.32 }));
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 // Mirror pass: a Reflector renders the scene upside-down into a texture (players, hoops, ball);
 // the floor shader blends a softened copy of it on top of the wood, like a fresh gym finish.
@@ -1151,7 +1191,7 @@ refl.material.colorWrite = false; refl.material.depthWrite = false; refl.renderO
 }
 scene.add(refl);
 { const rt = refl.getRenderTarget(); renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.setRenderTarget(null); }
-const reflUni = { tRefl: { value: refl.getRenderTarget().texture }, reflMat: refl.material.uniforms.textureMatrix, reflStr: { value: 0.38 }, reflTexel: { value: new THREE.Vector2(1 / 1024, 1 / 1024) } };
+const reflUni = { tRefl: { value: refl.getRenderTarget().texture }, reflMat: refl.material.uniforms.textureMatrix, reflStr: { value: 0.52 }, reflTexel: { value: new THREE.Vector2(1 / 1024, 1 / 1024) } };
 window.__refl = { refl, reflUni };
 floor.material.onBeforeCompile = sh => {
   Object.assign(sh.uniforms, reflUni);
@@ -1164,7 +1204,7 @@ floor.material.onBeforeCompile = sh => {
       for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { float w = 1.0 / (1.0 + float(i * i + j * j)); rc += texture2D(tRefl, ruv + vec2(float(i), float(j)) * reflTexel * 2.2).rgb * w; tw += w; }
       rc /= tw; rc = pow(clamp(rc / (1.0 + rc * 0.35), 0.0, 1.0), vec3(1.0 / 2.2));   // linear target -> display space
       vec3 V = normalize(cameraPosition - vWorldPositionR);
-      float fres = 0.12 + 0.88 * pow(1.0 - clamp(V.y, 0.0, 1.0), 4.0);
+      float fres = 0.2 + 0.8 * pow(1.0 - clamp(V.y, 0.0, 1.0), 3.2);
       float k = reflStr * fres; gl_FragColor.rgb = gl_FragColor.rgb * (1.0 - 0.1 * k) + rc * 0.8 * k;
     }`);
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorldPositionR;')
@@ -1201,8 +1241,8 @@ function makeHoop(end) {
   const g = new THREE.Group();
   const white = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .35 });
   const pad = new THREE.MeshStandardMaterial({ color: 0x0f5c4e, roughness: .8 });
-  const steel = new THREE.MeshStandardMaterial({ color: 0x2b3331, metalness: .6, roughness: .4, envMap: ENV });
-  const orange = new THREE.MeshStandardMaterial({ color: 0xff5a1f, metalness: .5, roughness: .35, envMap: ENV, envMapIntensity: .8 });
+  const steel = new THREE.MeshStandardMaterial({ color: 0x3a4245, metalness: .8, roughness: .32, envMap: ENV });
+  const orange = new THREE.MeshStandardMaterial({ color: 0xff4a12, metalness: .55, roughness: .28, envMap: ENV, envMapIntensity: 1 });
   // glass backboard 6' x 3.5', bottom edge 9' up, face 4' in from the baseline
   const face = new THREE.MeshPhysicalMaterial({ color: 0xeaf6f4, roughness: 0, metalness: 0, transparent: true, opacity: .1, envMap: ENV, envMapIntensity: 2.2, specularIntensity: 1, depthWrite: false });
   const edge = new THREE.MeshStandardMaterial({ color: 0x5fae98, roughness: .1, transparent: true, opacity: .75, envMap: ENV });
@@ -1227,7 +1267,7 @@ function makeHoop(end) {
   bar(2, .14, 0, 11.5); bar(2, .14, 0, 10.07); bar(.14, 1.5, -.93, 10.79); bar(.14, 1.5, .93, 10.79);                 // shooter's square
   const bpad = new THREE.Mesh(new THREE.BoxGeometry(6.2, .35, .45), pad); bpad.position.set(0, 8.98, 43.06); g.add(bpad);
   // rim + flange + braces
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.045, 10, 40), orange); rim.rotation.x = Math.PI / 2; rim.position.set(0, 10, 41.75); g.add(rim); if (end > 0) RIMS.push(rim);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.05, 12, 56), orange); rim.rotation.x = Math.PI / 2; rim.position.set(0, 10, 41.75); g.add(rim); if (end > 0) RIMS.push(rim);
   const flange = new THREE.Mesh(new THREE.BoxGeometry(.6, .12, .55), orange); flange.position.set(0, 9.97, 42.72); g.add(flange);
   for (const sx of [-.25, .25]) { const b = new THREE.Mesh(new THREE.BoxGeometry(.05, .05, .55), orange); b.position.set(sx, 9.8, 42.75); b.rotation.x = -.5; g.add(b); }
   // woven net: strands spiral both ways from the rim down to the bottom ring
@@ -1248,6 +1288,29 @@ function makeHoop(end) {
   const baseTex = new THREE.CanvasTexture(cv); baseTex.colorSpace = THREE.SRGBColorSpace;
   const baseMat = new THREE.MeshStandardMaterial({ map: baseTex, roughness: .8 });
   const base = new THREE.Mesh(new THREE.BoxGeometry(5, 2.4, 6), [pad, pad, pad, pad, pad, baseMat]); base.position.set(0, 1.2, 52.2); base.rotation.y = 0; g.add(base);
+  { // hardware: rim plate and net hooks, truss arms to the board, shot clock, light strip, wheels
+    const tube = (a, b, r, mat) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, A.distanceTo(B), 10), mat); m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); g.add(m); return m; };
+    const chrome = new THREE.MeshStandardMaterial({ color: 0xc9d0d4, metalness: .95, roughness: .22, envMap: ENV, envMapIntensity: 1.1 });
+    const black = new THREE.MeshStandardMaterial({ color: 0x101314, roughness: .55, metalness: .3, envMap: ENV });
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(.72, .5, .06), orange); plate.position.set(0, 9.84, 42.95); g.add(plate);
+    const rim2 = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.022, 8, 40), orange); rim2.rotation.x = Math.PI / 2; rim2.position.set(0, 9.93, 41.75); g.add(rim2);
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, h = new THREE.Mesh(new THREE.TorusGeometry(.035, .012, 6, 10), orange); h.position.set(Math.cos(a) * .75, 9.925, 41.75 + Math.sin(a) * .75); h.rotation.y = -a; g.add(h); }
+    for (const sx of [-1, 1]) {
+      tube([sx * 2.7, 12.3, 43.12], [sx * .22, 11.5, 46.2], .07, chrome); tube([sx * 2.7, 9.3, 43.12], [sx * .22, 10.9, 46.2], .07, chrome);
+      tube([sx * .9, 10.75, 43.12], [sx * .2, 11.1, 45.2], .05, chrome);
+      for (const z of [50.4, 54]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .3, 18), black); w.rotation.z = Math.PI / 2; w.position.set(sx * 2.3, .34, z); g.add(w); }
+    }
+    const back = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.5, .16), steel); back.position.set(0, 10.6, 43.2); g.add(back);
+    const cw = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.1, 1.6), black); cw.position.set(0, 2.95, 54.2); g.add(cw);
+    const fpad = new THREE.Mesh(new THREE.BoxGeometry(5.1, 4.6, .5), pad); fpad.position.set(0, 2.5, 49.1); fpad.rotation.x = -.1; g.add(fpad);
+    const sc = document.createElement('canvas'); sc.width = 256; sc.height = 160; const x2 = sc.getContext('2d');
+    x2.fillStyle = '#050606'; x2.fillRect(0, 0, 256, 160); x2.fillStyle = '#ff3b1f'; x2.font = '900 120px "Courier New", monospace'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.shadowColor = '#ff3b1f'; x2.shadowBlur = 18; x2.fillText('24', 128, 86);
+    const st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace;
+    const clock = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.05, .5), [black, black, black, black, black, new THREE.MeshBasicMaterial({ map: st })]); clock.position.set(0, 13.4, 43.3); g.add(clock);
+    tube([-.5, 12.6, 43.3], [-.5, 12.9, 43.3], .04, black); tube([.5, 12.6, 43.3], [.5, 12.9, 43.3], .04, black);
+    const led = new THREE.MeshBasicMaterial({ color: 0xff5a3a, transparent: true, opacity: .5 });
+    for (const [w, h, x, y] of [[5.9, .035, 0, 12.3], [5.9, .035, 0, 9.2], [.035, 3.1, -2.8, 10.75], [.035, 3.1, 2.8, 10.75]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), led); m.position.set(x, y, 42.92); m.rotation.y = Math.PI; g.add(m); }
+  }
   g.traverse(o => { if (o.isMesh && o !== glass) o.castShadow = true; });
   if (end < 0) g.rotation.y = Math.PI;
   scene.add(g);
@@ -1456,10 +1519,10 @@ function updateCloth(f, dt) {
 // Animation blending: speed-matched gaits (no foot sliding), defensive slides,
 // one-shot pass / shot / catch layered on top, lean into turns, head tracks the ball
 // ---------------------------------------------------------------------------
-const ONESHOT = new Set(['pass', 'shoot', 'layup', 'dunk', 'catch', 'celebrate']);
+const ONESHOT = new Set(['pass', 'shoot', 'layup', 'dunk', 'dunk2', 'catch', 'celebrate', 'contest']);
 const FINISH_CLIP = { jumper: 'shoot', layup: 'layup', dunk: 'dunk' };
-const CLIP_REL = { shoot: 0.67, layup: 0.6, dunk: 0.667 };   // seconds into each clip when the ball leaves his hands (blender/anims.py)
-const isFinish = n => n === 'shoot' || n === 'layup' || n === 'dunk';
+const CLIP_REL = { shoot: 0.67, layup: 0.6, dunk: 0.667, dunk2: 0.667 };   // seconds into each clip when the ball leaves his hands (blender/anims.py)
+const isFinish = n => n === 'shoot' || n === 'layup' || n === 'dunk' || n === 'dunk2';
 const GAIT_MS = { walk: 1.3, jog: 3.0, run: 5.2, dribblerun: 4.2, slidel: 2.4, slider: 2.4, backpedal: 2.6 };  // m/s, from blender/anims.py
 const gaitFt = n => GAIT_MS[n] * 3.28084;
 function setState(f, name, opts = {}) {
@@ -1934,9 +1997,10 @@ function frame() {
   if (playing && k >= 1) {
     const prev = play.phases[k - 1];
     if (ph.shot) {
-      const f = offF[ph.ball], ttr = held + (0.35 - u) * ph.dur / pace, fin = finishOf(play, k), clip = f.actions?.[FINISH_CLIP[fin]] ? FINISH_CLIP[fin] : 'shoot', rel = CLIP_REL[clip];
+      const f = offF[ph.ball], ttr = held + (0.35 - u) * ph.dur / pace, fin = finishOf(play, k), clip0 = f.actions?.[FINISH_CLIP[fin]] ? FINISH_CLIP[fin] : 'shoot', clip = clip0 === 'dunk' && f.actions.dunk2 && (k + ph.ball) % 2 ? 'dunk2' : clip0, rel = CLIP_REL[clip];
       if (u < 0.35 && ttr <= rel && f.trig !== 's' + k) { f.trig = 's' + k; lastShooter = ph.ball; netFin = fin; f.fin = { k, type: fin, clip, spot: fin === 'jumper' ? null : finishSpot(offP[ph.ball], fin) };
-        setState(f, clip, { restart: true, lock: true, timeScale: clamp(rel / Math.max(ttr, .05), .8, 3), fade: .12 }); }
+        setState(f, clip, { restart: true, lock: true, timeScale: clamp(rel / Math.max(ttr, .05), .8, 3), fade: .12 });
+        if (fin === 'jumper') { let bd = 7, bn = 0; for (let d = 1; d <= 5; d++) { const q = defP[d]; if (q) { const dd = dist(q, offP[ph.ball]); if (dd < bd) { bd = dd; bn = d; } } } if (bn) setState(defF[bn], 'contest', { restart: true, timeScale: clamp(0.45 / Math.max(ttr - .1, .15), .8, 2), fade: .12 }); } }
     } else if (prev.ball !== ph.ball) {
       const f = offF[prev.ball], ttr = held + (0.5 - u) * ph.dur / pace;
       if (u < 0.5 && ttr <= 0.37 && f.trig !== 'p' + k) { f.trig = 'p' + k; setState(f, 'pass', { restart: true, lock: true, timeScale: clamp(0.37 / Math.max(ttr, .05), .8, 3), fade: .1 }); }
@@ -1962,7 +2026,14 @@ function frame() {
   const afterMake = netFx >= 0 && elapsed - netFx > 0.2 && elapsed - netFx < 6 && k >= play.phases.length - 1;
   if (afterMake && lastShooter && offF[lastShooter]?.trig !== 'cel' + netFx && !(offF[lastShooter].over && isFinish(offF[lastShooter].over.name))) { offF[lastShooter].trig = 'cel' + netFx; setState(offF[lastShooter], 'celebrate', { restart: true, fade: .2 }); }
   for (let n = 1; n <= 5; n++) {
-    const desired = afterMake && n !== holder ? 'idle' : n === holder ? (isOOB(offP[n]) ? 'ready' : 'dribble') : (screeners.has(n) && u > 0.2) ? 'screen' : (playing || mode !== 'watch') ? 'ready' : 'idle';
+    const A = offF[n].actions || {}, prv = k >= 1 ? play.phases[k - 1] : null;
+    const still = playing && prv && dist(prv.pos[n], ph.pos[n]) < 1.5 && !(mode !== 'watch' && n === selPos);
+    const desired = afterMake && n !== holder ? (A.cheer && n !== lastShooter && n % 2 ? 'cheer' : 'idle')
+      : n === holder ? (isOOB(offP[n]) ? 'ready' : still && A.triple ? 'triple' : 'dribble')
+      : (bs.shot != null && A.boxout && n !== lastShooter && dist(offP[n], BASKET) < 15) ? 'boxout'
+      : (screeners.has(n) && u > 0.2) ? 'screen'
+      : (playing && prv && A.callball && ph.ball === n && prv.ball !== n && !ph.shot && u < 0.42) ? 'callball'
+      : (playing || mode !== 'watch') ? 'ready' : 'idle';
     let look = ball.position;
     if (n === holder) look = (k >= 1 && ph.ball !== n && !ph.shot) ? toW(offP[ph.ball][0], offP[ph.ball][1]) : RIM;   // passer squares up to his target
     else if (bs.shot != null || bs.fall != null) look = RIM;
@@ -1979,10 +2050,10 @@ function frame() {
   if (bs.holder) {
     const f = offF[bs.holder], hp = offP[bs.holder];
     const fw = new THREE.Vector3(Math.sin(f.heading), 0, Math.cos(f.heading));
-    if (f.state === 'layup' && f.bones?.handR && f.fin) {   // layup: two hands on the gather, then up in the right hand
+    if ((f.state === 'layup' || f.state === 'dunk2') && f.bones?.handR && f.fin) {   // layup: two hands on the gather, then up in the right hand
       const m = handsMid(f); f.bones.handR.getWorldPosition(tmpB); tmpB.y += .3;
       bw = m.lerp(tmpB, smooth01((f.fin.pc - .22) / .2));
-    } else if (f.state === 'pass' || isFinish(f.state) || f.state === 'catch' || (f.over && f.over.name === 'catch') || isOOB(hp)) bw = handsMid(f) || toW(hp[0], hp[1], 5);
+    } else if (f.state === 'pass' || f.state === 'triple' || isFinish(f.state) || f.state === 'catch' || (f.over && f.over.name === 'catch') || isOOB(hp)) bw = handsMid(f) || toW(hp[0], hp[1], 5);
     if (isFinish(f.state) && f.fin && f.fin.pc > .15) flying = true;   // locked in his hands once he's going up (easing would trail a fast dunk)
     else if (f.state === 'dribble' && f.bones?.handR) {
       f.g.updateMatrixWorld(true); f.bones.handR.getWorldPosition(tmpA);
@@ -2066,7 +2137,7 @@ function frame() {
       } else if (d < R && elapsed - (DF.bumpT || -9) < 1) defP[n] = [sp[0] + ddx / d * R, sp[1] + ddy / d * R];
     }
     DF.g.visible = showDef;
-    updateFigure(defF[n], defP[n], dt, toW(o[0], o[1]), afterMake && defF[n].actions?.dejected ? 'dejected' : 'defense', true);
+    updateFigure(defF[n], defP[n], dt, toW(o[0], o[1]), afterMake && defF[n].actions?.dejected ? 'dejected' : bs.shot != null && defF[n].actions?.boxout && dist(defP[n], BASKET) < 15 && !(defF[n].over) ? 'boxout' : 'defense', true);
     bumpPose(defF[n], 1);
   }
   for (let n = 1; n <= 5; n++) bumpPose(offF[n], -.35);
@@ -2825,7 +2896,7 @@ function renderTicks() {
   $$('#ticks span').forEach(s => s.onclick = () => jumpTo(+s.dataset.k));
 }
 function renderPaces() {
-  const html = PACES.map(p => `<button data-v="${p.v}">${p.name}<small>${(total / p.v).toFixed(1)}s</small></button>`).join('');
+  const html = PACES.map(p => `<button data-v="${p.v}" title="${p.name} speed – the play takes ${(total / p.v).toFixed(1)}s">${p.name}<small>${(total / p.v).toFixed(1)}s</small></button>`).join('');
   $('#paceSeg').innerHTML = html; $('#prPace').innerHTML = html.replace(/<button /g, '<button style="flex:1" ');
   $$('#paceSeg button, #prPace button').forEach(b => b.onclick = () => setPace(+b.dataset.v));
   setPace(pace);
@@ -2854,7 +2925,7 @@ $('.aiRow').append($('#aiSpeak').closest('label'), $('#aiClose')); $('#aiSpeak')
 if (localStorage.getItem('piq_side_off') === '1') document.body.classList.add('sideOff');
 $('#sideTog').onclick = () => { const off = document.body.classList.toggle('sideOff'); localStorage.setItem('piq_side_off', off ? '1' : '0'); const t0 = performance.now(); (function f() { dispatchEvent(new Event('resize')); if (performance.now() - t0 < 520) requestAnimationFrame(f); })(); };
 let slowMo = false;
-function setSlow(on) { slowMo = !!on; $('#slowBtn').classList.toggle('pri', slowMo); $('#slowBtn').innerHTML = ic('gauge') + (slowMo ? ' Slow-mo on' : ' Slow-mo'); }
+function setSlow(on) { slowMo = !!on; $('#slowBtn').classList.toggle('pri', slowMo); $('#slowBtn').innerHTML = ic('gauge') + ' Slow'; }
 setSlow(false);
 $('#slowBtn').onclick = () => setSlow(!slowMo);
 function setPace(v) {
@@ -3790,9 +3861,12 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-10e';
+const NOTES_V = '2026-12-10f';
 const PATCH_NOTES = [
   { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
+    ['✨', '<b>Silver look.</b> The rainbow glow is gone – panels and buttons are brushed silver now, and the play bar is one slim row.'],
+    ['🏀', '<b>Better court and players.</b> Darker, glossier maple floor with light reflecting off it, brighter players, and a more detailed hoop.'],
+    ['🤸', '<b>Smoother moves.</b> Every animation was redone with softer knees, wrists that follow through and real finger poses. New: a one-hand dunk, triple-threat stance, calling for the ball, contesting a shot, boxing out and teammates clapping after a make.'],
     ['🧊', '<b>New glass look.</b> Frosted, see-through panels, floating buttons, moving light in the background and cleaner line icons.'],
     ['↔️', '<b>More room for the court.</b> The side panel is narrower, and the round button at the top-left of the court tucks it away completely.'],
     ['🎙️', '<b>Live mic.</b> Tap the mic once and it stays on. Say a change and IQ does it as soon as you pause – no tapping between commands. “Undo”, “play it”, “pause”, “slow it down” happen instantly. Say “mic off” to stop.'],

@@ -85,9 +85,11 @@ class Animator:
             pb[n].rotation_quaternion = (1, 0, 0, 0)
             pb[n].location = (0, 0, 0)
         for n in self.fingers:
-            curl = -14 if n.endswith(('_01_l', '_01_r')) else -18
+            curl = -22 if n.endswith(('_01_l', '_01_r')) else -27
             if n.startswith('thumb'):
-                curl = -8
+                curl = -12
+            extra = p.get('spec', {}).get('fingers_L' if n.lower().endswith('l') else 'fingers_R', {}).get('X', 0.0)
+            curl = min(6.0, max(-85.0, curl + extra * (0.45 if n.startswith('thumb') else 1.0)))
             pb[n].rotation_quaternion = Quaternion((self.inv3[n] @ AX['X']).normalized(), math.radians(curl))
         spec = p.get('spec', {})
         for b, rots in spec.items():
@@ -117,7 +119,12 @@ class Animator:
         la, lb = self.len[s]
         v = A - H
         D = v.length
-        Dc = min(max(D, abs(la - lb) + 1e-3), la + lb - 1e-4)
+        Lmax = la + lb
+        soft = 0.04 * Lmax
+        if D > Lmax - soft:
+            Dc = min(Lmax - soft + soft * (1 - math.exp(-(D - (Lmax - soft)) / soft)), Lmax - 1e-4)
+        else:
+            Dc = max(D, abs(la - lb) + 1e-3)
         self.shortfall = max(self.shortfall, D - Dc)
         u = v.normalized()
         pole = (Ry @ Vector((pole_out * sg, -1, 0.0)))
@@ -146,6 +153,53 @@ class Animator:
         rot_to = Ry @ Matrix.Rotation(math.radians(tp), 3, 'X') @ R[to].to_3x3()
         pb[to].rotation_quaternion = self.basis_from(C_to, rot_to)
 
+    def polish(self, act, n, loop, sigma):
+        """keep every quaternion on one side (no flips between frames) and take the corners off the motion"""
+        groups = {}
+        for fc in _fcurves(act):
+            groups.setdefault(fc.data_path, {})[fc.array_index] = fc
+        R = max(1, int(math.ceil(sigma * 2.5)))
+        ws = [math.exp(-0.5 * (k / sigma) ** 2) for k in range(-R, R + 1)]
+        tot = sum(ws); ws = [w / tot for w in ws]
+        for path, fcs in groups.items():
+            idx = sorted(fcs)
+            rows = []
+            for f in range(n + 1):
+                rows.append([fcs[i].evaluate(f) for i in idx])
+            isq = path.endswith('rotation_quaternion') and len(idx) == 4
+            if isq:
+                for f in range(1, n + 1):
+                    if sum(a * b for a, b in zip(rows[f], rows[f - 1])) < 0:
+                        rows[f] = [-x for x in rows[f]]
+            out = []
+            for f in range(n + 1):
+                acc = [0.0] * len(idx)
+                for k, w in zip(range(-R, R + 1), ws):
+                    g = f + k
+                    if loop:
+                        src = rows[g % n]
+                        if isq and sum(a * b for a, b in zip(src, rows[f])) < 0:
+                            src = [-x for x in src]
+                    else:
+                        src = rows[min(n, max(0, g))]
+                    for j in range(len(idx)):
+                        acc[j] += w * src[j]
+                if not loop:                                  # one-shots start and end exactly on their key pose
+                    e = min(1.0, min(f, n - f) / (R + 1.0))
+                    acc = [rows[f][j] + (acc[j] - rows[f][j]) * e for j in range(len(idx))]
+                if isq:
+                    m = math.sqrt(sum(x * x for x in acc)) or 1.0
+                    acc = [x / m for x in acc]
+                out.append(acc)
+            if loop:
+                out[n] = list(out[0])
+            for j, i in enumerate(idx):
+                for kp in fcs[i].keyframe_points:
+                    f = int(round(kp.co[0]))
+                    if 0 <= f <= n:
+                        kp.co[1] = out[f][j]
+                fcs[i].update()
+
     def key(self, frame):
         for n in self.ctrl:
             b = self.pb[n]
@@ -159,10 +213,23 @@ class Animator:
         act = self.actions.get(name) or __import__('bpy').data.actions.new(name)
         rig.animation_data.action = act
         self.shortfall = 0.0
+        gaitlike = 'speed' in info
+        lags = (('forearm', 0.5), ('hand', 1.0), ('fingers', 1.2), ('head', 0.7)) if gaitlike else (('forearm', 0.8), ('hand', 1.7), ('fingers', 2.0), ('neck', 0.5), ('head', 1.2), ('chest', 0.35))
+        def at(t):
+            return t % 1.0 if loop else min(1.0, max(0.0, t))
         for f in range(n_frames + 1):
             t = f / n_frames
-            self.solve(fn(t, f))
+            p = fn(t, f)
+            spec = {b: dict(r) for b, r in p.get('spec', {}).items()}
+            for grp, d in lags:
+                q = fn(at(t - d / n_frames), f).get('spec', {})
+                for b in set(spec) | set(q):
+                    if b.startswith(grp):
+                        spec[b] = dict(q.get(b, {}))
+            p = dict(p); p['spec'] = spec
+            self.solve(p)
             self.key(f)
+        self.polish(act, n_frames, loop, 0.55 if gaitlike else (0.9 if loop else 1.0))
         for fc in _fcurves(act):
             for kp in fc.keyframe_points:
                 kp.interpolation = 'LINEAR'
@@ -330,6 +397,7 @@ def build(rig):
 
     # -------- standing poses ------------------------------------------------
     IDLE_ARMS = both({'upper_arm_L': {'Y': -8, 'X': -4}, 'forearm_L': {'X': -16}, 'hand_L': {'X': 4}})
+    IDLE_ARMS = merge(IDLE_ARMS, {'fingers_L': {'X': -10}, 'fingers_R': {'X': -10}})
 
     def idle(t, f):
         sh = math.sin(TAU * t) * 0.6 + math.sin(TAU * 2 * t + 0.7) * 0.25   # uneven, lazy weight shift
@@ -352,6 +420,7 @@ def build(rig):
 
     DEF_ARMS = merge({'upper_arm_L': {'X': -78, 'Y': -42}, 'forearm_L': {'X': -38}, 'hand_L': {'X': -20}},
                      {'upper_arm_R': {'X': -30, 'Y': 62}, 'forearm_R': {'X': -40}, 'hand_R': {'X': -10}})
+    DEF_ARMS = merge(DEF_ARMS, {'fingers_L': {'X': 12}, 'fingers_R': {'X': 12}})
 
     def defense(t, f):
         b = math.sin(TAU * 4 * t)                                # stutter / active feet
@@ -443,6 +512,7 @@ def build(rig):
     # -------- one-shots ---------------------------------------------------------
     R0 = stance(width=0.09, crouch=0.07, yaw=10, spec=merge(READY, {'spine': {'X': 13}, 'neck': {'X': -10}}))
     TARGET = both({'upper_arm_L': {'X': -78, 'Y': -12}, 'forearm_L': {'X': -40}, 'hand_L': {'X': -42}})
+    TARGET = merge(TARGET, {'fingers_L': {'X': 12}, 'fingers_R': {'X': 12}})
     GIVE = both({'upper_arm_L': {'X': -46, 'Y': -4}, 'forearm_L': {'X': -92, 'Z': -12}, 'hand_L': {'X': -24}})
     POCKET = merge(both({'upper_arm_L': {'X': -22, 'Y': 10}, 'forearm_L': {'X': -112, 'Z': -22}, 'hand_L': {'X': -10}}), {'chest': {'Z': -10}})
     an.clip('Catch', 20, keyposes([
@@ -457,6 +527,7 @@ def build(rig):
     LOAD = both({'upper_arm_L': {'X': -24, 'Y': 18}, 'forearm_L': {'X': -124, 'Z': -40}, 'hand_L': {'X': 18}})
     PUSH = both({'upper_arm_L': {'X': -82, 'Y': 4}, 'forearm_L': {'X': -10, 'Z': 18}, 'hand_L': {'X': 34}})
     SNAP = both({'upper_arm_L': {'X': -80, 'Y': -2}, 'forearm_L': {'X': -4, 'Z': 34}, 'hand_L': {'X': 58}})   # thumbs down, fingers through
+    SNAP = merge(SNAP, {'fingers_L': {'X': 12}, 'fingers_R': {'X': 12}})
     an.clip('Pass', 20, keyposes([
         (0.0, R0),
         (0.2, stance(width=0.1, crouch=0.1, yaw=10, spec=merge(LOAD, {'spine': {'X': 8}, 'neck': {'X': -10}, 'chest': {'X': -3}}))),             # ball to the chest
@@ -474,6 +545,7 @@ def build(rig):
             'upper_arm_L': {'X': -146, 'Y': -10}, 'forearm_L': {'X': -48, 'Z': -30}}
     REL = {'upper_arm_R': {'X': -166}, 'forearm_R': {'X': -4}, 'hand_R': {'X': 70},
            'upper_arm_L': {'X': -140, 'Y': -16}, 'forearm_L': {'X': -30, 'Z': -30}}
+    REL = merge(REL, {'fingers_R': {'X': 6}})
 
     def air(z, pitch, crouch=-0.02):
         p = stance(width=0.07, crouch=crouch, yaw=8, feet_z=z, pitch=pitch)
@@ -516,28 +588,51 @@ def build(rig):
         (1.0, R0),
     ], False), loop=False, release=0.5)
 
-    LOAD2 = both({'upper_arm_L': {'X': -30, 'Y': 12}, 'forearm_L': {'X': -118, 'Z': -34}, 'hand_L': {'X': 10}})
-    UP2 = both({'upper_arm_L': {'X': -150, 'Y': -4}, 'forearm_L': {'X': -56}, 'hand_L': {'X': -30}})
-    HIGH2 = both({'upper_arm_L': {'X': -174, 'Y': -6}, 'forearm_L': {'X': -12}, 'hand_L': {'X': -24}})
-    SLAM2 = both({'upper_arm_L': {'X': -124, 'Y': -6}, 'forearm_L': {'X': -8}, 'hand_L': {'X': 44}})
-    HANG2 = both({'upper_arm_L': {'X': -170, 'Y': -10}, 'forearm_L': {'X': -4}, 'hand_L': {'X': 10}})
-    # two-foot power dunk: load, explode, ball high, slam it through, hang, drop
+    LOAD2 = both({'upper_arm_L': {'X': -14, 'Y': 12}, 'forearm_L': {'X': -100, 'Z': -34}, 'hand_L': {'X': 10}})          # ball at the waist
+    UP2 = both({'upper_arm_L': {'X': -118, 'Y': -2}, 'forearm_L': {'X': -84, 'Z': -10}, 'hand_L': {'X': -24}})
+    COCK2 = both({'upper_arm_L': {'X': -176, 'Y': -8}, 'forearm_L': {'X': -74}, 'hand_L': {'X': -34}})                    # ball back behind the head
+    SLAM2 = merge(both({'upper_arm_L': {'X': -126, 'Y': -6}, 'forearm_L': {'X': -6}, 'hand_L': {'X': 52}}), {'fingers_L': {'X': -30}, 'fingers_R': {'X': -30}})
+    HANG2 = merge(both({'upper_arm_L': {'X': -168, 'Y': -10}, 'forearm_L': {'X': -10}, 'hand_L': {'X': 18}}), {'fingers_L': {'X': -58}, 'fingers_R': {'X': -58}})
+    BAL2 = both({'upper_arm_L': {'X': -44, 'Y': -30}, 'forearm_L': {'X': -52}, 'hand_L': {'X': -8}})                      # arms out to land
+    # two-foot power dunk: gather, sit into it, explode, cock it back, throw it down, hang, swing, land soft
     an.clip('Dunk', 40, keyposes([
         (0.0, R0),
-        (0.16, stance(width=0.12, crouch=0.34, yaw=8, fwd=0.04, spec=merge(LOAD2, {'spine': {'X': 30}, 'neck': {'X': -22}}))),
-        (0.3, legs(0.16, -0.05, (0.0, 0.06, 40, 1.0), (0.0, 0.06, 40, 1.0), merge(UP2, {'spine': {'X': 6}, 'neck': {'X': -14}}), width=0.1)),
-        (0.45, legs(0.82, -0.12, (0.3, 0.74, 42, 0.0), (0.26, 0.7, 40, 0.0), merge(HIGH2, {'spine': {'X': -6}, 'chest': {'X': -8}, 'neck': {'X': -14}}), width=0.1)),
-        (0.53, legs(0.76, -0.16, (0.22, 0.64, 32, 0.0), (0.2, 0.62, 30, 0.0), merge(SLAM2, {'spine': {'X': 16}, 'neck': {'X': -6}}), width=0.1)),
-        (0.66, legs(0.6, -0.08, (0.08, 0.44, 14, 0.0), (0.06, 0.42, 14, 0.0), merge(HANG2, {'spine': {'X': 2}, 'neck': {'X': -10}}), width=0.1)),
-        (0.82, stance(width=0.12, crouch=0.27, yaw=8, spec=merge(READY, {'spine': {'X': 18}, 'neck': {'X': -8}}))),
+        (0.09, stance(width=0.11, crouch=0.2, yaw=8, fwd=0.02, spec=merge(LOAD2, {'spine': {'X': 22}, 'neck': {'X': -18}}))),
+        (0.19, stance(width=0.12, crouch=0.37, yaw=9, fwd=0.05, spec=merge(LOAD2, {'spine': {'X': 32}, 'chest': {'X': 4}, 'neck': {'X': -26}}))),
+        (0.3, legs(0.16, -0.05, (0.0, 0.06, 44, 1.0), (0.0, 0.06, 44, 1.0), merge(UP2, {'spine': {'X': 6}, 'neck': {'X': -16}}), width=0.1)),
+        (0.41, legs(0.74, -0.1, (0.32, 0.7, 46, 0.0), (0.24, 0.62, 40, 0.0), merge(COCK2, {'spine': {'X': -12}, 'chest': {'X': -10}, 'neck': {'X': -10}}), width=0.1)),
+        (0.51, legs(0.82, -0.17, (0.12, 0.74, 26, 0.0), (0.06, 0.68, 22, 0.0), merge(SLAM2, {'spine': {'X': 18}, 'chest': {'X': 6}, 'neck': {'X': -2}}), width=0.1)),
+        (0.62, legs(0.66, -0.06, (-0.2, 0.46, 4, 0.0), (-0.14, 0.42, 6, 0.0), merge(HANG2, {'spine': {'X': 0}, 'neck': {'X': -8}}), width=0.1)),
+        (0.73, legs(0.36, -0.03, (0.03, 0.2, 20, 0.0), (0.02, 0.18, 20, 0.0), merge(BAL2, {'spine': {'X': 8}, 'neck': {'X': -8}}), width=0.11)),
+        (0.85, stance(width=0.13, crouch=0.31, yaw=9, spec=merge(BAL2, {'spine': {'X': 24}, 'neck': {'X': -14}}))),
+        (1.0, R0),
+    ], False), loop=False, release=0.5)
+
+    COCK_R = merge({'upper_arm_R': {'X': -162, 'Y': -12}, 'forearm_R': {'X': -98}, 'hand_R': {'X': -34}, 'fingers_R': {'X': -16}}, GUARD_L)   # tomahawk: ball cocked back in one hand
+    TOMA_R = merge({'upper_arm_R': {'X': -130, 'Y': -4}, 'forearm_R': {'X': -6}, 'hand_R': {'X': 56}, 'fingers_R': {'X': -34}},
+                   {'upper_arm_L': {'X': -30, 'Y': -46}, 'forearm_L': {'X': -40}, 'hand_L': {'X': -6}})
+    HANG_R = merge({'upper_arm_R': {'X': -172, 'Y': -6}, 'forearm_R': {'X': -6}, 'hand_R': {'X': 16}, 'fingers_R': {'X': -60}},
+                   {'upper_arm_L': {'X': -24, 'Y': -34}, 'forearm_L': {'X': -36}})
+    # one-hand tomahawk off the left foot: gather, plant, knee drives, cock it back, hammer it, hang by one hand
+    an.clip('Dunk2', 40, keyposes([
+        (0.0, R0),
+        (0.14, stance(width=0.08, crouch=0.18, yaw=8, stagger=0.36, fwd=-0.06, spec=merge(BALL_R, {'spine': {'X': 22}, 'neck': {'X': -16}}))),
+        (0.28, legs(0.04, -0.12, (-0.04, 0.0, 34, 1.0), (-0.28, 0.28, 10, 0.0), merge(LIFT_R, {'spine': {'X': 8}, 'neck': {'X': -14}}))),
+        (0.4, legs(0.7, -0.16, (0.26, 0.52, 44, 0.0), (-0.28, 0.88, 6, 0.0), merge(COCK_R, {'spine': {'X': -10}, 'chest': {'X': -8, 'Z': 16}, 'neck': {'X': -10}}))),
+        (0.51, legs(0.82, -0.2, (0.2, 0.6, 30, 0.0), (-0.12, 0.74, 10, 0.0), merge(TOMA_R, {'spine': {'X': 16}, 'chest': {'X': 4, 'Z': -12}, 'neck': {'X': -2}}))),
+        (0.62, legs(0.64, -0.06, (-0.16, 0.42, 6, 0.0), (-0.22, 0.48, 4, 0.0), merge(HANG_R, {'spine': {'X': 0}, 'chest': {'Z': -6}, 'neck': {'X': -8}}))),
+        (0.73, legs(0.36, -0.03, (0.03, 0.2, 20, 0.0), (0.0, 0.2, 18, 0.0), merge(BAL2, {'spine': {'X': 8}, 'neck': {'X': -8}}), width=0.11)),
+        (0.85, stance(width=0.13, crouch=0.3, yaw=9, stagger=0.08, spec=merge(BAL2, {'spine': {'X': 24}, 'neck': {'X': -14}}))),
         (1.0, R0),
     ], False), loop=False, release=0.5)
 
     # -------- reactions -------------------------------------------------------------
     PUMP_UP = merge(both({'upper_arm_L': {'X': -20, 'Y': -10}, 'forearm_L': {'X': -60}}),
                     {'upper_arm_R': {'X': -158, 'Y': 16}, 'forearm_R': {'X': -38}, 'hand_R': {'X': -10}})
+    PUMP_UP = merge(PUMP_UP, {'fingers_R': {'X': -70}, 'fingers_L': {'X': -40}})
     PUMP_DN = merge(both({'upper_arm_L': {'X': -10, 'Y': -10}, 'forearm_L': {'X': -50}}),
                     {'upper_arm_R': {'X': -40, 'Y': 26}, 'forearm_R': {'X': -128}, 'hand_R': {'X': -10}})
+    PUMP_DN = merge(PUMP_DN, {'fingers_R': {'X': -70}, 'fingers_L': {'X': -40}})
     STAND = stance(width=0.08, crouch=0.03, yaw=10, spec=merge(IDLE_ARMS, {'spine': {'X': 4}}))
     an.clip('Celebrate', 46, keyposes([
         (0.0, R0),
@@ -549,6 +644,7 @@ def build(rig):
     ], False), loop=False)
 
     LIMP = both({'upper_arm_L': {'X': 6, 'Y': -5}, 'forearm_L': {'X': -10}, 'hand_L': {'X': 6}})   # arms hanging, a little behind
+    LIMP = merge(LIMP, {'fingers_L': {'X': -8}, 'fingers_R': {'X': -8}})
 
     def dejected(t, f):
         sh = math.sin(TAU * t)
@@ -557,5 +653,53 @@ def build(rig):
                       spec=merge(LIMP, {'spine': {'X': 12 + 3 * abs(sh)}, 'chest': {'X': 8}, 'neck': {'X': 22}, 'head': {'X': 14, 'Z': 16 * shake, 'Y': -4 * sh},
                                         'hips': {'Y': 3 * sh}}))
     an.clip('Dejected', 96, dejected)
+
+    # -------- more basketball: holding it, asking for it, contesting, boxing out, the bench clap --------
+    def triple(t, f):                                            # triple threat: ball on the hip, eyes up, little jabs
+        b = math.sin(TAU * t); j = max(0.0, math.sin(TAU * 2 * t)) ** 3
+        return stance(width=0.12, crouch=0.14 + 0.012 * math.sin(TAU * 2 * t), yaw=10, stagger=0.1 + 0.05 * j, hip_x=0.02 * b,
+                      spec=merge(POCKET, {'spine': {'X': 18 + 2 * b}, 'neck': {'X': -16}, 'chest': {'Z': -10 + 5 * b},
+                                          'head': {'Z': 16 * math.sin(TAU * t + 0.6)}}))
+    an.clip('Triple', 60, triple)
+
+    def callball(t, f):                                          # open: one hand high, the other showing a target
+        b = math.sin(TAU * 2 * t); s = math.sin(TAU * t)
+        return stance(width=0.1, crouch=0.08 + 0.012 * b, yaw=10, stagger=0.05, hip_x=0.012 * s,
+                      spec=merge(READY, {'upper_arm_R': {'X': -152 + 6 * b, 'Y': 14}, 'forearm_R': {'X': -30 - 12 * b}, 'hand_R': {'X': -22, 'Z': 14 * b},
+                                         'upper_arm_L': {'X': -62, 'Y': -10}, 'forearm_L': {'X': -58}, 'hand_L': {'X': -40},
+                                         'spine': {'X': 10}, 'chest': {'X': 1 + b}, 'neck': {'X': -10}}))
+    an.clip('CallBall', 40, callball)
+
+    def boxout(t, f):                                            # wide and low, arms out, feeling for his man, eyes on the ball
+        b = math.sin(TAU * 2 * t); s = math.sin(TAU * t)
+        p = stance(width=0.2, crouch=0.2 + 0.015 * b, yaw=14, pole=0.4, hip_x=0.03 * s, fwd=0.03,
+                   spec=merge(both({'upper_arm_L': {'X': -18, 'Y': -62}, 'forearm_L': {'X': -72}, 'hand_L': {'X': -10}}),
+                              {'spine': {'X': 16}, 'chest': {'X': -4, 'Y': 3 * s}, 'neck': {'X': -26}, 'head': {'X': -14}, 'hips': {'Y': 3 * s}}))
+        p['feet']['L'] = p['feet']['L'][:2] + (0.02 * max(0, b),) + p['feet']['L'][3:]
+        p['feet']['R'] = p['feet']['R'][:2] + (0.02 * max(0, -b),) + p['feet']['R'][3:]
+        return p
+    an.clip('Boxout', 40, boxout)
+
+    def cheer(t, f):                                             # teammates clap it up
+        c = math.cos(TAU * 2 * t); s = math.sin(TAU * t)
+        return stance(width=0.09, crouch=0.035 + 0.015 * (1 - c) * 0.5, yaw=10, hip_x=0.02 * s,
+                      spec=merge(both({'upper_arm_L': {'X': -52, 'Y': 6 - 10 * c}, 'forearm_L': {'X': -84, 'Z': -34 - 22 * c}, 'hand_L': {'X': -6}}),
+                                 {'spine': {'X': 5}, 'chest': {'X': -2, 'Y': 2 * s}, 'neck': {'X': -4}, 'head': {'X': -3 * c, 'Z': 6 * s}}))
+    an.clip('Cheer', 30, cheer)
+
+    D0 = stance(width=0.17, crouch=0.2, yaw=12, pole=0.35, spec=merge(DEF_ARMS, {'spine': {'X': 24}, 'chest': {'X': 4}, 'neck': {'X': -22}, 'head': {'X': -6}}))
+    HAND_UP = {'upper_arm_L': {'X': -170, 'Y': -6}, 'forearm_L': {'X': -8}, 'hand_L': {'X': 24},
+               'upper_arm_R': {'X': -42, 'Y': 38}, 'forearm_R': {'X': -52}, 'hand_R': {'X': -10}}
+    HAND_UP = merge(HAND_UP, {'fingers_L': {'X': 14}, 'fingers_R': {'X': 10}})
+    REACH = {'upper_arm_L': {'X': -128, 'Y': -14}, 'forearm_L': {'X': -44}, 'hand_L': {'X': -10},
+             'upper_arm_R': {'X': -34, 'Y': 48}, 'forearm_R': {'X': -46}}
+    an.clip('Contest', 30, keyposes([
+        (0.0, D0),
+        (0.2, stance(width=0.15, crouch=0.27, yaw=12, pole=0.35, spec=merge(REACH, {'spine': {'X': 22}, 'neck': {'X': -26}}))),            # load
+        (0.4, with_spec(air(0.14, 34, crouch=-0.2), merge(HAND_UP, {'spine': {'X': 2}, 'chest': {'X': -6}, 'neck': {'X': -20}}))),          # up with a hand in his face
+        (0.56, with_spec(air(0.1, 30, crouch=-0.14), merge(HAND_UP, {'spine': {'X': 4}, 'chest': {'X': -4}, 'neck': {'X': -18}}))),
+        (0.76, stance(width=0.15, crouch=0.22, yaw=12, pole=0.35, spec=merge(REACH, {'spine': {'X': 18}, 'neck': {'X': -22}}))),            # land soft
+        (1.0, D0),
+    ], False), loop=False)
 
     return an
