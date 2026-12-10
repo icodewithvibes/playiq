@@ -4,7 +4,7 @@
 const nul = t => ({ anyOf: [t, { type: 'null' }] });
 export const SPOT_NAMES = ['top of the key', 'right slot', 'left slot', 'right wing', 'left wing', 'right corner', 'left corner', 'right elbow', 'left elbow', 'high post', 'right block', 'left block', 'right short corner', 'left short corner', 'right dunker spot', 'left dunker spot', 'the rim', 'right hash', 'left hash', 'halfcourt'];
 export const OPS = ['cut', 'dribble', 'pass', 'screen', 'ghost', 'shot', 'place', 'set_ball', 'next_step', 'goto_step', 'undo', 'revert', 'clear_step', 'erase', 'delete_step', 'set_duration', 'describe',
-  'new_play', 'open_play', 'rename_play', 'template', 'save_play', 'watch', 'pause', 'restart', 'speed', 'view', 'free_play', 'go', 'show', 'nudge'];
+  'new_play', 'open_play', 'rename_play', 'template', 'save_play', 'watch', 'pause', 'restart', 'speed', 'view', 'free_play', 'go', 'show', 'nudge', 'timing'];
 
 export const ACTION_SCHEMA = {
   type: 'object', additionalProperties: false, required: ['say', 'actions'],
@@ -58,6 +58,7 @@ Actions (set unused fields to null):
 - set_ball: "player" starts the play with the ball (setup).
 - next_step: add a new step after the current one and move to it. goto_step: n = step number (0 = setup).
 - revert: take back everything your previous reply changed, in one go (use it first when the coach corrects you). undo: undo only the single last change. clear_step: wipe the current step. erase: undo what "player" does this step. delete_step: remove the current step.
+- timing: player + text = "first", "after" or "together". Sets WHEN that player moves inside the current step, so two actions share one step in order: "5 screens, then 2 comes off it" = screen for 5, cut for 2, timing 5 first, timing 2 after. Use it whenever the coach says as, while, at the same time, right after, a beat later, or first. Do not make a new step for that.
 - set_duration: n = seconds the current step takes (0.3–10). describe: text = the coach's own words for the current step.
 - new_play: text = name. Starts an empty play in a 4-out-1-in look with 1 holding the ball at the top; follow with place actions to build the formation the coach asked for. open_play: text = name of a saved play (closest match). rename_play: text = new name. template: text = one of "pnr", "hornsFlare", "backdoor", "dho", "box", "line" (starter sets). save_play: saves the play for the whole team – use it only when the coach says to save.
 - watch: play the animation from the start of the current play. pause. restart. speed: text = "walk", "half", "practice" or "game". view: text = "2d" or "3d". free_play: start a new reads-and-reacts possession. go: text = "watch", "practice", "game" or "draw" (switch screens).

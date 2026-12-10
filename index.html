@@ -972,6 +972,16 @@
   @keyframes npSlide{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
   #aiFab:hover #naviP{scale:1.08}
   @media (max-width:760px){#naviP{width:70px;height:70px;translate:calc(-50% - 104px) 0}}
+  /* ============ v17: tap-a-player menu in the play editor ============ */
+  #edMenu{position:fixed;z-index:90;width:250px;padding:8px;border-radius:14px;background:rgba(10,20,17,.97);border:1px solid rgba(120,220,180,.35);box-shadow:0 14px 40px rgba(0,0,0,.6);font-size:13px;color:#eaf4ef;animation:npPop .18s var(--spring) 1}
+  #edMenu .hd{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:12px;color:#a9c7bb}
+  #edMenu .hd b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1c9c7a;color:#fff;font-size:13px}
+  #edMenu .hd button{margin-left:auto;background:none;border:0;color:#8fb3a5;font-size:14px;cursor:pointer;padding:2px 6px}
+  #edMenu .wide{display:block;width:100%;text-align:left;margin:4px 0;padding:9px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:inherit;font:inherit;cursor:pointer}
+  #edMenu .rowm{display:flex;align-items:center;gap:5px;margin:4px 0;padding:6px 8px;border-radius:9px;background:rgba(255,255,255,.04)}
+  #edMenu .rowm span{flex:1;white-space:nowrap}
+  #edMenu .rowm button{min-width:34px;height:32px;padding:0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+  #edMenu button:hover,#edMenu .rowm button.on{background:#1c9c7a;border-color:#37c79f;color:#fff}
   @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#intro{display:none}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1060,6 +1070,7 @@
       <div class="poscover" id="posCover"></div>
       <div id="teamList"></div>
       <div class="tip" id="teamCode" style="display:none;margin-bottom:8px"></div>
+      <div class="help" id="coachList" style="margin-bottom:8px"></div>
       <h4>Add a player</h4>
       <div class="help" style="margin-bottom:6px">No email needed – pick a simple username and a starter password, and tell the player.</div>
       <div class="row"><input type="text" id="npName" placeholder="Name (e.g. Jaylen)" style="flex:1;width:auto"><input type="text" id="npNum" placeholder="#" maxlength="2" style="width:50px"></div>
@@ -1100,7 +1111,7 @@
       <h4><span class="num">2</span>Draw what happens</h4>
       <div id="edWrap">
       <div class="row" style="margin-bottom:6px"><div class="seg" id="edTool"><button data-t="draw" title="Draw actions with your finger or mouse">✏️ Draw</button><button data-t="drag" title="Drag players to new spots">✋ Move</button><button data-t="erase" title="Tap a player to undo what he does in this step">🧽 Erase</button></div><span class="grow"></span><button class="btn sm" id="edBig">⤢ Big board</button></div>
-      <div class="edacts" id="edAct"><button data-a="auto" title="Just draw – PlayIQ reads your line"><svg viewBox="0 0 28 14"><path d="M3 11 C9 2, 17 2, 24 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M21 3.5 L25 7.5 L20 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Auto</span></button><button data-a="cut" title="Run to a spot (curves stay curved)"><svg viewBox="0 0 28 14"><path d="M2 7 H22" stroke="currentColor" stroke-width="2.2"/><path d="M19 3 L25 7 L19 11z" fill="currentColor"/></svg><span>Cut</span></button><button data-a="dribble" title="Ball-handler dribbles along your line"><svg viewBox="0 0 28 14"><path d="M2 7 L5 3.5 L8 10.5 L11 3.5 L14 10.5 L17 3.5 L20 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M20 3 L26 7 L20 11z" fill="currentColor"/></svg><span>Dribble</span></button><button data-a="pass" title="From the ball to a teammate"><svg viewBox="0 0 28 14"><path d="M2 7 H21" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 2.5"/><path d="M19 3 L25 7 L19 11z" fill="currentColor"/></svg><span>Pass</span></button><button data-a="screen" title="Run into a teammate and set a screen"><svg viewBox="0 0 28 14"><path d="M2 7 H22" stroke="currentColor" stroke-width="2.2"/><path d="M23 1.5 V12.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Screen</span></button><button data-a="ghost" title="Fake the screen, then pop or slip away"><svg viewBox="0 0 28 14"><path d="M2 11 L14 4 L24 11" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><path d="M10.5 1.5 L17 5.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="2 1.6"/></svg><span>Ghost</span></button><button data-a="shot" title="Ball-handler shoots / finishes"><svg viewBox="0 0 28 14"><path d="M2 12 Q12 -2 22 6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><circle cx="23" cy="7" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Shot</span></button></div>
+      <div class="edacts" id="edAct"><button data-a="auto" title="Just draw – PlayIQ reads your line"><svg viewBox="0 0 28 14"><path d="M3 11 C9 2, 17 2, 24 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M21 3.5 L25 7.5 L20 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Smart</span></button><button data-a="cut" title="Run to a spot (curves stay curved)"><svg viewBox="0 0 28 14"><path d="M2 7 H22" stroke="currentColor" stroke-width="2.2"/><path d="M19 3 L25 7 L19 11z" fill="currentColor"/></svg><span>Cut</span></button><button data-a="dribble" title="Ball-handler dribbles along your line"><svg viewBox="0 0 28 14"><path d="M2 7 L5 3.5 L8 10.5 L11 3.5 L14 10.5 L17 3.5 L20 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M20 3 L26 7 L20 11z" fill="currentColor"/></svg><span>Dribble</span></button><button data-a="pass" title="From the ball to a teammate"><svg viewBox="0 0 28 14"><path d="M2 7 H21" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 2.5"/><path d="M19 3 L25 7 L19 11z" fill="currentColor"/></svg><span>Pass</span></button><button data-a="screen" title="Run into a teammate and set a screen"><svg viewBox="0 0 28 14"><path d="M2 7 H22" stroke="currentColor" stroke-width="2.2"/><path d="M23 1.5 V12.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>Screen</span></button><button data-a="ghost" title="Fake the screen, then pop or slip away"><svg viewBox="0 0 28 14"><path d="M2 11 L14 4 L24 11" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><path d="M10.5 1.5 L17 5.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="2 1.6"/></svg><span>Ghost</span></button><button data-a="shot" title="Ball-handler shoots / finishes"><svg viewBox="0 0 28 14"><path d="M2 12 Q12 -2 22 6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><circle cx="23" cy="7" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Shot</span></button></div>
       <div class="help" id="edDrawHelp" style="margin-bottom:6px"></div>
       <canvas id="edCanvas" width="600" height="574"></canvas>
       <div class="row" style="margin-top:6px"><button class="btn sm" id="edUndo">↶ Undo</button><button class="btn sm pri" id="edNextStep">➕ Next step</button><button class="btn sm" id="edClearStep">🧹 Clear step</button><button class="btn sm" id="edWatch">▶ Watch</button></div>
@@ -1222,6 +1233,8 @@
 </div>
 <div id="userMenu">
   <button id="umTour">🎓 Show me how it works</button>
+  <button id="umExport" class="coachOnly">⬇️ Export my plays (file)</button>
+  <button id="umImport" class="coachOnly">⬆️ Import plays (file)</button>
   <button id="umPass">🔑 Change my password</button>
   <button id="umOut">🚪 Sign out</button>
 </div>
@@ -1374,7 +1387,7 @@ function loadPlays() {
   return clone(DEFAULT_PLAYS).map(normalizePlay);
 }
 const cpush = (fn, ...a) => { try { fn(...a); } catch (e) {} };
-const savePlays = () => { localStorage.setItem('bps_plays', JSON.stringify(plays)); cpush(cloudPushTeam); };
+const savePlays = () => { let dev = false; try { dev = !!me?.dev; } catch (e) {} localStorage.setItem(dev ? 'piq_dev_plays' : 'bps_plays', JSON.stringify(plays)); cpush(cloudPushTeam); };
 let plays = loadPlays();
 const isSample = p => DEFAULT_PLAYS.some(d => d.id === p.id) && !p.edited;   // a starter play nobody on our staff has corrected yet
 const loadAttempts = () => { try { return JSON.parse(localStorage.getItem('bps_attempts')) || []; } catch (e) { return []; } };
@@ -2198,6 +2211,8 @@ function setPlay(p, keepTime = false) {
   playTime = clamp(playTime, 0, total);
   resetFigures(); renderSteps(); renderTicks(); renderPaces(); renderPractice(); updatePlayBtn();
 }
+// a player can use only part of a step: ph.tm[n] = [start, end] as shares of the step ("goes first" / "goes after")
+function tmU(ph, n, u) { const t = ph && ph.tm && ph.tm[n]; return t ? clamp((u - t[0]) / Math.max(.05, t[1] - t[0]), 0, 1) : u; }
 function locate(t) {
   const n = play.phases.length;
   if (n < 2) return { k: 0, u: 1 };
@@ -2207,8 +2222,8 @@ function locate(t) {
 function scriptPos(n, t) {
   const { k, u } = locate(t);
   if (k === 0) return [...play.phases[0].pos[n]];
-  const P = stepPath(play, k, n); if (P) return alongPath(P, ease(u));
-  const a = play.phases[k - 1].pos[n], b = play.phases[k].pos[n], e = ease(u);
+  const u2 = tmU(play.phases[k], n, u), P = stepPath(play, k, n); if (P) return alongPath(P, ease(u2));
+  const a = play.phases[k - 1].pos[n], b = play.phases[k].pos[n], e = ease(u2);
   return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
 }
 // curved routes: a step can carry waypoints for a player (ph.via[n]); he runs one smooth curve through them
@@ -3707,7 +3722,9 @@ EC.addEventListener('pointermove', e => {
   if (ph.via && ph.via[edDrag] && edDragFrom && dist(np, edDragFrom) > 6) { delete ph.via[edDrag]; if (!Object.keys(ph.via).length) delete ph.via; }   // dragged far away: the old curve no longer fits
   edDraw();
 });
-EC.addEventListener('pointerup', () => { if (edInk) { const pts = edInk; edInk = null; edApplyStroke(pts); edDraw(); return; } if (edDrag) { edDrag = 0; if (edSel) edAutoStep(edSel); edChanged(); } });
+EC.addEventListener('pointerup', e => { if (edInk) { const pts = edInk; edInk = null; let L = 0; for (let i = 1; i < pts.length; i++) L += dist(pts[i - 1], pts[i]);
+    if (L < 1.3 && edSel > 0) { const a = ed.phases[edSel - 1], b = ed.phases[edSel]; let n = 0, bd = 3.6; for (let i = 1; i <= 5; i++) { const d = Math.min(dist(pts[0], b.pos[i]), dist(pts[0], a.pos[i]) + .3); if (d < bd) { bd = d; n = i; } } edDraw(); if (n) edMenu(n, e.clientX, e.clientY); else { edMenuClose(); toast('Tap a player, or draw a line starting on one'); } return; }
+    edMenuClose(); edApplyStroke(pts); edDraw(); return; } if (edDrag) { edDrag = 0; if (edSel) edAutoStep(edSel); edChanged(); } });
 EC.addEventListener('pointercancel', () => { edInk = null; edDraw(); });
 function edChanged() {
   const now = JSON.stringify(ed); if (now !== edLast) { edUndo.push(edLast); if (edUndo.length > 60) edUndo.shift(); edLast = now; }
@@ -3799,9 +3816,47 @@ function stepTips(pl, k) {
   if (!tips.length && k >= 1) tips.push('✅ Good spacing on this step.');
   return tips;
 }
-let edTool = localStorage.getItem('piq_edtool') || 'draw', edInk = null, edAct = 'auto', edGuess = null, edDragFrom = null;
+let edTool = localStorage.getItem('piq_edtool') || 'draw', edInk = null, edAct = 'auto', edGuess = null, edDragFrom = null, edWho = 0;
+const TM = { first: [0, .55], after: [.45, 1] };
+function edWhen(n, w) {   // 'first' | 'together' | 'after'
+  const b = ed.phases[edSel]; b.tm = b.tm || {};
+  if (TM[w]) b.tm[n] = [...TM[w]]; else delete b.tm[n];
+  if (!Object.keys(b.tm).length) delete b.tm;
+  edAutoStep(edSel); edChanged();
+  return w === 'first' ? `${n} goes first` : w === 'after' ? `${n} goes a beat after the others` : `${n} moves with everyone`;
+}
+function edMenuClose() { const m = $('#edMenu'); if (m) m.remove(); }
+function edMenu(n, cx, cy) {   // what should this player do? – no drawing needed
+  edMenuClose();
+  const a = ed.phases[edSel - 1], b = ed.phases[edSel], holder = b.ball === n, others = [1, 2, 3, 4, 5].filter(i => i !== n && !isOOB(a.pos[i]));
+  const when = b.tm && b.tm[n] ? (b.tm[n][0] > 0 ? 'after' : 'first') : 'together';
+  const m = document.createElement('div'); m.id = 'edMenu';
+  const nums = (act) => others.map(i => `<button data-do="${act}" data-m="${i}">${i}</button>`).join('');
+  m.innerHTML = `<div class="hd"><b>${n}</b> – what does he do?<button data-do="x" title="Close">✕</button></div>
+    <button class="wide" data-do="draw">✏️ Draw where ${n} goes</button>
+    ${holder ? `<div class="rowm"><span>🏀 Pass to</span>${nums('pass')}</div><button class="wide" data-do="shot">🎯 ${n} shoots</button>` : `<div class="rowm"><span>🧱 Screen for</span>${nums('screen')}</div>`}
+    <div class="rowm"><span>⏱ When</span><button data-do="when" data-w="first" class="${when === 'first' ? 'on' : ''}">First</button><button data-do="when" data-w="together" class="${when === 'together' ? 'on' : ''}">Together</button><button data-do="when" data-w="after" class="${when === 'after' ? 'on' : ''}">After</button></div>
+    <button class="wide" data-do="erase">🧽 Undo what ${n} does this step</button>`;
+  document.body.appendChild(m);
+  const r = m.getBoundingClientRect(); m.style.left = clamp(cx - r.width / 2, 8, innerWidth - r.width - 8) + 'px'; m.style.top = clamp(cy + 18, 8, innerHeight - r.height - 8) + 'px';
+  m.onclick = ev => {
+    const bt = ev.target.closest('button'); if (!bt) return; const act = bt.dataset.do, mate = +bt.dataset.m; edMenuClose();
+    if (act === 'draw') { edWho = n; if (edTool !== 'draw') setEdTool('draw'); edHelp(); toast(`Now draw where ${n} goes – start anywhere`, 2200); edDraw(); }
+    else if (act === 'pass') edCommit({ n, holder: true, sm: [b.pos[n], b.pos[mate]], kind: 'pass', mate }, b.pos[mate]);
+    else if (act === 'shot') edCommit({ n, holder: true, sm: [b.pos[n], RIM2], kind: 'shot' }, RIM2);
+    else if (act === 'screen') {
+      const mp = b.screens.some(x => x[0] === mate) ? b.pos[mate] : a.pos[mate];
+      if (dist(b.pos[n], mp) <= 4.5) { b.screens = b.screens.filter(x => x[0] !== n); b.screens.push([n, mate]); edAutoStep(edSel); toast(`✓ ${n} screens for ${mate} right where he is`, 1600); edChanged(); }   // already next to him: screen in place
+      else edCommit({ n, holder: false, sm: [a.pos[n], mp], kind: 'screen', mate }, mp);
+    }
+    else if (act === 'when') toast('✓ ' + edWhen(n, bt.dataset.w), 1600);
+    else if (act === 'erase') edErase(b.pos[n]);
+    edDraw();
+  };
+}
+addEventListener('pointerdown', e => { const m = $('#edMenu'); if (m && !m.contains(e.target) && e.target !== EC) edMenuClose(); }, true);
 const ACT_HELP = {
-  auto: 'Start a line <b>on a player</b> and just draw: line = cut (curls stay curved) · squiggle = dribble · ball to a teammate = pass · line into a teammate = screen · run at a teammate and turn back = ghost screen · ball-handler to the rim = drive + layup · short flick at the rim = shot.',
+  auto: '<b>Tap a player</b> to pick what he does from a list – or start a line <b>on a player</b> and just draw: line = cut (curls stay curved) · squiggle = dribble · ball to a teammate = pass · line into a teammate = screen · run at a teammate and turn back = ghost screen · ball-handler to the rim = drive + layup · short flick at the rim = shot.',
   cut: '<b>Cut:</b> draw from a player to where he goes. Curve it to curl around a screen – he runs exactly that path.',
   dribble: '<b>Dribble:</b> draw from the ball-handler. He dribbles along your line – curve it to go around a screen.',
   pass: '<b>Pass:</b> draw from the ball-handler to a teammate. End it near the rim for a lob.',
@@ -3812,6 +3867,7 @@ const ACT_HELP = {
 function edHelp() {
   const h = $('#edDrawHelp'); if (!h) return;
   h.innerHTML = edTool === 'erase' ? '<b>Erase:</b> tap a player – everything he does in this step is undone.' : edTool === 'drag' ? '<b>Move:</b> drag a player to where he ends this step.'
+    : ed && edSel > 0 && edWho ? `<b>Drawing for ${edWho}:</b> draw his line anywhere on the court.`
     : ed && edSel === 0 ? '<b>Setup:</b> drag everyone to their starting spots, then press <b>➕ Next step</b> and draw the action.' : ACT_HELP[edAct];
 }
 function setEdTool(t) {
@@ -3835,7 +3891,7 @@ function edAutoStep(k) {   // timing + words after a drawn change (only if the c
   const a = ed.phases[k - 1], b = ed.phases[k]; if (!a || !b) return;
   if (!(b.auto || !b.note)) return;   // the coach wrote this step himself: leave his words and timing alone
   let m = 0; for (let n = 1; n <= 5; n++) m = Math.max(m, dist(a.pos[n], b.pos[n]));
-  b.dur = +clamp(m / 11 + (a.ball !== b.ball ? .5 : 0) + (b.shot ? .6 : 0), 1, 2.8).toFixed(1);
+  if (!b.durSet) b.dur = +clamp((m / 11 + (a.ball !== b.ball ? .5 : 0) + (b.shot ? .6 : 0)) * (b.tm && Object.keys(b.tm).length ? 1.35 : 1), 1, 3.4).toFixed(1);   // his own number of seconds always wins
   b.note = describeStep(ed, k); b.short = shortDescribe(ed, k);
 }
 // read one stroke and turn it into a basketball action
@@ -3868,7 +3924,8 @@ function edRead(pts) {   // what this stroke means – used live while drawing a
   const s0 = pts[0], e = pts[pts.length - 1];
   let n = 0, bd = 3.4;
   for (let i = 1; i <= 5; i++) { const d = Math.min(dist(s0, a.pos[i]), dist(s0, b.pos[i]) + .4); if (d < bd) { bd = d; n = i; } }
-  if (!n) return { err: 'Start your line on a player' };
+  if (edWho) n = edWho;   // the pen is locked to the player he picked
+  if (!n) return { err: 'Start your line on a player – or tap one first' };
   let L = 0, turns = 0, lastAng = null;
   for (let i = 1; i < pts.length; i++) L += dist(pts[i - 1], pts[i]);
   const st = Math.max(1, Math.floor(pts.length / 24));
@@ -3894,6 +3951,8 @@ function edRead(pts) {   // what this stroke means – used live while drawing a
   const shotLike = !zig && ((dist(e, RIM2) < 3.2 && D < 10) || (aim > .9 && chord > 1.2 && chord < D * .6));
   const R = { n, holder, sm, zig, dev };
   let kind = edAct;
+  if (kind === 'cut' && holder) kind = 'dribble'; else if (kind === 'dribble' && !holder) kind = 'cut';   // right idea, wrong button: do what he meant
+  if ((kind === 'pass' || kind === 'shot') && !holder) kind = 'auto'; if ((kind === 'screen' || kind === 'ghost') && holder) kind = 'auto';
   if (kind === 'auto') {
     const m = nearEnd(3.6), g = !holder && ghostOf(true);
     if (holder && m && !zig && dev < 3) { kind = 'pass'; R.mate = m; }
@@ -3917,6 +3976,7 @@ function edApplyStroke(pts) {
   if (edSel === 0) { if (ed.phases.length < 2) edInsertStep(); else edSel = 1; }
   const R = edRead(pts); if (R.err) { toast(R.err); return; } if (R.kind === 'setup') return;
   edCommit(R, pts[pts.length - 1]);
+  edWho = 0; if (edAct !== 'auto') setEdAct('auto'); else edHelp();   // a picked tool is for one line only, then back to smart drawing
 }
 // carry out one read action (from a drawn stroke or from the assistant). Returns what happened, or null (reason in edCommit.err)
 function edCommit(R, e) {
@@ -3974,6 +4034,7 @@ function edErase(c) {
   let n = 0, bd = 3.4; for (let i = 1; i <= 5; i++) { const d = Math.min(dist(c, b.pos[i]), dist(c, a.pos[i])); if (d < bd) { bd = d; n = i; } }
   if (!n) { toast('Tap a player to erase what he does this step'); return; }
   b.pos[n] = [...a.pos[n]]; if (b.via) { delete b.via[n]; if (!Object.keys(b.via).length) delete b.via; }
+  if (b.tm) { delete b.tm[n]; if (!Object.keys(b.tm).length) delete b.tm; }
   b.screens = b.screens.filter(x => x[0] !== n && x[1] !== n);
   if (b.ball === n && a.ball !== n) { b.ball = a.ball; b.lob = false; }
   if (b.shot && b.ball === n) { b.shot = false; delete b.finish; }
@@ -4027,7 +4088,7 @@ $('#edName').oninput = e => { ed.name = e.target.value; };
 $('#edDesc').oninput = e => { ed.desc = e.target.value; };
 $('#edNote').oninput = e => { ed.phases[edSel].note = e.target.value; ed.phases[edSel].auto = false; if (play.phases[edSel]) play.phases[edSel].note = e.target.value; };
 $('#edNote').onchange = () => edChanged();
-$('#edDur').onchange = e => { ed.phases[edSel].dur = clamp(+e.target.value || 1.5, .3, 10); edChanged(); };
+$('#edDur').onchange = e => { ed.phases[edSel].dur = clamp(+e.target.value || 1.5, .3, 10); ed.phases[edSel].durSet = true; edChanged(); };
 $('#edBall').onchange = e => { ed.phases[edSel].ball = +e.target.value; edChanged(); };
 $('#edShot').onchange = e => { ed.phases[edSel].shot = e.target.checked; edChanged(); };
 $('#edFinish').onchange = e => { const v = e.target.value; if (v) ed.phases[edSel].finish = v; else delete ed.phases[edSel].finish; edChanged(); };
@@ -4073,6 +4134,7 @@ async function hashPw(pw, salt) {
   for (let r = 0; r < 4000; r++) for (const b of d) { h ^= b; h = Math.imul(h, 16777619) >>> 0; }
   return 'f' + h.toString(16);
 }
+const MAX_COACHES = 2;
 async function makeUser({ name, user, pw, role = 'player', pos = null, num = '' }) {
   const salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
   return { id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name.trim(), user: normUser(user), salt, hash: await hashPw(pw, salt), role, pos, num: String(num || '').replace(/\D/g, '').slice(0, 2), created: new Date().toISOString(), toured: false };
@@ -4313,7 +4375,8 @@ function enterDev(code) {   // test coach: every coach tool, cut off from the te
   if (cloud.on) { cloud.unsub.forEach(f => f()); cloud.unsub = []; if (cloud.auth?.currentUser) F().signOut(cloud.auth); cloud.on = false; }
   me = { id: 'dev', name: 'Dev Coach', user: 'dev', role: 'coach', dev: true, toured: true };
   localStorage.setItem('piq_session', 'dev'); $('#auth').style.display = 'none'; applyUser(); renderTeamCode();
-  toast('Test coach – nothing here is saved to the team');
+  try { const dp = JSON.parse(localStorage.getItem('piq_dev_plays') || 'null'); if (Array.isArray(dp) && dp.length) { plays = dp.map(normalizePlay); if (curPlayId !== 'free' && !plays.some(q => q.id === curPlayId)) curPlayId = plays[0].id; setPlay(clone(curPlayObj())); renderPlayList(); } } catch (e) { console.warn(e); }
+  toast('Test coach – your plays are saved on this device. Use the menu to export them.');
 }
 function signIn(acc) {
   me = acc; renderTeamCode(); cloudPushPublic();
@@ -4327,7 +4390,7 @@ function applyUser() {
   document.body.classList.toggle('isCoach', me?.role === 'coach');
   $('#ucAv').textContent = me && !me.guest ? initials(me) : '🔑';
   $('#ucName').textContent = me && !me.guest ? me.name : 'Coach sign in';
-  $('#ucSub').textContent = !me ? '' : me.dev ? 'Test · this device only' : me.role === 'coach' ? 'Coach' : me.guest ? 'Players don’t need to' : me.pos ? `${me.pos} · ${POS[me.pos][1]}${allSpots().length > 1 ? ` +${allSpots().length - 1}` : ''}` : allSpots().length ? `Spots ${allSpots().join(' · ')}` : 'No position yet';
+  $('#ucSub').textContent = !me ? '' : me.dev ? 'Test · saved on this device' : me.role === 'coach' ? 'Coach' : me.guest ? 'Players don’t need to' : me.pos ? `${me.pos} · ${POS[me.pos][1]}${allSpots().length > 1 ? ` +${allSpots().length - 1}` : ''}` : allSpots().length ? `Spots ${allSpots().join(' · ')}` : 'No position yet';
   if (me?.pos) selPos = me.pos;
   if (spotFor(curPlayId)) selPos = spotFor(curPlayId);
   if (me?.role !== 'coach' && uiMode === 'coach') setUiMode('watch');
@@ -4349,11 +4412,35 @@ $('#userChip').onclick = e => { e.stopPropagation(); if (!me || me.guest) return
 document.addEventListener('click', () => $('#userMenu').style.display = 'none');
 $('#umOut').onclick = signOut;
 $('#umTour').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player');
+// Move plays between devices and accounts: a small file out, the same file in (test coach ⇄ real coach, laptop ⇄ Chromebook)
+$('#umExport').onclick = () => {
+  $('#userMenu').style.display = 'none';
+  const mine = plays.filter(q => !isSample(q)), out = mine.length ? mine : plays;
+  const blob = new Blob([JSON.stringify({ app: 'PlayIQ', v: 1, exported: new Date().toISOString(), plays: out })], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'playiq-plays-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast(`Exported ${out.length} play${out.length === 1 ? '' : 's'} – open the file on the other device with Import`);
+};
+$('#umImport').onclick = () => {
+  $('#userMenu').style.display = 'none';
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = async () => {
+    try {
+      const f = inp.files[0]; if (!f) return; if (f.size > 4e6) return toast('That file is too big to be a playbook');
+      const j = JSON.parse(await f.text()), list = Array.isArray(j) ? j : j.plays;
+      if (!Array.isArray(list) || !list.length || !list.every(q => q && typeof q.name === 'string' && Array.isArray(q.phases))) return toast('That isn’t a PlayIQ plays file');
+      let added = 0, updated = 0;
+      for (const raw of list.slice(0, 80)) { const q = normalizePlay({ ...raw, id: String(raw.id || 'p' + Date.now() + added), name: String(raw.name).slice(0, 40), edited: true }); delete q.placeholder; const i = plays.findIndex(z => z.id === q.id); if (i >= 0) { plays[i] = q; updated++; } else { plays.push(q); added++; } }
+      savePlays(); renderPlayList(); if (typeof renderTeam === 'function') renderTeam();
+      toast(`Imported: ${added} new, ${updated} updated`);
+    } catch (e) { toast('Couldn’t read that file'); }
+  };
+  inp.click();
+};
 $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player');
 // ---------------------------------------------------------------------------
 // Auto-update: version.txt holds the newest build. A page left open on an older one reloads itself – at once if nobody is in
 // the middle of something, otherwise as soon as they finish (or come back to the tab).
-const BUILD = '2026-12-11d';
+const BUILD = '2026-12-11e';
 { let newer = false;
   const busyNow = () => !!game || mode === 'run' || mode === 'countdown' || ai.busy || ai.live || (ed && uiMode === 'coach' && coachTab === 'draw') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || !!document.querySelector('.modal.show,.modal[open]');
   const go = () => { if (!newer || busyNow()) return; try { sessionStorage.setItem('piq_updated', '1'); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
@@ -4364,12 +4451,16 @@ const BUILD = '2026-12-11d';
 }
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-11d';
+const NOTES_V = '2026-12-11e';
 const PATCH_NOTES = [
   { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
     ['🏀', '<b>Smoother ball, smoother app.</b> The ball no longer trails the hand or pops when it is caught, and the court now does less work each frame so it runs better on slower laptops.'],
     ['✨', '<b>IQ moved.</b> The orb sits bottom-centre with new colours and orbit rings, and its words flow in one at a time.'],
     ['🐊', '<b>Meet Navi.</b> IQ has a mascot: a hand-painted little Navigators gator standing beside the mic. He cups his hand to his head when he’s listening, rubs his chin when he’s thinking, moves his mouth when IQ talks, and jumps when it’s done. He acts out the words as they’re said (a pass, a shot, a screen, a cut, pointing left or right, holding up the player’s number), gets out his whistle, pointer and clipboard when Coach is teaching, and blinks, looks around, waves and dribbles while he waits.'],
+    ['✏️', '<b>Drawing plays got easier.</b> In the editor, just <b>tap a player</b> and pick what he does from a list: draw his move, screen for a teammate (he screens right where he stands if he’s already beside him), pass, shoot, or undo. No more grabbing the wrong player – pick him first and the pen is his. Tool buttons now work for one line and go back to Smart drawing, and the wrong button still does what you meant.'],
+    ['⏱️', '<b>Things can happen at the same time – in order.</b> Tap a player and set <b>When</b>: First, Together or After. So 5 can set the screen first and 2 can come off it a beat later, all inside one step. The seconds you type for a step now stay put.'],
+    ['🎙️', '<b>Mic stays on and hears better.</b> IQ no longer swaps listening engines in the middle of a sentence, stays open for 15 minutes of quiet, turns itself back on next time, and answers out loud for every command.'],
+    ['👥', '<b>Second coach, and plays that travel.</b> Add one more coach from the Team tab. Plays you save as the test coach now stay saved, and any coach can export plays to a file and import them on another device.'],
     ['🎬', '<b>Run the film by voice.</b> Say it all in one go: “game speed but slow motion”, “stop on step 3 and explain”, “play it step by step” then “next” and “back”, “from step 2 at walk speed”, “explain step 4”. It happens instantly and IQ talks you through the step in its new British voice.'],
     ['📂', '<b>“Let me see Box.”</b> Ask for any play by name and it opens and runs straight away, even if the mic mishears the name a little. If IQ hears something that isn’t for it, it now says so instead of sitting silent.'],
     ['🛠️', '<b>Crash fix.</b> The big new voice no longer loads on Chromebooks and phones, where it could crash the browser.'],
@@ -4720,7 +4811,10 @@ function aiDo(a) {
     case 'clear_step': if (!edSel) throw new Error('The setup can’t be cleared'); $('#edClearStep').click(); return `Cleared step ${edSel}`;
     case 'erase': { if (!edSel) throw new Error('Nothing to erase in the setup'); const n = need(a.player, 'Erase which player?'); edErase(ed.phases[edSel].pos[n]); return `Erased ${n}'s move`; }
     case 'delete_step': if (!edSel) throw new Error('The setup can’t be deleted'); $('#edDelPh').click(); return 'Deleted the step';
-    case 'set_duration': { if (!edSel) throw new Error('The setup has no time'); ed.phases[edSel].dur = clamp(+need(a.n, 'How many seconds?'), .3, 10); edChanged(); return `Step takes ${ed.phases[edSel].dur}s`; }
+    case 'timing': {   // who moves when inside this step
+      if (!edSel) throw new Error('The setup has no timing'); const n = need(a.player, 'Which player?'), w = String(a.text || '').toLowerCase();
+      return edWhen(n, /first|early|before|lead/.test(w) ? 'first' : /after|late|then|second|behind|delay/.test(w) ? 'after' : 'together'); }
+    case 'set_duration': { if (!edSel) throw new Error('The setup has no time'); ed.phases[edSel].dur = clamp(+need(a.n, 'How many seconds?'), .3, 10); ed.phases[edSel].durSet = true; edChanged(); return `Step takes ${ed.phases[edSel].dur}s`; }
     case 'describe': { const ph = ed.phases[edSel]; ph.note = need(a.text, 'What should it say?'); ph.auto = false; edChanged(); return 'Updated the words for this step'; }
     case 'new_play': edLoad({ id: 'p' + Date.now(), name: (a.text || 'New Play').slice(0, 40), desc: '', phases: [{ note: 'Setup', ball: 1, pos: { 1: [0, 30], 2: [18.5, 19.5], 3: [-18.5, 19.5], 4: [-21.5, 3], 5: [6.5, 7.5] } }] }); return `New play: ${ed.name}`;
     case 'open_play': {
@@ -4880,7 +4974,7 @@ const AI_QUICK = [   // said often, answered on the spot without asking the serv
 function aiQuick(text) {
   const t = text.toLowerCase().replace(/[.,!?]/g, '').replace(/\s+/g, ' ').trim();
   if (/^(stop listening|mic off|turn off the mic|that's all|thats all)$/.test(t)) { if (ai.live) aiListen(); aiMsg('a', 'Mic off.'); return true; }
-  for (const [re, acts, say] of AI_QUICK) { const m = t.match(re); if (!m) continue; const res = aiRun(typeof acts === 'function' ? acts(m) : acts); orb.flash(res.failed.length ? 'error' : 'done', 700); aiMsg('a', res.failed.length ? `<span class="bad">⚠️ ${escapeHtml(res.failed[0])}</span>` : say); return true; }
+  for (const [re, acts, say] of AI_QUICK) { const m = t.match(re); if (!m) continue; const res = aiRun(typeof acts === 'function' ? acts(m) : acts); orb.flash(res.failed.length ? 'error' : 'done', 700); aiMsg('a', res.failed.length ? `<span class="bad">⚠️ ${escapeHtml(res.failed[0])}</span>` : say); aiSay(res.failed.length ? res.failed[0] : say); return true; }
   return false;
 }
 const aiReport = res => ` [App result – done: ${res.done.join('; ') || 'nothing'}${res.failed.length ? `. FAILED: ${res.failed.join('; ')}` : ''}]`;
@@ -4900,7 +4994,7 @@ function aiLocal(text, dry) {
   if (pause) { playing = false; updatePlayBtn(); }
   else if (replay || ((slow || norm) && ended && mode === 'watch' && !game)) { if (slow && uiMode !== 'watch' && !(ed && uiMode === 'coach')) setUiMode('watch'); const r = aiRun([{ op: 'restart' }]); fail = r.failed[0] || ''; }
   orb.flash(fail ? 'error' : 'done', 600);
-  aiMsg('a', fail ? `<span class="bad">${escapeHtml(fail)}</span>` : pause ? 'Paused.' : (replay || ended) ? (slow ? 'Replaying in slow motion.' : norm ? 'Replaying at normal speed.' : 'From the top.') : slow ? 'Slow motion.' : 'Normal speed.');
+  { const line = fail || (pause ? 'Paused.' : (replay || ended) ? (slow ? 'Replaying in slow motion.' : norm ? 'Replaying at normal speed.' : 'From the top.') : slow ? 'Slow motion.' : 'Normal speed.'); aiMsg('a', fail ? `<span class="bad">${escapeHtml(fail)}</span>` : line); aiSay(line); }
   return true;
 }
 // ---- Is Coach talking to IQ, or to his players? ----
@@ -5272,14 +5366,15 @@ function aiListen() {   // live mic: stays on, and every phrase is carried out a
   };
   if (!ai.sttHook) { ai.sttHook = true; stt.on((ev, v) => {
     if (ev === 'progress' && ai.live && ai.eng !== 'local') $('#aiFab').dataset.note = 'VOICE MODEL ' + v + '%';
-    else { delete $('#aiFab').dataset.note; if (ev === 'ready' && ai.live && ai.eng !== 'local' && !ai.busy) local(); }
+    else { delete $('#aiFab').dataset.note; if (ev === 'ready' && ai.live && ai.eng !== 'local' && !ai.busy && !(window.SpeechRecognition || window.webkitSpeechRecognition)) local(); }
   }); }
-  if (stt.ok && localStorage.getItem('piq_stt') !== 'browser') { if (stt.state === 'ready') return local(); stt.load(); if (!SR) { $('#aiHear').textContent = 'Getting the voice model…'; return; } }
+  const wantLocal = () => stt.ok && (!SR || localStorage.getItem('piq_stt') === 'local');   // the browser's own engine hears best; the on-device one is only for browsers without it
+  if (wantLocal()) { if (stt.state === 'ready') return local(); stt.load(); if (!SR) { $('#aiHear').textContent = 'Getting the voice model…'; return; } }
   const start = () => {
     if (!ai.live || ai.eng === 'local') return;
-    if (stt.state === 'ready' && stt.ok && localStorage.getItem('piq_stt') !== 'browser') return local();
+    if (stt.state === 'ready' && wantLocal()) return local();
     ai.eng = 'browser';
-    const rec = ai.rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = true;
+    const rec = ai.rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 3;
     let sent = 0, pend = '';
     const flush = () => { const t = pend.trim(); pend = ''; $('#aiHear').textContent = ''; if (t) aiQueue(t); };
     rec.onresult = e => {
@@ -5302,10 +5397,12 @@ const AI_TRY = ['4 sets a pin-down for 2, 2 curls to the right elbow', 'Run a pi
 $('#aiTry').innerHTML = AI_TRY.map(t => `<button>${escapeHtml(t)}</button>`).join('');
 $$('#aiTry button').forEach(b => b.onclick = () => aiAsk(b.textContent));
 $('#aiFab').insertAdjacentHTML('afterend', `<button id="aiType" class="coachOnly" title="Type to IQ instead">${ic('type')}</button>`);
-$('#aiFab').onclick = () => { $('#aiLog .hint')?.remove(); if ($('#aiSpeak').checked) { voice.load(); voice.unlock(); } aiListen(); };
+$('#aiFab').onclick = () => { $('#aiLog .hint')?.remove(); if ($('#aiSpeak').checked) { voice.load(); voice.unlock(); } aiListen(); localStorage.setItem('piq_mic', ai.live ? '1' : '0'); };
+// Coach left the mic on last time and the browser already has permission: open it again so he never has to tap first
+setTimeout(() => { try { if (me?.role === 'coach' && !ai.live && localStorage.getItem('piq_mic') === '1' && navigator.permissions) navigator.permissions.query({ name: 'microphone' }).then(p => { if (p.state === 'granted' && !ai.live) aiListen(); }).catch(() => {}); } catch (e) {} }, 3500);
 $('#aiFab').insertAdjacentHTML('afterend', `<button id="aiMute" class="coachOnly" title="Mic on / off"><span class="on">${ic('mic')}</span><span class="off">${ic('micOff')}</span></button>`);
 $('#aiMute').onclick = () => aiListen();
-setInterval(() => { if (ai.live && !ai.busy && Date.now() - (ai.heardAt || 0) > 120000) { aiListen(); aiMsg('a', 'Mic off – nobody was talking to me. Tap to talk.'); } }, 10000);   // never left listening by accident
+setInterval(() => { if (ai.live && !ai.busy && Date.now() - (ai.heardAt || 0) > 900000) { aiListen(); aiMsg('a', 'Mic off – nobody was talking to me. Tap to talk.'); } }, 10000);   // never left listening by accident
 $('#aiType').onclick = () => { document.body.classList.add('aiType'); $('#aiText').focus(); };
 $('#aiClose').onclick = () => document.body.classList.remove('aiType');
 $('#aiMic').onclick = aiListen;
@@ -5321,8 +5418,8 @@ const pbTags = p => (p.kind ? `<span class="tag kind">${p.kind === 'BLOB' ? 'BAS
 const pbProg = pr => `<div class="prog"><span class="${pr.watched ? 'done' : ''}">${pr.watched ? '✓' : '○'} Watched</span><span class="${pr.best != null ? 'done' : ''}">${pr.best != null ? '✓' : '○'} Practiced${pr.best != null ? ' ' + pr.best : ''}</span><span class="${(pr.bestGame ?? 0) >= 80 ? 'done' : ''}">${(pr.bestGame ?? 0) >= 80 ? '✓' : '○'} Game speed</span></div>`;
 function pbAt(pl, k, u, n) {
   if (k === 0) return pl.phases[0].pos[n];
-  const P = stepPath(pl, k, n); if (P) return alongPath(P, ease(u));
-  const a = pl.phases[k - 1].pos[n], b = pl.phases[k].pos[n], e = ease(u); return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
+  const u2 = tmU(pl.phases[k], n, u), P = stepPath(pl, k, n); if (P) return alongPath(P, ease(u2));
+  const a = pl.phases[k - 1].pos[n], b = pl.phases[k].pos[n], e = ease(u2); return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
 }
 // draw one frame of a play on a small canvas. t = seconds into the play, or null for the still "diagram" view
 function pbDraw(cv, pl, t) {
@@ -5611,7 +5708,8 @@ function renderTeam() {
     };
     tr.querySelector('[data-a=del]').onclick = () => { const x = loadUsers().find(u => u.id === id); if (!confirm(`Remove ${x.name}'s account? Their results stay in the Results tab.`)) return; saveUsers(loadUsers().filter(u => u.id !== id)); renderTeam(); };
   });
-  if (!$('#npPos').options.length) $('#npPos').innerHTML = `<option value="">Position…</option>` + [1, 2, 3, 4, 5].map(n => `<option value="${n}">${n} · ${POS[n][1]}</option>`).join('');
+  if (!$('#npPos').options.length) $('#npPos').innerHTML = `<option value="">Position…</option>` + [1, 2, 3, 4, 5].map(n => `<option value="${n}">${n} · ${POS[n][1]}</option>`).join('') + `<option value="coach">★ Coach (second coach)</option>`;
+  { const cs = users.filter(u => u.role === 'coach'), box = $('#coachList'); if (box) { box.innerHTML = cs.length ? '<b>Coaches</b> (up to ' + MAX_COACHES + '): ' + cs.map(c => `${escapeHtml(c.name)} <span class="help">@${escapeHtml(c.user)}</span>${c.id !== me?.id && cs.length > 1 ? ` <button class="btn sm" data-rmc="${escapeHtml(c.id)}" title="Remove this coach">✕</button>` : ''}`).join(' · ') : ''; box.querySelectorAll('[data-rmc]').forEach(b => b.onclick = () => { const x = loadUsers().find(u => u.id === b.dataset.rmc); if (!x || !confirm(`Remove ${x.name} as a coach?`)) return; saveUsers(loadUsers().filter(u => u.id !== x.id)); renderTeam(); }); } }
 }
 $('#npAdd').onclick = async () => {
   const name = $('#npName').value.trim(), u = normUser($('#npUser').value), pw = $('#npPass').value, users = loadUsers();
@@ -5619,12 +5717,15 @@ $('#npAdd').onclick = async () => {
   if (!validUserName(u)) return toast('Username: 3–20 letters or numbers');
   if (users.some(x => x.user === u)) return toast('That username is taken');
   if (pw.length < 6) return toast('Password needs 6+ characters');
-  let acc = await makeUser({ name, user: u, pw, pos: +$('#npPos').value || null, num: $('#npNum').value });
+  const asCoach = $('#npPos').value === 'coach';
+  if (asCoach && users.filter(x => x.role === 'coach').length >= MAX_COACHES) return toast(`The team already has ${MAX_COACHES} coaches`);
+  if (asCoach && me?.dev) return toast('Sign in as the real coach to add a second coach');
+  let acc = await makeUser({ name, user: u, pw, role: asCoach ? 'coach' : 'player', pos: asCoach ? null : +$('#npPos').value || null, num: asCoach ? '' : $('#npNum').value });
   if (cloud.on) { try { toast('Adding…'); acc = await cloudAddPlayer(acc, pw); } catch (e) { return toast(authErr(e)); } }
   else { users.push(acc); saveUsers(users); }
-  setRosterNum(acc.pos, acc.num);
+  if (!asCoach) setRosterNum(acc.pos, acc.num);
   ['#npName', '#npUser', '#npPass', '#npNum'].forEach(s => $(s).value = ''); $('#npPos').value = ''; delete $('#npUser').dataset.touched;
-  renderTeam(); toast(`Added ${name} – username @${u}`);
+  renderTeam(); toast(asCoach ? `${name} is now a coach – he signs in with @${u} on the Coach sign-in` : `Added ${name} – username @${u}`);
 };
 const suggestUser = () => { if (!$('#npUser').dataset.touched) $('#npUser').value = normUser($('#npName').value).replace(/[^a-z0-9._-]/g, '') + $('#npNum').value.replace(/\D/g, ''); };
 $('#npName').oninput = suggestUser; $('#npNum').oninput = suggestUser;
@@ -5730,7 +5831,7 @@ setTimeout(maybeDimHint, 1500);
 setQualMode(qualMode);
 try { renderer.compile(scene, camera); } catch (e) {}
 frame();
-window.__piq = { aiPlayCmd, explainStep, get pace() { return pace; }, get slow() { return slowMo; }, get playing() { return playing; }, playNamed, aiOpenLocal, sayTone, aiSay, voice, speakable, speakChunks, teachParse, teachFind, aiIntent, aiWants, get play() { return play; }, renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
+window.__piq = { edMenu, edWhen, tmU, get plays() { return plays; }, aiPlayCmd, explainStep, get pace() { return pace; }, get slow() { return slowMo; }, get playing() { return playing; }, playNamed, aiOpenLocal, sayTone, aiSay, voice, speakable, speakChunks, teachParse, teachFind, aiIntent, aiWants, get play() { return play; }, renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
 </script>
 </body>
 </html>
