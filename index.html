@@ -476,6 +476,87 @@
   @keyframes introLine{from{transform:scaleX(0);opacity:0}to{transform:none;opacity:1}}
   @keyframes introOut{to{opacity:0;visibility:hidden;transform:scale(1.06)}}
   @media (max-width:760px){.pbHead{padding:14px 14px 8px}.pbHead h2{font-size:24px;flex:1}#pbGrid{padding:8px 14px 40px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.pbcard b{font-size:16px}.pbcard small{display:none}#pbSearch{max-width:none;order:3;flex-basis:100%}}
+
+  /* ============ v3: liquid glass, compact layout ============ */
+  :root{--g1:rgba(255,255,255,.075);--g2:rgba(255,255,255,.035);--gb:rgba(255,255,255,.16);--gs:inset 1px 1px 1px -.5px rgba(255,255,255,.5),inset -1px -1px 1px -.5px rgba(255,255,255,.22),inset 0 0 10px 2px rgba(255,255,255,.035),0 10px 34px rgba(0,0,0,.42)}
+  .ic{width:1.1em;height:1.1em;flex:none;display:inline-block;vertical-align:-.18em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  /* moving light behind everything */
+  #shell{position:relative;isolation:isolate;grid-template-rows:54px 1fr}
+  #shell:before,#shell:after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(70px);pointer-events:none;opacity:.55}
+  #shell:before{width:520px;height:420px;left:-120px;top:-140px;background:radial-gradient(circle,#1fa37f,transparent 65%);animation:drift1 19s ease-in-out infinite alternate}
+  #shell:after{width:460px;height:460px;left:60px;bottom:-200px;background:radial-gradient(circle,#2a6fd6,transparent 65%);opacity:.3;animation:drift2 23s ease-in-out infinite alternate}
+  @keyframes drift1{to{transform:translate(140px,90px) scale(1.2)}}
+  @keyframes drift2{to{transform:translate(-60px,-160px) scale(.85)}}
+  /* header */
+  header{background:linear-gradient(180deg,var(--g1),var(--g2));backdrop-filter:blur(22px) saturate(1.7);border-bottom:1px solid var(--gb);padding:0 12px;gap:12px}
+  .logo small{display:none}.logo .wm{font-size:19px}.logo .crest{transform:scale(.86)}
+  nav.modes{background:rgba(255,255,255,.05);border:1px solid var(--gb);border-radius:999px;padding:3px;box-shadow:var(--gs)}
+  nav.modes button{padding:6px 14px;font-size:13px;border-radius:999px}
+  nav.modes button .n{display:none}
+  #navPill{border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(225,245,238,.86));box-shadow:0 4px 16px rgba(111,220,187,.35),inset 0 1px 0 #fff}
+  .userchip,.iconbtn{background:linear-gradient(180deg,var(--g1),var(--g2));border:1px solid var(--gb);backdrop-filter:blur(14px);box-shadow:var(--gs)}
+  .userchip{padding:4px 10px 4px 4px;border-radius:999px;font-size:12.5px}.userchip small{font-size:10.5px}
+  .iconbtn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;transition:transform .25s var(--spring)}.iconbtn:hover{transform:translateY(-2px) scale(1.06)}
+  /* side panel: narrower, glass, can be tucked away */
+  #body{grid-template-columns:286px 1fr;transition:grid-template-columns .42s var(--out)}
+  body.sideOff #body{grid-template-columns:0 1fr}
+  body.sideOff aside{padding-left:0;padding-right:0;opacity:0;pointer-events:none;border:0}
+  aside{padding:12px 11px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));backdrop-filter:blur(26px) saturate(1.6);border-right:1px solid var(--gb);transition:opacity .25s;scrollbar-width:thin}
+  aside:before{display:none}
+  aside h2,.pbTop h2{font-size:17px}
+  aside .sub{font-size:12px;margin:2px 0 8px}
+  #p-watch>.sub,#p-watch>.tip,#coachBox{display:none}
+  #sideTog{position:absolute;left:10px;top:10px;z-index:6;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--text);background:linear-gradient(180deg,rgba(16,26,23,.6),rgba(6,10,9,.7));border:1px solid var(--gb);backdrop-filter:blur(16px) saturate(1.6);box-shadow:var(--gs);transition:transform .3s var(--spring)}
+  #sideTog:hover{transform:scale(1.1)}body.sideOff #sideTog .ic{transform:scaleX(-1)}
+  .card{background:linear-gradient(180deg,var(--g1),var(--g2));border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px)}
+  .card.on{background:linear-gradient(180deg,rgba(111,220,187,.2),rgba(111,220,187,.05));border-color:rgba(111,220,187,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 22px rgba(31,163,127,.25)}
+  .playcard{grid-template-columns:62px 1fr;gap:10px;padding:6px 10px 6px 6px;border-radius:13px}
+  .playcard canvas,.playcard .dice{width:62px;height:43px;border-radius:8px}
+  .playcard .dice{display:grid;place-items:center;font-size:20px;color:var(--acc2)}
+  .playcard b{font-size:14.5px}.playcard small{font-size:11px}
+  #playList{gap:6px}
+  .you{padding:8px 10px;border-radius:13px}
+  .btn{border-radius:999px;border:1px solid var(--gb);background:linear-gradient(180deg,var(--g1),var(--g2));backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+  .btn.pri{background:linear-gradient(180deg,#3fd0a6,#168a6b);border-color:rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 20px rgba(31,163,127,.4);color:#04130e}
+  /* play bar: floating glass capsule */
+  #bar{left:50%;right:auto;transform:translateX(-50%);width:min(760px,calc(100% - 24px));bottom:12px;padding:8px 12px;gap:6px;border-radius:22px;background:linear-gradient(180deg,rgba(16,26,23,.62),rgba(6,10,9,.72));backdrop-filter:blur(24px) saturate(1.6) brightness(.8);border:1px solid var(--gb);box-shadow:var(--gs)}
+  .seg{border-radius:999px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1)}.seg button{border-radius:999px}
+  /* Coach AI: small glass dock */
+  #aiFab{right:16px;bottom:104px;padding:9px 15px 9px 11px;gap:7px;border:1px solid rgba(255,255,255,.3);background:linear-gradient(180deg,rgba(40,170,134,.82),rgba(14,92,72,.8));backdrop-filter:blur(18px) saturate(1.6);box-shadow:var(--gs),0 0 26px rgba(63,208,166,.35);font-size:13px}
+  #aiFab .ic{width:17px;height:17px}
+  #aiPanel{right:14px;bottom:104px;width:min(318px,calc(100vw - 20px));max-height:min(320px,calc(100dvh - 180px));border-radius:22px;background:linear-gradient(180deg,rgba(20,30,27,.72),rgba(8,13,12,.78));backdrop-filter:blur(28px) saturate(1.8);border:1px solid var(--gb);box-shadow:var(--gs),0 24px 60px rgba(0,0,0,.5);overflow:hidden}
+  .aiHead{padding:7px 8px 6px 12px;border-bottom:1px solid rgba(255,255,255,.08);font-size:12.5px;gap:6px}
+  .aiHead b{display:flex;align-items:center;gap:6px}.aiHead small{display:none}
+  .aiHead .ck{font-size:11px;color:var(--mute)}.aiHead .iconbtn{width:26px;height:26px;box-shadow:none}
+  #aiLog{min-height:0;padding:8px 10px;gap:5px}
+  #aiLog:empty{display:none}
+  #aiLog .m{max-width:100%;padding:0;border:0;background:none;font-size:13px;line-height:1.35;border-radius:0}
+  #aiLog .u{align-self:flex-start;color:var(--mute);font-size:11.5px;background:none;border:0}
+  #aiLog .u:before{content:"› "}
+  #aiLog .a{background:none;border:0;font-weight:600}
+  #aiLog .a details{font-weight:400;margin-top:2px}
+  #aiLog .a summary{cursor:pointer;color:var(--mute);font-size:11px;list-style:none;display:inline-flex;align-items:center;gap:6px}
+  #aiLog .a summary::-webkit-details-marker{display:none}
+  #aiLog .a summary button{background:none;border:1px solid var(--line2);color:var(--mute);border-radius:999px;font-size:10.5px;padding:1px 8px;cursor:pointer}
+  #aiLog .a ul{margin:3px 0 0;font-size:11.5px}
+  #aiLog .hint{font-size:11.5px;line-height:1.4}
+  .think{display:inline-block;font-weight:600;font-size:12.5px;background:linear-gradient(90deg,var(--mute) 0 40%,#fff 50%,var(--mute) 60% 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 1.6s linear infinite}
+  @keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
+  #aiViz{height:0;transition:height .25s}#aiViz.on{height:22px}
+  #aiHear{font-size:12px}#aiHear:not(:empty){padding:0 12px 4px}
+  .aiRow{padding:7px 8px;gap:6px;border-top:1px solid rgba(255,255,255,.08)}
+  .aiRow input{height:34px;border-radius:999px;font-size:13px;padding:0 12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+  #aiMic,#aiSend{flex:none;width:34px;height:34px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:15px}
+  #aiMic{border:1px solid rgba(255,255,255,.3);background:linear-gradient(180deg,#3fd0a6,#168a6b);color:#04130e;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+  .aiTry{display:none}
+  /* playbook overlay + pop-ups */
+  #pb{backdrop-filter:blur(30px) saturate(1.6);background:rgba(5,9,8,.72)}
+  .pbcard{background:linear-gradient(180deg,var(--g1),var(--g2));border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+  .pbcard .acts button{display:grid;place-items:center;color:#fff}
+  .authcard,#modalCard,#tourBox{background:linear-gradient(180deg,rgba(26,38,34,.78),rgba(9,14,13,.84));backdrop-filter:blur(30px) saturate(1.7);border:1px solid var(--gb);box-shadow:var(--gs),0 30px 80px rgba(0,0,0,.6)}
+  #toast{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(225,245,238,.86));backdrop-filter:blur(14px);border-radius:999px}
+  @media (max-width:1050px){#body{grid-template-columns:250px 1fr}}
+  @media (max-width:760px){#body{grid-template-columns:1fr}body.sideOff #body{grid-template-columns:1fr}body.sideOff aside{opacity:1;pointer-events:auto;padding:12px 11px}#sideTog{display:none}#bar{left:6px;right:6px;transform:none;width:auto;bottom:6px}#bar>div{flex-wrap:wrap;row-gap:6px}#aiPanel{left:auto;right:6px;bottom:112px;width:min(318px,calc(100vw - 12px))}#aiFab{bottom:118px}#aiFab span{display:none}}
   @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#intro{display:none}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -496,8 +577,8 @@
   </nav>
   <div class="hright">
     <button class="userchip" id="userChip" title="Your account"><span class="avatar" id="ucAv">?</span><span><span id="ucName">Sign in</span><small id="ucSub"></small></span> ▾</button>
-    <button class="iconbtn" id="newsBtn" title="What’s new – patch notes">✨<i id="newsDot"></i></button>
-    <button class="iconbtn" id="helpBtn" title="Show me how it works">?</button>
+    <button class="iconbtn" id="newsBtn" title="What’s new – patch notes"><i data-ic="sparkles"></i><i id="newsDot"></i></button>
+    <button class="iconbtn" id="helpBtn" title="Show me how it works"><i data-ic="help"></i></button>
   </div>
 </header>
 
@@ -507,7 +588,7 @@
   <section class="panel on" id="p-watch">
     <div id="youBox"></div>
     <div id="coachBox"></div>
-    <div class="pbTop"><h2>Playbook</h2><button class="btn sm" id="pbOpen">⊞ See all plays</button></div>
+    <div class="pbTop"><h2>Playbook</h2><button class="btn sm" id="pbOpen"><i data-ic="grid"></i> All plays</button></div>
     <p class="sub">Pick a play and press ▶. The camera follows the action and explains each step on the court.</p>
     <div id="playList"></div>
     <button class="btn sm coachOnly" id="tweakBtn" style="margin-top:4px">✏️ Change this play</button>
@@ -655,6 +736,7 @@
 </aside>
 
 <main>
+  <button id="sideTog" title="Hide or show the side panel"></button>
   <canvas id="c"></canvas>
   <svg id="narrSvg"><line id="narrLine" stroke="rgba(127,227,196,.8)" stroke-width="1.5"/><circle id="narrDot" r="3.5" fill="#7fe3c4"/></svg>
   <svg id="b2d" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -688,8 +770,8 @@
       <span class="help" style="font-weight:700">Speed</span>
       <div class="seg" id="paceSeg"></div>
       <span class="grow"></span>
-      <button class="btn sm" id="slowBtn" title="Slow motion – quarter speed so you can talk through it (press S)">🐢 Slow-mo</button>
-      <button class="btn sm" id="viewBtn">👁 View ▾</button>
+      <button class="btn sm" id="slowBtn" title="Slow motion – quarter speed so you can talk through it (press S)"></button>
+      <button class="btn sm" id="viewBtn"><i data-ic="eye"></i> View ▾</button>
     </div>
   </div>
 
@@ -735,13 +817,13 @@
   <div class="pbHead"><h2>Playbook</h2><input type="text" id="pbSearch" placeholder="🔍 Find a play…"><div class="pbChips" id="pbChips"></div><span class="grow"></span><button class="btn" id="pbClose">✕ Close</button></div>
   <div id="pbGrid"></div>
 </div>
-<button id="aiFab" class="coachOnly" title="Coach AI – tell PlayIQ what to do">🎙️<span>Coach AI</span></button>
+<button id="aiFab" class="coachOnly" title="Coach AI – tell PlayIQ what to do"><i data-ic="sparkles"></i><span>Coach AI</span></button>
 <div id="aiPanel">
-  <div class="aiHead"><b>🎙️ Coach AI</b><small>powered by Claude</small><span class="grow"></span><label class="ck" title="Read answers out loud"><input type="checkbox" id="aiSpeak" checked> Voice</label><button class="iconbtn" id="aiClose" title="Close">✕</button></div>
+  <div class="aiHead"><b><i data-ic="sparkles"></i> Coach AI</b><small>powered by Claude</small><span class="grow"></span><label class="ck" title="Read answers out loud"><input type="checkbox" id="aiSpeak" checked> Voice</label><button class="iconbtn" id="aiClose" title="Close"><i data-ic="x"></i></button></div>
   <div id="aiLog"></div>
   <div id="aiViz"></div>
   <div id="aiHear"></div>
-  <div class="aiRow"><button id="aiMic" title="Tap and talk">🎙️</button><input type="text" id="aiText" placeholder="Tap the mic and talk, or type…" maxlength="2000"><button class="btn pri" id="aiSend">Send</button></div>
+  <div class="aiRow"><button id="aiMic" title="Tap and talk"><i data-ic="mic"></i></button><input type="text" id="aiText" placeholder="Say it or type it…" maxlength="2000"><button class="btn pri" id="aiSend" title="Send"><i data-ic="up"></i></button></div>
   <div class="aiTry" id="aiTry"></div>
 </div>
 <div id="toast"></div>
@@ -2670,7 +2752,7 @@ function renderPlayList() {
   if (smp.length) listHtml += `<button class="smpHead ${smpOpen ? 'open' : ''}" id="smpTog"><i>▸</i> Sample plays <span>${smp.length}</span></button>` + (smpOpen ? `<div class="smpNote">${coach ? 'Starter examples – they may not be how we run them. Tap <b>✏️ Fix this play</b> to correct one. Once you save it, it moves up to our plays.' : 'Starter examples. Coach may still be correcting these.'}</div>` + smp.map(cardHtml).join('') : '');
   $('#playList').innerHTML = listHtml;
   if ($('#smpTog')) $('#smpTog').onclick = () => { localStorage.setItem('piq_smp_open', smpOpen ? '0' : '1'); renderPlayList(); };
-  $('#playList').insertAdjacentHTML('afterbegin', `<button class="card playcard freecard ${curPlayId === 'free' ? 'on' : ''}" data-id="free"><span class="dice">🎲</span><span><b>Free play</b><small>Players read the defense. Different every time.</small>${curPlayId === 'free' ? '<span class="btn sm" id="freeNew" style="margin-top:6px;display:inline-block">🎲 New possession</span>' : ''}</span></button>`);
+  $('#playList').insertAdjacentHTML('afterbegin', `<button class="card playcard freecard ${curPlayId === 'free' ? 'on' : ''}" data-id="free"><span class="dice">${ic('dice')}</span><span><b>Free play</b><small>Players read the defense. Different every time.</small>${curPlayId === 'free' ? '<span class="btn sm" id="freeNew" style="margin-top:6px;display:inline-block">🎲 New possession</span>' : ''}</span></button>`);
   $$('#playList canvas').forEach(cv => { const pl = plays.find(q => q.id === cv.parentElement.dataset.id); if (pl) pbDraw(cv, pl, null); });
   if (document.body.classList.contains('pbOpen')) renderPlaybook();
   $$('#playList .card').forEach(b => b.onclick = e => {
@@ -2699,8 +2781,30 @@ function renderPaces() {
   $$('#paceSeg button, #prPace button').forEach(b => b.onclick = () => setPace(+b.dataset.v));
   setPace(pace);
 }
+const ICONS = {
+  mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
+  up: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+  sparkles: '<path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3Z"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  pencil: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+  copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  grid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+  eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  gauge: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+  panel: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
+  dice: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/>',
+  undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>',
+};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+$$('[data-ic]').forEach(e => { e.outerHTML = ic(e.dataset.ic); });
+$('#sideTog').innerHTML = ic('panel');
+if (localStorage.getItem('piq_side_off') === '1') document.body.classList.add('sideOff');
+$('#sideTog').onclick = () => { const off = document.body.classList.toggle('sideOff'); localStorage.setItem('piq_side_off', off ? '1' : '0'); const t0 = performance.now(); (function f() { dispatchEvent(new Event('resize')); if (performance.now() - t0 < 520) requestAnimationFrame(f); })(); };
 let slowMo = false;
-function setSlow(on) { slowMo = !!on; $('#slowBtn').classList.toggle('pri', slowMo); $('#slowBtn').textContent = slowMo ? '🐢 Slow-mo ON' : '🐢 Slow-mo'; }
+function setSlow(on) { slowMo = !!on; $('#slowBtn').classList.toggle('pri', slowMo); $('#slowBtn').innerHTML = ic('gauge') + (slowMo ? ' Slow-mo on' : ' Slow-mo'); }
+setSlow(false);
 $('#slowBtn').onclick = () => setSlow(!slowMo);
 function setPace(v) {
   pace = +v; $('#paceSl').value = pace;
@@ -3635,8 +3739,13 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-10c';
+const NOTES_V = '2026-12-10d';
 const PATCH_NOTES = [
+  { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
+    ['🧊', '<b>New glass look.</b> Frosted, see-through panels, floating buttons, moving light in the background and cleaner line icons.'],
+    ['↔️', '<b>More room for the court.</b> The side panel is narrower, and the round button at the top-left of the court tucks it away completely.'],
+    ['💬', '<b>Coach AI is smaller and quicker to read.</b> It sits in a small corner dock, answers in one short line, and hides the details unless you open them.'],
+  ] },
   { v: '2026-12-10', title: 'No more sign-in for players', items: [
     ['🚪', '<b>Just open it.</b> Players don’t make an account or sign in any more. The app opens straight to the playbook. Only Coach signs in (top right).'],
     ['🐢', '<b>Slow-mo.</b> Press <b>🐢 Slow-mo</b> on the play bar (or the S key) any time, even mid-play at game speed, to drop to quarter speed and talk through it. With Coach AI open you can just say “slow it down” and “normal speed”.'],
@@ -3753,20 +3862,21 @@ async function aiAsk(text) {
   text = (text || '').trim(); if (!text || ai.busy) return;
   $('#aiText').value = ''; $('#aiHear').textContent = ''; $('#aiLog .hint')?.remove();
   aiMsg('u', escapeHtml(text));
-  if (/^(slow (it |that |this )?(way )?down|slow ?mo(tion)?|slower)/i.test(text)) { setSlow(true); aiMsg('a', 'Slow motion is on. Say “normal speed” to go back.'); return; }
-  if (/^(normal speed|full speed|regular speed|speed (it )?(back )?up|back to normal)/i.test(text)) { setSlow(false); aiMsg('a', 'Back to normal speed.'); return; }
+  if (/^(slow (it |that |this )?(way )?down|slow ?mo(tion)?|slower)\b/i.test(text)) { setSlow(true); aiMsg('a', 'Slow motion is on. Say “normal speed” to go back.'); return; }
+  if (/^(normal speed|full speed|regular speed|speed (it )?(back )?up|back to normal)\b/i.test(text)) { setSlow(false); aiMsg('a', 'Back to normal speed.'); return; }
   if (!ASSIST_URL) { aiMsg('a', 'The assistant isn’t connected yet – its server still needs to be set up.'); return; }
-  ai.busy = true; const wait = aiMsg('a', '<i>Thinking…</i>');
+  ai.busy = true; [...$('#aiLog').children].slice(0, -5).forEach(x => x.remove()); const wait = aiMsg('a', '<span class="think">Working on it…</span>');
   try {
-    const body = { text, state: aiState(), history: ai.history.slice(-8) }, dev = me?.dev && localStorage.getItem('piq_dev_key');
+    const body = { text, state: { ...aiState(), replyRules: 'IMPORTANT for "say": answer like a terse assistant. One sentence, 10 words or fewer. No greeting, no filler, do not repeat the request back. Example: "Done. 2 curls to the left wing."' }, history: ai.history.slice(-8) }, dev = me?.dev && localStorage.getItem('piq_dev_key');
     if (me?.dev && !dev) throw new Error('Coach AI needs your dev code. Sign out, open Developer login again and type it in.');
     if (dev) body.devKey = dev; else if (cloud.auth?.currentUser) body.idToken = await cloud.auth.currentUser.getIdToken();
     const r = await fetch(ASSIST_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || `The assistant didn’t answer (${r.status}).`);
     const res = aiRun(j.actions);
-    wait.innerHTML = escapeHtml(j.say || 'Done.') + (res.done.length ? `<ul>${res.done.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>` : '') + res.failed.map(x => `<div class="bad">⚠️ ${escapeHtml(x)}</div>`).join('') + (res.undo ? '<div class="undo"><button class="btn sm">↶ Undo all of that</button></div>' : '');
-    if (res.undo) wait.querySelector('.undo button').onclick = e => { res.undo(); e.target.disabled = true; e.target.textContent = 'Undone'; };
+    const nDone = res.done.length;
+    wait.innerHTML = escapeHtml(j.say || 'Done.') + res.failed.map(x => `<div class="bad">⚠️ ${escapeHtml(x)}</div>`).join('') + (nDone ? `<details><summary>${nDone} change${nDone > 1 ? 's' : ''} ›${res.undo ? ' <span class="undo"><button>Undo</button></span>' : ''}</summary><ul>${res.done.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul></details>` : '');
+    if (res.undo) wait.querySelector('.undo button').onclick = e => { e.preventDefault(); res.undo(); e.target.disabled = true; e.target.textContent = 'Undone'; };
     ai.history.push({ role: 'user', content: text }, { role: 'assistant', content: (j.say || '') + (res.failed.length ? ` (These did not work: ${res.failed.join('; ')})` : '') });
     aiSay(res.failed.length && !res.done.length ? res.failed[0] : j.say);
   } catch (e) { wait.innerHTML = `<span class="bad">⚠️ ${escapeHtml(e.message || 'Something went wrong')}</span>`; }
@@ -3786,7 +3896,7 @@ function aiListen() {
 const AI_TRY = ['4 sets a pin-down for 2, 2 curls to the right elbow', 'Run a pick and roll with 1 and 5', 'New play called Navigator – horns set', 'Play it at half speed'];
 $('#aiTry').innerHTML = AI_TRY.map(t => `<button>${escapeHtml(t)}</button>`).join('');
 $$('#aiTry button').forEach(b => b.onclick = () => aiAsk(b.textContent));
-$('#aiFab').onclick = () => { document.body.classList.add('aiOpen'); if (!$('#aiLog').children.length) { const h = document.createElement('div'); h.className = 'hint'; h.innerHTML = 'Tap the mic and say it like you would in practice:<br>“<b>2 curls off 5 to the left wing</b>” · “<b>move 4 to the short corner</b>” · “<b>1 hits 2, 2 shoots</b>” · “<b>undo that</b>” · “<b>show me Michigan in 2D</b>”.<br>I build it on the board and you can undo anything.'; $('#aiLog').appendChild(h); } $('#aiText').focus(); };
+$('#aiFab').onclick = () => { document.body.classList.add('aiOpen'); if (!$('#aiLog').children.length) { const h = document.createElement('div'); h.className = 'hint'; h.innerHTML = 'Try: “2 curls off 5 to the left wing” · “undo that” · “slow it down”'; $('#aiLog').appendChild(h); } $('#aiText').focus(); };
 $('#aiClose').onclick = () => { document.body.classList.remove('aiOpen'); if (ai.rec) ai.rec.stop(); try { speechSynthesis.cancel(); } catch (e) {} };
 $('#aiMic').onclick = aiListen;
 $('#aiSend').onclick = () => aiAsk($('#aiText').value);
@@ -3871,7 +3981,7 @@ function renderPlaybook() {
   let html = '';
   if (pb.f === 'all' && !q) html += card('free', curPlayId === 'free' ? 'on' : '', `<canvas></canvas>${curPlayId === 'free' ? '<span class="now">NOW PLAYING</span>' : ''}<div class="inf"><b>🎲 Free play</b><span class="tag kind">READ &amp; REACT</span><small>No set play – the players read the defense and react. Different every possession.</small></div>`);
   const pcard = p => card(p.id, p.id === curPlayId ? 'on' : '', `<canvas></canvas>${p.id === curPlayId ? '<span class="now">NOW PLAYING</span>' : ''}<div class="inf"><b>${escapeHtml(p.name)}</b>${pbTags(p)}${isSample(p) && !p.placeholder ? '<span class="tag" style="background:rgba(240,180,60,.16);color:#f0c25a">SAMPLE</span>' : ''}<span class="tag" style="background:none;border:1px solid var(--line2);color:var(--mute)">${p.phases.length - 1} STEPS</span><small>${escapeHtml(p.desc || '')}</small>${coach && isSample(p) ? '<small style="color:#f0c25a">✏️ Not right? Tap the pencil to fix it.</small>' : ''}${showProg ? pbProg(playProgress(p)) : ''}</div>`,
-    coach ? `<div class="acts"><button data-a="edit" title="Change this play">✏️</button><button data-a="copy" title="Make a copy">⧉</button><button data-a="del" title="Delete">🗑</button></div>` : '');
+    coach ? `<div class="acts"><button data-a="edit" title="Change this play">${ic('pencil')}</button><button data-a="copy" title="Make a copy">${ic('copy')}</button><button data-a="del" title="Delete">${ic('trash')}</button></div>` : '');
   const own = list.filter(p => !isSample(p)), smp = list.filter(isSample), smpOpen = !!q || localStorage.getItem('piq_smp_open') === '1';
   html += own.map(pcard).join('');
   if (coach && !q) html += `<div class="pbcard pbnew" role="button" tabindex="0" data-id="+new" style="--i:${i++}"><i>＋</i>New play<small style="font-weight:500;color:var(--mute)">Draw it, or tell Coach AI</small></div>`;
@@ -4000,6 +4110,7 @@ function gameHead(g) {
 }
 function renderCoachBox() {
   const box = $('#coachBox'); if (!box) return;
+  box.innerHTML = ''; return;   // the 'From Coach' recap is off the Watch screen – game notes live in Coach › Games
   const g = sortedGames()[0]; if (!g || !me) { box.innerHTML = ''; return; }
   const rg = record('Game'), rs = record('Scrimmage');
   const talk = (g.work || []).some(w => /talk|communicat/i.test(w));

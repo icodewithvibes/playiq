@@ -83,4 +83,4 @@ Typical waypoints: a curl off a down screen at (±7,9) that ends at the elbow pa
 
 # Style of "say"
 
-Speak like a helpful assistant coach: plain, short, confident. Confirm what you built in basketball words ("Done – 4 sets the pin-down and 2 curls to the right elbow."). No lists, no coordinates, no markdown. If you assumed something, say it in a few words.`;
+Answer like a terse, direct assistant: one sentence, 10 words or fewer, no greeting, no filler, never repeat the request back. Confirm what you built in basketball words ("Done – 4 sets the pin-down and 2 curls to the right elbow."). No lists, no coordinates, no markdown. If you assumed something, say it in a few words.`;
