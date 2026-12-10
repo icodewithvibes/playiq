@@ -972,6 +972,13 @@
   @keyframes npSlide{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
   #aiFab:hover #naviP{scale:1.08}
   @media (max-width:760px){#naviP{width:70px;height:70px;translate:calc(-50% - 104px) 0}}
+  /* ============ v18: feedback box ============ */
+  #fbBox{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgba(0,0,0,.55);padding:14px}
+  #fbBox .card{width:min(520px,100%);max-height:86vh;overflow:auto;padding:16px;border-radius:16px;background:#0d1a16;border:1px solid rgba(120,220,180,.3);color:#eaf4ef;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  #fbBox h3{margin:0 0 8px;font-size:17px}
+  #fbBox textarea{width:100%;min-height:130px;box-sizing:border-box}
+  #fbBox .list{max-height:52vh;overflow:auto;margin-bottom:10px}
+  #fbBox .it{padding:8px 10px;margin-bottom:6px;border-radius:10px;background:rgba(255,255,255,.05);font-size:13px;white-space:pre-wrap}
   /* ============ v17: tap-a-player menu in the play editor ============ */
   #edMenu{position:fixed;z-index:90;width:250px;padding:8px;border-radius:14px;background:rgba(10,20,17,.97);border:1px solid rgba(120,220,180,.35);box-shadow:0 14px 40px rgba(0,0,0,.6);font-size:13px;color:#eaf4ef;animation:npPop .18s var(--spring) 1}
   #edMenu .hd{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:12px;color:#a9c7bb}
@@ -1119,7 +1126,7 @@
       <div id="edTips"></div>
       <div class="row" style="margin-top:6px"><span class="help">Faded circle = where he starts the step · <span style="color:#ff7a00">orange ring</span> = has the ball.</span><span class="grow"></span><button class="btn sm" id="edRevert">Start over</button></div>
       <h4><span class="num">3</span>Save it</h4>
-      <div class="row"><button class="btn pri" id="edSave">Save changes</button><span class="help" id="edDirty"></span></div>
+      <div class="row"><button class="btn pri" id="edSave">Save changes</button><button class="btn" id="edImport" title="Build a play from a diagram, a photo of a whiteboard, screenshots of a video, or a video file">📷 From a picture or video</button><span class="help" id="edDirty"></span></div>
       <details class="stepsbox" id="edMore"><summary>More options – words, timing, passes, screens, add or remove steps</summary>
       <h4>Play name</h4>
       <input type="text" id="edName" placeholder="Play name">
@@ -1235,6 +1242,8 @@
   <button id="umTour">🎓 Show me how it works</button>
   <button id="umExport" class="coachOnly">⬇️ Export my plays (file)</button>
   <button id="umImport" class="coachOnly">⬆️ Import plays (file)</button>
+  <button id="umFeedback">💬 Feedback / report a bug</button>
+  <button id="umInbox" class="coachOnly">📥 Feedback inbox</button>
   <button id="umPass">🔑 Change my password</button>
   <button id="umOut">🚪 Sign out</button>
 </div>
@@ -3819,7 +3828,7 @@ function stepTips(pl, k) {
 let edTool = localStorage.getItem('piq_edtool') || 'draw', edInk = null, edAct = 'auto', edGuess = null, edDragFrom = null, edWho = 0;
 const TM = { first: [0, .55], after: [.45, 1] };
 function edWhen(n, w) {   // 'first' | 'together' | 'after'
-  const b = ed.phases[edSel]; b.tm = b.tm || {};
+  const b = ed.phases[edSel]; b.tm = b.tm || {}; b.tmSet = true;   // the coach chose: stop guessing the order for this step
   if (TM[w]) b.tm[n] = [...TM[w]]; else delete b.tm[n];
   if (!Object.keys(b.tm).length) delete b.tm;
   edAutoStep(edSel); edChanged();
@@ -3889,6 +3898,7 @@ $('#edNextStep').onclick = () => { if (!ed) return; edInsertStep(); edChanged();
 $('#edClearStep').onclick = () => { if (!ed || !edSel) return; const a = ed.phases[edSel - 1], b = ed.phases[edSel]; b.pos = clone(a.pos); delete b.via; b.ball = a.ball; b.screens = []; b.shot = false; b.lob = false; b.auto = true; b.note = ''; b.short = ''; edChanged(); };
 function edAutoStep(k) {   // timing + words after a drawn change (only if the coach hasn't typed his own words)
   const a = ed.phases[k - 1], b = ed.phases[k]; if (!a || !b) return;
+  if (!b.tmSet) { const tm = {}; for (const z of b.screens) { if (z[2] === 'ghost') continue; const sMoves = dist(a.pos[z[0]], b.pos[z[0]]) > 1.5; if (dist(a.pos[z[1]], b.pos[z[1]]) > 3) { if (sMoves) tm[z[0]] = [0, .52]; tm[z[1]] = [sMoves ? .42 : .1, 1]; } } if (Object.keys(tm).length) b.tm = tm; else delete b.tm; }
   if (!(b.auto || !b.note)) return;   // the coach wrote this step himself: leave his words and timing alone
   let m = 0; for (let n = 1; n <= 5; n++) m = Math.max(m, dist(a.pos[n], b.pos[n]));
   if (!b.durSet) b.dur = +clamp((m / 11 + (a.ball !== b.ball ? .5 : 0) + (b.shot ? .6 : 0)) * (b.tm && Object.keys(b.tm).length ? 1.35 : 1), 1, 3.4).toFixed(1);   // his own number of seconds always wins
@@ -4097,6 +4107,30 @@ $('#edAddPh').onclick = () => { const src = ed.phases[edSel]; ed.phases.splice(e
 $('#edDelPh').onclick = () => { if (edSel === 0) { toast('The setup step can\'t be deleted.'); return; } ed.phases.splice(edSel, 1); edSel--; normalizePlay(ed); edChanged(); };
 $('#edLoadCur').onclick = () => edLoad(curPlayId === 'free' ? plays[0] : curPlayObj());
 $('#edNew').onclick = () => edLoad({ id: 'p' + Date.now(), name: 'New Play', desc: '', phases: [{ note: 'Setup', ball: 1, pos: { 1: [0, 30], 2: [17, 22], 3: [-17, 22], 4: [8, 8], 5: [-8, 8] } }] });
+// A play from outside: a 2D diagram, a whiteboard photo, screenshots of a video, or a video file (frames are pulled out here in the browser).
+async function shrinkImg(src, w, h) { const k = Math.min(1, 1100 / Math.max(w, h)), cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k); cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height); return cv.toDataURL('image/jpeg', .72).split(',')[1]; }
+async function videoFrames(file, n) {
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = URL.createObjectURL(file);
+  await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error('This browser can’t read that video')); setTimeout(() => rej(new Error('The video took too long to open')), 20000); });
+  const out = [], dur = isFinite(v.duration) && v.duration > 0 ? v.duration : 1;
+  for (let i = 0; i < n; i++) { await new Promise(res => { v.onseeked = res; v.currentTime = Math.min(dur - .05, dur * (i + .5) / n); setTimeout(res, 4000); }); out.push(await shrinkImg(v, v.videoWidth || 640, v.videoHeight || 360)); }
+  URL.revokeObjectURL(v.src); return out;
+}
+$('#edImport').onclick = () => {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,video/*'; inp.multiple = true;
+  inp.onchange = async () => {
+    const files = [...inp.files]; if (!files.length) return;
+    if (ai.busy) return toast('IQ is still working – one moment');
+    try {
+      toast('Reading it…', 4000); const imgs = []; let vid = false;
+      for (const f of files) { if (imgs.length >= 8) break; if (f.type.startsWith('video/')) { vid = true; imgs.push(...await videoFrames(f, Math.min(8, 8 - imgs.length))); } else { const bm = await createImageBitmap(f); imgs.push(await shrinkImg(bm, bm.width, bm.height)); } }
+      if (!imgs.length) return toast('Pick a picture or a video');
+      ai.images = imgs.slice(0, 8); $('#aiPanel')?.classList.add('open');
+      aiAsk(`Build a NEW play from the attached ${imgs.length} picture${imgs.length === 1 ? '' : 's'} (${vid ? 'frames pulled from a video, in time order' : imgs.length > 1 ? 'in order' : 'a play diagram'}). Follow "Reading a diagram or video frames". Put all five offensive players in the right starting spots, give the ball to the right player, then build every step with the right timing, screens and routes. Use the title in the picture as the play name if there is one. Do not save it.`);
+    } catch (e) { ai.images = null; toast(e.message || 'Couldn’t read that file'); }
+  };
+  inp.click();
+};
 $('#edSave').onclick = () => {
   ed.name = ed.name.trim() || 'Untitled'; delete ed.placeholder; ed.edited = true;
   const p = normalizePlay(clone(ed)), i = plays.findIndex(q => q.id === p.id);
@@ -4196,6 +4230,7 @@ function applyTeam(d) {
   if (!d.exists()) return;
   const x = d.data(); cloud.applying = true;
   try {
+    if (x.feedback) { try { const mine = fbLoad(), ids = new Set(mine.map(f => f.id)), theirs = JSON.parse(x.feedback).filter(f => f && f.id && !ids.has(f.id)); if (theirs.length) localStorage.setItem('piq_feedback', JSON.stringify([...mine, ...theirs].sort((a, b) => String(a.at).localeCompare(String(b.at))).slice(-200))); } catch (e) {} }
     if (x.plays && x.plays !== localStorage.getItem('bps_plays')) {
       localStorage.setItem('bps_plays', x.plays); plays = loadPlays();
       if (curPlayId !== 'free' && !plays.some(p => p.id === curPlayId)) curPlayId = plays[0].id;
@@ -4412,11 +4447,57 @@ $('#userChip').onclick = e => { e.stopPropagation(); if (!me || me.guest) return
 document.addEventListener('click', () => $('#userMenu').style.display = 'none');
 $('#umOut').onclick = signOut;
 $('#umTour').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player');
+// Feedback: a coach types or dictates what is broken or what he wants changed. Kept on the device and, for a signed-in coach, with the team.
+const fbLoad = () => { try { return JSON.parse(localStorage.getItem('piq_feedback')) || []; } catch (e) { return []; } };
+function fbStore(list) {
+  list = list.slice(-200); localStorage.setItem('piq_feedback', JSON.stringify(list));
+  try { if (cloud.on && me?.role === 'coach' && !me.dev && cloud.auth?.currentUser) F().setDoc(dref('team', 'main'), { feedback: JSON.stringify(list) }, { merge: true }).catch(e => console.warn(e)); } catch (e) {}
+}
+function fbAdd(text) {
+  text = String(text || '').trim().slice(0, 1500); if (text.length < 4) return false;
+  const list = fbLoad(); let where = ''; try { where = uiMode + (uiMode === 'coach' ? '/' + coachTab : ''); } catch (e) {}
+  list.push({ id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), who: me?.name || 'guest', build: BUILD, where, play: play?.name || '', text });
+  fbStore(list); return true;
+}
+function fbText() { return fbLoad().map(f => `[${String(f.at).slice(0, 16).replace('T', ' ')}] ${f.who} (${f.build}, ${f.where}${f.play ? ', ' + f.play : ''}): ${f.text}`).join('\n\n'); }
+function fbOpen(inbox) {
+  $('#fbBox')?.remove();
+  const d = document.createElement('div'); d.id = 'fbBox';
+  const list = fbLoad();
+  d.innerHTML = inbox
+    ? `<div class="card"><h3>Feedback inbox <span class="help">(${list.length})</span></h3><div class="list">${list.length ? list.slice().reverse().map(f => `<div class="it"><div class="help">${escapeHtml(String(f.at).slice(0, 16).replace('T', ' '))} · ${escapeHtml(f.who || '')} · ${escapeHtml(f.build || '')} · ${escapeHtml(f.where || '')}</div>${escapeHtml(f.text)}</div>`).join('') : '<div class="help">Nothing yet.</div>'}</div><div class="row"><button class="btn pri" data-a="copy">Copy all</button><button class="btn" data-a="clear">Clear</button><span class="grow"></span><button class="btn" data-a="x">Close</button></div></div>`
+    : `<div class="card"><h3>Feedback</h3><div class="help" style="margin-bottom:8px">What’s broken, confusing, or what would you change? Type it or tap Dictate and just talk.</div><textarea id="fbText" placeholder="e.g. When I draw a screen it grabs the wrong player…"></textarea><div class="row" style="margin-top:8px"><button class="btn" data-a="mic">🎙 Dictate</button><span class="help" id="fbState"></span><span class="grow"></span><button class="btn" data-a="x">Cancel</button><button class="btn pri" data-a="send">Send</button></div></div>`;
+  document.body.appendChild(d);
+  let rec = null; const stopRec = () => { try { rec && rec.stop(); } catch (e) {} rec = null; const b = d.querySelector('[data-a=mic]'); if (b) b.textContent = '🎙 Dictate'; };
+  const close = () => { stopRec(); d.remove(); };
+  d.onclick = ev => {
+    if (ev.target === d) return close();
+    const a = ev.target.closest('button')?.dataset.a; if (!a) return;
+    if (a === 'x') close();
+    else if (a === 'send') { if (fbAdd($('#fbText').value)) { close(); toast('Thanks – saved. It goes to the developer with the next update.', 2600); } else toast('Type or say a little more first'); }
+    else if (a === 'copy') { const t = fbText(); (navigator.clipboard?.writeText(t) || Promise.reject()).then(() => toast('Copied all feedback')).catch(() => { const ta = document.createElement('textarea'); ta.value = t; d.querySelector('.card').appendChild(ta); ta.select(); toast('Select all and copy'); }); }
+    else if (a === 'clear') { if (confirm('Clear all saved feedback?')) { fbStore([]); close(); } }
+    else if (a === 'mic') {
+      if (rec) return stopRec();
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return toast('No dictation in this browser – type instead');
+      if (ai.live) aiListen();   // IQ's own mic steps aside
+      const ta = $('#fbText'), base = ta.value ? ta.value.trim() + ' ' : ''; let fin = '';
+      rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = true;
+      rec.onresult = e => { let inter = ''; fin = ''; for (let i = 0; i < e.results.length; i++) { if (e.results[i].isFinal) fin += e.results[i][0].transcript + ' '; else inter += e.results[i][0].transcript; } ta.value = base + fin + inter; };
+      rec.onerror = e => { if (/not-allowed/.test(e.error)) toast('Allow the microphone in the address bar first'); };
+      rec.onend = () => { if (rec) stopRec(); };
+      try { rec.start(); ev.target.closest('button').textContent = '⏹ Stop'; } catch (e) { stopRec(); }
+    }
+  };
+  if (!inbox) setTimeout(() => $('#fbText')?.focus(), 50);
+}
+$('#umFeedback').onclick = () => { $('#userMenu').style.display = 'none'; fbOpen(false); };
+$('#umInbox').onclick = () => { $('#userMenu').style.display = 'none'; fbOpen(true); };
 // Move plays between devices and accounts: a small file out, the same file in (test coach ⇄ real coach, laptop ⇄ Chromebook)
 $('#umExport').onclick = () => {
   $('#userMenu').style.display = 'none';
   const mine = plays.filter(q => !isSample(q)), out = mine.length ? mine : plays;
-  const blob = new Blob([JSON.stringify({ app: 'PlayIQ', v: 1, exported: new Date().toISOString(), plays: out })], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ app: 'PlayIQ', v: 1, exported: new Date().toISOString(), plays: out, feedback: fbLoad() })], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'playiq-plays-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   toast(`Exported ${out.length} play${out.length === 1 ? '' : 's'} – open the file on the other device with Import`);
 };
@@ -4440,7 +4521,7 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Auto-update: version.txt holds the newest build. A page left open on an older one reloads itself – at once if nobody is in
 // the middle of something, otherwise as soon as they finish (or come back to the tab).
-const BUILD = '2026-12-11f';
+const BUILD = '2026-12-12a';
 { let newer = false;
   const busyNow = () => !!game || mode === 'run' || mode === 'countdown' || ai.busy || ai.live || (ed && uiMode === 'coach' && coachTab === 'draw') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || !!document.querySelector('.modal.show,.modal[open]');
   const go = () => { if (!newer || busyNow()) return; try { sessionStorage.setItem('piq_updated', '1'); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
@@ -4451,12 +4532,16 @@ const BUILD = '2026-12-11f';
 }
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-11f';
+const NOTES_V = '2026-12-12a';
 const PATCH_NOTES = [
   { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
     ['🏀', '<b>Smoother ball, smoother app.</b> The ball no longer trails the hand or pops when it is caught, and the court now does less work each frame so it runs better on slower laptops.'],
     ['✨', '<b>IQ moved.</b> The orb sits bottom-centre with new colours and orbit rings, and its words flow in one at a time.'],
     ['🐊', '<b>Meet Navi.</b> IQ has a mascot: a hand-painted little Navigators gator standing beside the mic. He cups his hand to his head when he’s listening, rubs his chin when he’s thinking, moves his mouth when IQ talks, and jumps when it’s done. He acts out the words as they’re said (a pass, a shot, a screen, a cut, pointing left or right, holding up the player’s number), gets out his whistle, pointer and clipboard when Coach is teaching, and blinks, looks around, waves and dribbles while he waits.'],
+    ['⚡', '<b>Say it and it’s drawn.</b> In the play editor, plain talk is now carried out instantly: “5 screens for 2 and 2 curls to the elbow, then 1 passes to 2, then 2 shoots.” IQ knows the timing by itself – the screener gets there first and the cutter leaves after – or say “5 goes first”, “at the same time”, “make this step three seconds”.'],
+    ['🧱', '<b>Still screens and the right route.</b> “4 sets a screen right there for 3” keeps him where he stands; “5 screens at the left elbow for 3” puts the screen on the spot. Curls wrap over the top of the screener, fades drift behind it, backdoors and V-cuts take their real shape.'],
+    ['📷', '<b>Plays from a picture or a video.</b> In the editor, “From a picture or video” reads a 2D diagram, a whiteboard photo, screenshots, or a video file and builds the play for you to check and save. (YouTube links can’t be opened directly – screenshot each step.)'],
+    ['💬', '<b>Feedback button.</b> In your account menu: type or dictate what’s broken or what you’d change. Or just say “IQ, feedback: …”.'],
     ['🗣️', '<b>IQ understands a lot more of what you say.</b> “Pause it right there”, “keep going”, “speed it up” (one notch at a time), “top view”, “next play”, “open Houston at game speed”, “explain this step”, “explain the play”, “what does the 5 do here?”, “who sets the screen?”, “who shoots?” – all answered on the spot, out loud. “Next” and “back” now move one step even if the last one is still running.'],
     ['👂', '<b>Fewer repeats.</b> If the browser cuts the mic off in the middle of a sentence, IQ keeps what it heard and acts on it. It also stops waiting on a slow browser and goes as soon as you stop talking, and it only closes its ears while it is actually speaking.'],
     ['✏️', '<b>Drawing plays got easier.</b> In the editor, just <b>tap a player</b> and pick what he does from a list: draw his move, screen for a teammate (he screens right where he stands if he’s already beside him), pass, shoot, or undo. No more grabbing the wrong player – pick him first and the pen is his. Tool buttons now work for one line and go back to Smart drawing, and the wrong button still does what you meant.'],
@@ -4771,6 +4856,26 @@ function aiState() {
     savedPlays: plays.map(q => q.name), playersByPosition: names, playing, speed: (PACES.find(z => Math.abs(z.v - pace) < .01) || {}).name || pace, view: view2d ? '2d' : '3d',
   };
 }
+// the route a cut takes when nobody drew it: around the screener the right way, or the shape the coach named
+function cutVia(n, A, B, end, style) {
+  const from = A.pos[n], U = (p, q) => { const d = dist(p, q) || 1; return [(q[0] - p[0]) / d, (q[1] - p[1]) / d]; }, at = (p, u, k, v, j) => clampCourt([p[0] + u[0] * k + (v ? v[0] * j : 0), p[1] + u[1] * k + (v ? v[1] * j : 0)]);
+  if (dist(from, end) < 4) return [];
+  if (/back ?door|back ?cut/.test(style)) return [at(from, U(from, A.pos[A.ball]), 3.5)];          // a step toward the ball, then behind him
+  if (/v ?cut/.test(style)) return [at(from, U(from, RIM2), 6)];                                    // toward the basket, then pop out
+  const sc = B.screens.find(z => z[1] === n && z[2] !== 'ghost') || A.screens.find(z => z[1] === n && z[2] !== 'ghost' && dist(A.pos[z[0]], B.pos[z[0]]) < .5);
+  if (sc) {
+    const sp = B.pos[sc[0]], u = U(from, sp), pr = [-u[1], u[0]], dEnd = (end[0] - sp[0]) * pr[0] + (end[1] - sp[1]) * pr[1], dRim = (RIM2[0] - sp[0]) * pr[0] + (RIM2[1] - sp[1]) * pr[1];
+    if (/curl/.test(style)) { const sd = Math.abs(dEnd) > 1.5 ? -Math.sign(dEnd) : -(Math.sign(dRim) || 1); return [at(sp, pr, 2.6 * sd), at(sp, u, 2.8, pr, -.4 * sd)]; }   // over the top of the screener, then turn the corner tight
+    if (/fade|flare/.test(style)) { const sd = Math.sign(dRim) || 1; return [at(sp, pr, -2.8 * sd, u, -1)]; }                                      // away from the rim side, behind the screen
+    if (dist(from, sp) > 3 && dist(sp, end) > 3) return [at(sp, pr, 2.4 * (Math.sign(dEnd) || 1))];                                              // rub off his shoulder
+    return [];
+  }
+  if (/curl|fade|flare|banana/.test(style)) {   // no screen: bend the run toward the rim (curl) or away from it (fade, flare, banana)
+    const mid = [(from[0] + end[0]) / 2, (from[1] + end[1]) / 2], u = U(from, end), pr = [-u[1], u[0]], toRim = Math.sign((RIM2[0] - mid[0]) * pr[0] + (RIM2[1] - mid[1]) * pr[1]) || 1;
+    return [at(mid, pr, dist(from, end) * .2 * (/curl/.test(style) ? toRim : -toRim))];
+  }
+  return [];
+}
 // one action -> what happened (string) or throws with the reason
 function aiDo(a) {
   const EDIT = ['cut', 'dribble', 'pass', 'screen', 'ghost', 'shot', 'place', 'nudge', 'set_ball', 'next_step', 'goto_step', 'undo', 'clear_step', 'erase', 'delete_step', 'set_duration', 'describe', 'new_play', 'rename_play', 'template', 'save_play'];
@@ -4781,7 +4886,8 @@ function aiDo(a) {
   switch (a.op) {
     case 'cut': case 'dribble': {
       const [A, B] = step(), n = a.player ?? (a.op === 'dribble' ? B.ball : need(null, 'Which player?')), end = need(aiPt(a), `Where should ${n} go?`), holder = B.ball === n;
-      const via = (a.via || []).map(v => clampCourt([+v.x, +v.y])), sm = [A.pos[n], ...via, end];
+      let via = (a.via || []).map(v => clampCourt([+v.x, +v.y])); if (!via.length && !holder) via = cutVia(n, A, B, end, String(a.text || '').toLowerCase());
+      const sm = [A.pos[n], ...via, end];
       return act({ n, holder, sm, kind: holder ? 'dribble' : 'cut' }, end);
     }
     case 'pass': { const [A, B] = step(), n = B.ball, t = need(a.target, 'Pass to who?'); if (t === n) throw new Error(`${n} already has the ball`); return act({ n, holder: true, sm: [B.pos[n], B.pos[t]], kind: 'pass', mate: t }, B.pos[t]); }
@@ -4790,7 +4896,15 @@ function aiDo(a) {
       const [A, B] = step(), n = need(a.player, 'Who sets the screen?'), t = need(a.target, 'Who is the screen for?');
       if (n === t) throw new Error('A player can’t screen for himself'); if (B.ball === n) throw new Error(`${n} has the ball – he can’t screen`);
       const mp = B.screens.some(z => z[0] === t) ? B.pos[t] : A.pos[t], from = A.pos[n], d = dist(from, mp) || 1, at = [mp[0] + (from[0] - mp[0]) / d * 2.6, mp[1] + (from[1] - mp[1]) / d * 2.6];
-      if (a.op === 'screen') return act({ n, holder: false, sm: [from, at, mp], kind: 'screen', mate: t }, mp);
+      if (a.op === 'screen') {
+        const q = aiPt(a), still = /still|place|stay|there|stand/i.test(String(a.text || '')) || (!q && dist(B.pos[n], mp) <= 4.5);
+        if (q || still) {   // he screens right where he stands (or at the spot named) and the cutter comes to him
+          B.pos[n] = q ? q : still && /still|place|stay|there|stand/i.test(String(a.text || '')) ? [...A.pos[n]] : B.pos[n]; if (B.via) { delete B.via[n]; if (!Object.keys(B.via).length) delete B.via; }
+          B.screens = B.screens.filter(z => z[0] !== n); B.screens.push([n, t]); delete B.tmSet; edAutoStep(edSel); edChanged();
+          return q ? `${n} screens for ${t} at the ${String(spotName(q)).replace(/^the /, '')}` : `${n} screens for ${t} right where he is`;
+        }
+        delete B.tmSet; return act({ n, holder: false, sm: [from, at, mp], kind: 'screen', mate: t }, mp);
+      }
       const end = aiPt(a) || mp; return act({ n, holder: false, sm: [from, at, end], kind: 'ghost', mate: t, at }, end);
     }
     case 'nudge': {
@@ -5003,6 +5117,97 @@ function aiLocal(text, dry) {
   orb.flash(fail ? 'error' : 'done', 600);
   { const line = fail || (!pause && paceSay) || (pause ? 'Paused.' : (replay || ended) ? (slow ? 'Replaying in slow motion.' : norm ? 'Replaying at normal speed.' : 'From the top.') : slow ? 'Slow motion.' : 'Normal speed.'); aiMsg('a', fail ? `<span class="bad">${escapeHtml(fail)}</span>` : line); aiSay(line); }
   return true;
+}
+// ---- Spoken edits, carried out right here: "5 screens for 2 and 2 curls to the right wing, then 1 passes to 2" ----
+const ED_DEST = / (?:to|into|in|at|toward|towards|on|for) (?:the |that )?(?:(left|right|strong ?side|weak ?side|ball ?side|opposite|far|near|same) )?(short corner|dunker|corner|wing|elbow|block|slot|high post|nail|top|rim|basket|hoop|cup|paint|lane|post) /;
+function edSpotFor(n, m) {
+  const ph = ed.phases[edSel], cur = ph.pos[n], bx = ph.pos[ph.ball][0], spot = (DEST.find(d => d[0] === m[2]) || [])[1], sd = m[1] || '';
+  if (!spot) return null; if (spot === 'rim') return 'the rim'; if (spot === 'top of the key' || spot === 'high post') return spot;
+  const side = /left/.test(sd) ? 'left' : /right/.test(sd) ? 'right' : /strong|ball/.test(sd) ? (bx >= 0 ? 'right' : 'left') : /weak|opposite|far/.test(sd) ? (bx >= 0 ? 'left' : 'right') : cur[0] > 1 ? 'right' : cur[0] < -1 ? 'left' : bx >= 0 ? 'left' : 'right';
+  const name = side + ' ' + (spot === 'dunker' ? 'dunker spot' : spot); return SPOTS.some(z => z[0] === name) ? name : null;
+}
+function edClause(c, st) {   // one thing one player does -> actions, or null when it needs IQ's brain
+  c = ' ' + c.trim() + ' ';
+  const ps = [...c.matchAll(/ p([1-5])(?= )/g)].map(m => +m[1]), ball = ed.phases[edSel].ball, pron = / (he|him|his) /.test(c);
+  let n = ps[0] || (pron ? st.last : 0); const acts = [];
+  const when = / (first|early) /.test(c) ? 'first' : / (a beat (later|after|behind)|right after|just after|after (him|that|p[1-5])|late|later|behind (him|p[1-5])|waits?|delays?) /.test(c) ? 'after' : / (same time|together) /.test(c) ? 'together' : '';
+  const dm = c.match(ED_DEST), offScr = / off (of )?(the |a |that |his |it )?(screen|pick|it )?/.test(c) && / off /.test(c);
+  const isScr = / (screens?|picks?|pin ?downs?|pins? down|sets? (a |the |that |an? )?(\w+ )?(screen|pick)) /.test(c) && !offScr;
+  if (isScr) {
+    if (/ (rolls?|pops?|slips?|dives?|re ?screens?) /.test(c)) return null;
+    const t = ps.find(x => x !== n) || (/ (ball ?screen|on the ball|for the ball) /.test(c) ? ball : pron && ps.length ? st.last : 0);
+    if (!n || !t || n === t) return null;
+    const still = / (right there|in place|where he is|where he's at|stays? (there|put|home)|still|stationary|without moving|standing|from there|doesn'?t move|not moving|stands?) /.test(c);
+    const spot = dm && !/ for /.test(dm[0]) ? edSpotFor(n, dm) : null;
+    acts.push({ op: 'screen', player: n, target: t, text: still ? 'still' : null, spot });
+  } else if (/ (pass(es)?|swings?|reverses?|hits?|kicks?|throws?|feeds?|lobs?|finds?|hands? (it )?off|gives? (it|the ball)|skips?|ball goes) /.test(c)) {
+    const t = ps.length > 1 ? ps[ps.length - 1] : ps[0]; if (!t) return null;
+    if (ps.length > 1 && ps[0] !== ball) return null;
+    if (t === ball) return null;
+    acts.push({ op: 'pass', target: t }); n = t;
+  } else if (/ (shoots?|shot|lay ?up|lays it (in|up)|dunks?|finish(es)?|scores?|pulls? up|jumper|lets it fly) /.test(c)) {
+    if (n && n !== ball) return null;
+    acts.push({ op: 'shot', text: / dunks? /.test(c) ? 'dunk' : / (lay ?up|lays it) /.test(c) ? 'layup' : null });
+  } else if (n && / (stays?|holds?|doesn'?t move|stands? still) /.test(c)) { st.last = n; return []; }
+  else if (n && when && !dm && / (goes|go|moves?|leaves?|starts?|is|waits?|delays?) /.test(c)) { /* only when he moves: handled below */ }
+  else if (n && / (cuts?|curls?|pops?|flash(es)?|dives?|rolls?|slips?|fades?|flares?|back ?doors?|back ?cuts?|v ?cuts?|comes?|coming|goes|go|runs?|moves?|fills?|lifts?|spaces?|relocates?|sprints?|clears?|drives?|dribbles?|attacks?|brings?|spots? up|slides?|drifts?|steps? out|replaces?|rotates?|ducks? in|posts? up) /.test(c)) {
+    const holder = n === ball, onBall = / (drives?|dribbles?|attacks?|brings?) /.test(c);
+    if (holder && !onBall && !/ (goes|go|comes?|moves?) /.test(c)) return null; if (!holder && onBall) return null;
+    let spot = dm ? edSpotFor(n, dm) : null;
+    if (!spot && (/ (dives?|rolls?|slips?|back ?doors?|back ?cuts?|basket cuts?|rim cuts?) /.test(c) || (onBall && !/ (baseline|middle|left|right|at p) /.test(c)))) spot = 'the rim';
+    if (!spot) return null;
+    const style = / curls? /.test(c) ? 'curl' : / (fades?|flares?) /.test(c) ? 'fade' : / back ?(doors?|cuts?) /.test(c) ? 'backdoor' : / v ?cuts? /.test(c) ? 'vcut' : null;
+    acts.push({ op: holder ? 'dribble' : 'cut', player: n, spot, text: style });
+  } else if (!(n && when)) return null;
+  if (n && when && acts.every(z => z.op !== 'pass' && z.op !== 'shot' && z.op !== 'erase')) acts.push({ op: 'timing', player: n, text: when });
+  st.last = n || st.last;
+  return acts;
+}
+function aiEditLocal(text) {
+  if (!(ed && uiMode === 'coach' && coachTab === 'draw')) return false;
+  const I = aiIntent(text); if (I.question || (I.second && I.teach >= 2)) return false;
+  let t = teachNorm(text.replace(IQ_NAME, ' '));
+  t = t.replace(/ (to|for|on|off|hits?|finds?|feeds?|and|then|while|as|have|has|let|make|,) (?:the )?(one|two|three|four|five|[1-5])(?= )/g, (m, w, a) => ` ${w} p${NUMW[a] || +a}`);
+  t = t.replace(/^ (?:(?:ok|okay|alright|so|now|please|can you|could you|lets|let's|have|make|i want|i need|we want|hey) )*(?:the )?(one|two|three|four|five|[1-5]) /, (m, a) => ` p${NUMW[a] || +a} `);
+  t = t.replace(/^ (?:(?:ok|okay|alright|so|please|can you|could you|lets|let's|i want|i need|we want|hey|have|make|let) )+/, ' ');
+  t = t.replace(/ step#(\d) (seconds?) /, ' step $1 $2 ');
+  if (t.trim().split(' ').length > 44 || !/ p[1-5] | step|second/.test(t)) return false;
+  if (/ (instead|mirror|flip|other side|same thing|swap|switch|rename|save|new play|template|horns|spain|floppy|flex|zipper|stagger|iverson|everybody|everyone|all five|whoever|if|unless|or|not|don't|why|what) /.test(t)) return false;
+  const snap = JSON.stringify(ed), sel = edSel, done = [];
+  const back = () => { ed = JSON.parse(snap); edSel = Math.min(sel, ed.phases.length - 1); edLast = JSON.stringify(ed); edRender(); edPreview(); };
+  const run = a => done.push(aiDo(a));
+  const finish = () => {
+    const undo = () => { back(); toast('Put it back the way it was'); }; ai.lastUndo = undo; ai.editAt = Date.now();
+    const say = done.filter(x => !/^Step \d+$/.test(x)).slice(-3).join('. ').replace(/✓ /g, '') || done[done.length - 1] || 'Done';
+    orb.flash('done', 700);
+    const el = aiMsg('a', escapeHtml(say + '.') + (done.length > 1 ? `<ul class="steps">${done.slice(0, 6).map((x, i) => `<li style="animation-delay:${i * 90}ms">${escapeHtml(x)}</li>`).join('')}</ul>` : '') + '<button class="undoB">Undo</button>');
+    el.querySelector('.undoB').onclick = e => { e.preventDefault(); undo(); if (ai.lastUndo === undo) ai.lastUndo = null; e.target.disabled = true; e.target.textContent = 'Undone'; };
+    aiSay(say + '.'); return true;
+  };
+  try {
+    // one-line housekeeping
+    const sec = t.match(/ (half a|one|two|three|four|five|six|[1-9]|10) (?:and a half )?seconds? /);
+    if (sec && / (step|it|this|that|take|takes|last|lasts|make) /.test(t) && !/ p[1-5] /.test(t)) { run({ op: 'set_duration', n: (sec[1] === 'half a' ? .5 : NUMW[sec[1]] || { six: 6 }[sec[1]] || +sec[1]) + (/ and a half /.test(t) ? .5 : 0) }); return finish(); }
+    if (/ (slow|speed) (this|that|the) (step|part) (down|up) | (make|have) (this|that|the) (step|part) (slower|faster|quicker|longer|shorter) | (this|that|the) (step|part) (is |should be |needs to be )?(a little |a bit |much )?(slower|faster|quicker|longer|shorter) /.test(t) && edSel) { const up = / (speed|faster|quicker|shorter) /.test(t); run({ op: 'set_duration', n: +(ed.phases[edSel].dur * (up ? .7 : 1.4)).toFixed(1) }); return finish(); }
+    if (/^ (delete|remove|get rid of|take out) (this|that|the|the last) step $/.test(t)) { run({ op: 'delete_step' }); return finish(); }
+    if (/^ (clear|wipe|redo|start over on|reset) (this|that|the) step $/.test(t)) { run({ op: 'clear_step' }); return finish(); }
+    const gs = t.match(/^ (?:go |back |jump |go back )?(?:to )?(?:step#(\d)|the (setup|start|beginning)) $/); if (gs) { run({ op: 'goto_step', n: gs[1] ? +gs[1] : 0 }); return finish(); }
+    if (!/ p[1-5] /.test(t)) return false;
+    // "then 2 comes off it" belongs to the same step as the screen
+    t = t.replace(/ (?:and )?then (p[1-5] (?:\w+ ){0,3}?off )/g, ' and $1');
+    const lead = /^ (?:and )?(?:then|next|after that) /.test(t);
+    const groups = t.split(/ (?:, )?(?:and then|then|after that|next step|next|and now) (?:, )?/).map(g => g.trim()).filter(Boolean);
+    const stepEmpty = () => { if (!edSel) return false; const a = ed.phases[edSel - 1], b = ed.phases[edSel]; return a.ball === b.ball && !b.shot && !b.screens.length && [1, 2, 3, 4, 5].every(n => dist(a.pos[n], b.pos[n]) < .1); };
+    const st = { last: 0 }; let any = false;
+    for (let gi = 0; gi < groups.length; gi++) {
+      if ((gi > 0 || lead) && edSel && !stepEmpty()) run({ op: 'next_step' });
+      const cl = (' ' + groups[gi] + ' ').replace(/^ (?:as|while|when|and|now) /, ' ').split(/ (?:,|and|while|as|plus|at the same time) (?=(?:the |have )?p[1-5] )/).map(z => z.replace(/^ ?,? ?/, '').trim()).filter(Boolean);
+      for (const c of cl) { const acts = edClause(c, st); if (!acts) { back(); return false; } for (const a of acts) run(a); any = any || acts.length > 0; }
+      if (/ (at the same time|same time|together|all at once) /.test(' ' + groups[gi] + ' ') && edSel) { const b = ed.phases[edSel]; b.tmSet = true; delete b.tm; edAutoStep(edSel); edChanged(); }
+    }
+    if (!any) { back(); return false; }
+    return finish();
+  } catch (e) { back(); return false; }   // anything it isn't sure of goes to IQ
 }
 // ---- Is Coach talking to IQ, or to his players? ----
 // ---- Teach mode: work out exactly what Coach means, without sending anything to the server ----
@@ -5264,7 +5469,7 @@ const CHATTER_KEEP = /\b(no|nope|not that|wrong|cancel|never ?mind|mic|that's al
 function aiQueue(text) {
   ai.heardAt = Date.now();
   const answering = ai.asked && Date.now() - ai.asked < 45000;
-  if (!ai.busy && !answering && !CHATTER_KEEP.test(text) && !playNamed(text) && !/^\W*back\W*$/i.test(text) && !/\b(next|go back|back one|back a step|step back|previous|continue|keep going|speed|explain|resume|unpause|carry on|view|2d|3d|two d|three d|whiteboard|overhead|top down|freeze|hold up|hold it|break (it|that) down|walk (me|us) through|describe)\b/i.test(text)) { $('#aiHear').textContent = ''; return; }   // gym talk that isn't about the play: let it go by
+  if (!ai.busy && !answering && !CHATTER_KEEP.test(text) && !playNamed(text) && !/^\W*back\W*$/i.test(text) && !/\b(next|go back|back one|back a step|step back|previous|continue|keep going|speed|explain|resume|unpause|carry on|view|2d|3d|two d|three d|whiteboard|overhead|top down|freeze|hold up|hold it|break (it|that) down|walk (me|us) through|describe|feedback|bug)\b/i.test(text)) { $('#aiHear').textContent = ''; return; }   // gym talk that isn't about the play: let it go by
   if (ai.busy && /^(cancel|never ?mind|stop|forget it|scratch that)[.!]?$/i.test(text.trim())) { ai.q.length = 0; ai.abort?.abort(); return; }
   if (ai.busy) { if (ai.q.length < 4) ai.q.push(text); } else aiAsk(text, true);
 }
@@ -5275,7 +5480,11 @@ async function aiAsk(text, voiced) {
   $('#aiText').value = ''; $('#aiHear').textContent = ''; $('#aiLog .hint')?.remove();
   aiMsg('u', escapeHtml(text));
   const answering = ai.asked && Date.now() - ai.asked < 45000; ai.asked = 0;
-  if ((!answering && aiPlayCmd(text)) || aiQuick(text) || (!answering && (aiOpenLocal(text) || aiLocal(text) || aiTeach(text)))) return;
+  { const fm = text.match(/^(?:hey |ok |okay )?(?:i\.?q\.?,? )?(?:(?:send|leave|give|i have|here's|heres|some) )?(?:a |some )?(?:feedback|bug report|report a bug|suggestion|note for the developer)\b[\s:,.\-–]*(.*)$/i);
+    if (fm) { if (fm[1].trim().length >= 8 && fbAdd(fm[1])) { const say = 'Thanks. I saved that for the developer.'; orb.flash('done', 700); aiMsg('a', say); aiSay(say); } else { fbOpen(false); aiMsg('a', 'Type it here, or tap Dictate and tell me.'); } return; }
+    if (/youtu\.?be|youtube/i.test(text)) { const say = 'I can’t open YouTube links. Pause the video on each step, take a screenshot, then use “From a picture or video” in the play editor and pick the screenshots in order.'; aiMsg('a', say); aiSay(say); return; } }
+  const withImg = !!ai.images;
+  if (!withImg) if ((!answering && aiPlayCmd(text)) || aiQuick(text) || (!answering && (aiEditLocal(text) || aiOpenLocal(text) || aiLocal(text) || aiTeach(text)))) return;
   if (voiced && !answering && !aiWants(text)) { const lastU = [...$$('#aiLog .u')].pop(); if (lastU) lastU.hidden = true; $('#aiHear').textContent = 'Heard you – say “IQ, …” if that was for me'; clearTimeout(ai.hintT); ai.hintT = setTimeout(() => { if (/^Heard you/.test($('#aiHear').textContent)) $('#aiHear').textContent = ''; }, 3500); return; }   // not for IQ: let it go by, nothing sent, nothing spent
   if (!ASSIST_URL) { aiMsg('a', 'The assistant isn’t connected yet – its server still needs to be set up.'); return; }
   ai.busy = true; orb.set('thinking'); [...$('#aiLog').children].slice(0, -3).forEach(x => x.remove()); const wait = aiMsg('a', '<span class="think">Thinking…</span>');
@@ -5285,6 +5494,7 @@ async function aiAsk(text, voiced) {
     const body = { text: msg, fast, state: { ...aiState(), replyRules: RULES }, history: ai.history.slice(-8) }, dev = me?.dev && localStorage.getItem('piq_dev_key');
     if (me?.dev && !dev) throw new Error('IQ needs your dev code. Sign out, open Developer login again and type it in.');
     if (dev) body.devKey = dev; else if (cloud.auth?.currentUser) body.idToken = await cloud.auth.currentUser.getIdToken();
+    if (ai.images) { body.images = ai.images; body.fast = false; }
     ai.abort = new AbortController();
     const r = await fetch(ASSIST_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: ai.abort.signal });
     const j = await r.json().catch(() => ({}));
@@ -5292,7 +5502,7 @@ async function aiAsk(text, voiced) {
     return j;
   };
   try {
-    let j = await call(text, text.length <= 90 && !big.test(text));
+    let j = await call(text, !withImg && text.length <= 90 && !big.test(text)); ai.images = null;
     let res = aiRun(j.actions); const undos = [res.undo], done = [...res.done];
     ai.history.push({ role: 'user', content: text }, { role: 'assistant', content: (j.say || '') + aiReport(res) });
     if (res.failed.length) {   // it didn't all work – tell IQ exactly what happened and let it finish the job with the play as it stands now
@@ -5872,7 +6082,7 @@ setTimeout(maybeDimHint, 1500);
 setQualMode(qualMode);
 try { renderer.compile(scene, camera); } catch (e) {}
 frame();
-window.__piq = { set playing(v) { playing = !!v; }, edMenu, edWhen, tmU, get plays() { return plays; }, aiPlayCmd, explainStep, get pace() { return pace; }, get slow() { return slowMo; }, get playing() { return playing; }, playNamed, aiOpenLocal, sayTone, aiSay, voice, speakable, speakChunks, teachParse, teachFind, aiIntent, aiWants, get play() { return play; }, renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
+window.__piq = { aiEditLocal, edClause, cutVia, aiDo, shrinkImg, fbLoad, fbOpen, get ai() { return ai; }, get edSel() { return edSel; }, set playing(v) { playing = !!v; }, edMenu, edWhen, tmU, get plays() { return plays; }, aiPlayCmd, explainStep, get pace() { return pace; }, get slow() { return slowMo; }, get playing() { return playing; }, playNamed, aiOpenLocal, sayTone, aiSay, voice, speakable, speakChunks, teachParse, teachFind, aiIntent, aiWants, get play() { return play; }, renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
 </script>
 </body>
 </html>

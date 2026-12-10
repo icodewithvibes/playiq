@@ -27,7 +27,7 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
 
-  const { idToken, devKey, text, state, history, fast } = req.body || {};
+  const { idToken, devKey, text, state, history, fast, images } = req.body || {};
   let uid = null;
   if (devKey && process.env.PLAYIQ_DEV_KEY && devKey === process.env.PLAYIQ_DEV_KEY) uid = 'dev';
   else if (typeof idToken === 'string') uid = await coachUid(idToken).catch(() => null);
@@ -43,14 +43,18 @@ export default async function handler(req, res) {
   if (stateStr.length > 60000) return res.status(400).json({ error: 'Play is too large.' });
   const past = (Array.isArray(history) ? history : []).slice(-8).filter(m => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string').map(m => ({ role: m.role, content: m.content.slice(0, 3000) }));
   while (past.length && past[0].role !== 'user') past.shift();
+  // pictures of a play (a diagram, a whiteboard, frames of a video): JPEG, base64, at most 8
+  const pics = (Array.isArray(images) ? images : []).filter(d => typeof d === 'string' && d.length > 200 && d.length < 900000 && /^[A-Za-z0-9+/=]+$/.test(d)).slice(0, 8);
+  if (pics.reduce((n, d) => n + d.length, 0) > 3600000) return res.status(400).json({ error: 'Those pictures are too large – use fewer or smaller ones.' });
 
   try {
     client = client || new Anthropic();
     const system = [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }];
-    const messages = [...past, { role: 'user', content: `APP STATE:\n${stateStr}\n\nCOACH SAID:\n${text.trim()}` }];
+    const ask = `APP STATE:\n${stateStr}\n\nCOACH SAID:\n${text.trim()}`;
+    const messages = [...past, { role: 'user', content: pics.length ? [...pics.map(data => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } })), { type: 'text', text: ask }] : ask }];
     const format = { type: 'json_schema', schema: ACTION_SCHEMA };
     let response = null;
-    if (fast === true) {   // a short spoken command: answer with the quickest model, fall through to the big one if it can't
+    if (fast === true && !pics.length) {   // a short spoken command: answer with the quickest model, fall through to the big one if it can't
       try {
         const quick = await client.messages.create({ model: 'claude-haiku-5-5', max_tokens: 3000, system, messages, output_config: { format } });
         const t = quick.content.find(b => b.type === 'text');
@@ -59,11 +63,11 @@ export default async function handler(req, res) {
     }
     response = response || await client.beta.messages.create({
       model: 'claude-opus-5-5',
-      max_tokens: 8000,
+      max_tokens: pics.length ? 14000 : 8000,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
       system,
-      output_config: { effort: text.length > 160 ? 'medium' : 'low', format },
+      output_config: { effort: pics.length ? 'high' : text.length > 160 ? 'medium' : 'low', format },
       messages,
     });
     if (response.stop_reason === 'refusal') return res.status(200).json({ say: 'I can’t help with that one.', actions: [] });
