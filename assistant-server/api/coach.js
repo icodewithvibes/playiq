@@ -3,7 +3,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { SYSTEM, ACTION_SCHEMA } from '../knowledge.js';
 
-const client = new Anthropic();
+let client = null;
 const FB_KEY = 'AIzaSyA2yViQ8geJc25CHIGGl2iHpzcESZXUxfw';   // public Firebase web key (same one the app ships)
 const PROJECT = 'playiq-salem';
 const ORIGINS = ['https://icodewithvibes.github.io', 'http://localhost:8765'];
@@ -32,6 +32,7 @@ export default async function handler(req, res) {
   if (devKey && process.env.PLAYIQ_DEV_KEY && devKey === process.env.PLAYIQ_DEV_KEY) uid = 'dev';
   else if (typeof idToken === 'string') uid = await coachUid(idToken).catch(() => null);
   if (!uid) return res.status(403).json({ error: 'Sign in as the coach to use the assistant.' });
+  if (!process.env.ANTHROPIC_API_KEY) return res.status(500).json({ error: 'The assistant has no API key yet. Add ANTHROPIC_API_KEY in Vercel, then redeploy.' });
 
   const now = Date.now(), mine = (hits.get(uid) || []).filter(t => now - t < 60000);
   if (mine.length >= 20) return res.status(429).json({ error: 'Slow down a little – try again in a minute.' });
@@ -44,6 +45,7 @@ export default async function handler(req, res) {
   while (past.length && past[0].role !== 'user') past.shift();
 
   try {
+    client = client || new Anthropic();
     const response = await client.beta.messages.create({
       model: 'claude-opus-5-5',
       max_tokens: 8000,

@@ -3632,7 +3632,7 @@ const PATCH_NOTES = [
 // The Anthropic key is never in this page: requests go to our own small server (assistant-server/), which
 // checks the caller is the signed-in coach. Everything Claude can do in the app is one of the ops below.
 // ---------------------------------------------------------------------------
-const ASSIST_URL = localStorage.getItem('piq_assist_url') || '';   // set after the server is deployed
+const ASSIST_URL = localStorage.getItem('piq_assist_url') || 'https://playiq-assistant.vercel.app/api/coach';   // our relay on Vercel – it holds the Anthropic key
 const ai = { busy: false, history: [], rec: null };
 const aiSpot = name => { const q = SPOTS.find(z => z[0] === name); return q ? [q[1], q[2]] : null; };
 const aiPt = a => (a.spot && aiSpot(a.spot)) || (a.x != null && a.y != null ? r05(clampCourt([+a.x, +a.y])) : null);
