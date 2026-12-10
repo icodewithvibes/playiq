@@ -521,10 +521,10 @@
   /* play bar: floating glass capsule */
   #bar{left:50%;right:auto;transform:translateX(-50%);width:min(760px,calc(100% - 24px));bottom:12px;padding:8px 12px;gap:6px;border-radius:22px;background:linear-gradient(180deg,rgba(16,26,23,.62),rgba(6,10,9,.72));backdrop-filter:blur(24px) saturate(1.6) brightness(.8);border:1px solid var(--gb);box-shadow:var(--gs)}
   .seg{border-radius:999px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1)}.seg button{border-radius:999px}
-  /* Coach AI: small glass dock */
-  #aiFab{right:16px;bottom:104px;padding:9px 15px 9px 11px;gap:7px;border:1px solid rgba(255,255,255,.3);background:linear-gradient(180deg,rgba(40,170,134,.82),rgba(14,92,72,.8));backdrop-filter:blur(18px) saturate(1.6);box-shadow:var(--gs),0 0 26px rgba(63,208,166,.35);font-size:13px}
-  #aiFab .ic{width:17px;height:17px}
-  #aiPanel{right:14px;bottom:104px;width:min(318px,calc(100vw - 20px));max-height:min(320px,calc(100dvh - 180px));border-radius:22px;background:linear-gradient(180deg,rgba(20,30,27,.72),rgba(8,13,12,.78));backdrop-filter:blur(28px) saturate(1.8);border:1px solid var(--gb);box-shadow:var(--gs),0 24px 60px rgba(0,0,0,.5);overflow:hidden}
+  /* IQ: small glass dock */
+  #aiFab{right:16px;bottom:104px;padding:8px 13px 8px 10px;gap:5px;font-family:var(--jersey);letter-spacing:1px;border:1px solid rgba(255,255,255,.3);background:linear-gradient(180deg,rgba(40,170,134,.82),rgba(14,92,72,.8));backdrop-filter:blur(18px) saturate(1.6);box-shadow:var(--gs),0 0 26px rgba(63,208,166,.35);font-size:13px}
+  #aiFab .ic{width:15px;height:15px;fill:currentColor}.aiHead .ic{fill:currentColor;color:var(--acc2)}.aiHead b{font-family:var(--jersey);font-weight:400;letter-spacing:1px}
+  #aiPanel{right:14px;bottom:104px;width:min(290px,calc(100vw - 20px));max-height:min(320px,calc(100dvh - 180px));border-radius:22px;background:linear-gradient(180deg,rgba(20,30,27,.72),rgba(8,13,12,.78));backdrop-filter:blur(28px) saturate(1.8);border:1px solid var(--gb);box-shadow:var(--gs),0 24px 60px rgba(0,0,0,.5);overflow:hidden}
   .aiHead{padding:7px 8px 6px 12px;border-bottom:1px solid rgba(255,255,255,.08);font-size:12.5px;gap:6px}
   .aiHead b{display:flex;align-items:center;gap:6px}.aiHead small{display:none}
   .aiHead .ck{font-size:11px;color:var(--mute)}.aiHead .iconbtn{width:26px;height:26px;box-shadow:none}
@@ -556,7 +556,7 @@
   .authcard,#modalCard,#tourBox{background:linear-gradient(180deg,rgba(26,38,34,.78),rgba(9,14,13,.84));backdrop-filter:blur(30px) saturate(1.7);border:1px solid var(--gb);box-shadow:var(--gs),0 30px 80px rgba(0,0,0,.6)}
   #toast{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(225,245,238,.86));backdrop-filter:blur(14px);border-radius:999px}
   @media (max-width:1050px){#body{grid-template-columns:250px 1fr}}
-  @media (max-width:760px){#body{grid-template-columns:1fr}body.sideOff #body{grid-template-columns:1fr}body.sideOff aside{opacity:1;pointer-events:auto;padding:12px 11px}#sideTog{display:none}#bar{left:6px;right:6px;transform:none;width:auto;bottom:6px}#bar>div{flex-wrap:wrap;row-gap:6px}#aiPanel{left:auto;right:6px;bottom:112px;width:min(318px,calc(100vw - 12px))}#aiFab{bottom:118px}#aiFab span{display:none}}
+  @media (max-width:760px){#body{grid-template-columns:1fr}body.sideOff #body{grid-template-columns:1fr}body.sideOff aside{opacity:1;pointer-events:auto;padding:12px 11px}#sideTog{display:none}#shell{grid-template-columns:minmax(0,1fr)}header{min-width:0}.userchip>span:not(.avatar){display:none}.userchip{padding:3px;font-size:0}.logo .wm{display:none}nav.modes button{padding:6px 7px;font-size:12px}#helpBtn{display:none}.hright{gap:4px}header{gap:5px;padding:0 6px}#bar{left:6px;right:6px;transform:none;width:auto;bottom:6px}#bar>div{flex-wrap:wrap;row-gap:6px}#aiPanel{left:auto;right:6px;bottom:112px;width:min(318px,calc(100vw - 12px))}#aiFab{bottom:118px}}
   @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#intro{display:none}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -817,9 +817,9 @@
   <div class="pbHead"><h2>Playbook</h2><input type="text" id="pbSearch" placeholder="🔍 Find a play…"><div class="pbChips" id="pbChips"></div><span class="grow"></span><button class="btn" id="pbClose">✕ Close</button></div>
   <div id="pbGrid"></div>
 </div>
-<button id="aiFab" class="coachOnly" title="Coach AI – tell PlayIQ what to do"><i data-ic="sparkles"></i><span>Coach AI</span></button>
+<button id="aiFab" class="coachOnly" title="IQ – tell PlayIQ what to do"><i data-ic="zap"></i><span>IQ</span></button>
 <div id="aiPanel">
-  <div class="aiHead"><b><i data-ic="sparkles"></i> Coach AI</b><small>powered by Claude</small><span class="grow"></span><label class="ck" title="Read answers out loud"><input type="checkbox" id="aiSpeak" checked> Voice</label><button class="iconbtn" id="aiClose" title="Close"><i data-ic="x"></i></button></div>
+  <div class="aiHead"><b><i data-ic="zap"></i> IQ</b><small>powered by Claude</small><span class="grow"></span><label class="ck" title="Read answers out loud"><input type="checkbox" id="aiSpeak" checked> Voice</label><button class="iconbtn" id="aiClose" title="Close"><i data-ic="x"></i></button></div>
   <div id="aiLog"></div>
   <div id="aiViz"></div>
   <div id="aiHear"></div>
@@ -2783,6 +2783,7 @@ function renderPaces() {
 }
 const ICONS = {
   mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
+  zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
   up: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
   sparkles: '<path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3Z"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
@@ -3621,7 +3622,7 @@ function showAuth(view = authView) {
   let html;
   if (view === 'dev') {
     html = head + `<div class="tip">Test login. You get every coach tool, but it is not tied to the team: nothing you change is saved online, it stays on this device.</div>
-       <label for="auDev">Dev code <span class="help">(only needed to use Coach AI)</span></label><input id="auDev" type="password" autocomplete="off" placeholder="${localStorage.getItem('piq_dev_key') ? 'Saved on this device' : 'Optional'}">
+       <label for="auDev">Dev code <span class="help">(only needed to use IQ)</span></label><input id="auDev" type="password" autocomplete="off" placeholder="${localStorage.getItem('piq_dev_key') ? 'Saved on this device' : 'Optional'}">
        <button class="btn pri big" id="auGo">Enter as test coach</button><div class="err" id="auErr"></div>
        <div class="alt"><button class="linkbtn" data-v="coach">Back to coach sign in</button></div>`;
   } else {
@@ -3744,17 +3745,17 @@ const PATCH_NOTES = [
   { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
     ['🧊', '<b>New glass look.</b> Frosted, see-through panels, floating buttons, moving light in the background and cleaner line icons.'],
     ['↔️', '<b>More room for the court.</b> The side panel is narrower, and the round button at the top-left of the court tucks it away completely.'],
-    ['💬', '<b>Coach AI is smaller and quicker to read.</b> It sits in a small corner dock, answers in one short line, and hides the details unless you open them.'],
+    ['💬', '<b>IQ is smaller and quicker to read.</b> It sits in a small corner dock, answers in one short line, and hides the details unless you open them.'],
   ] },
   { v: '2026-12-10', title: 'No more sign-in for players', items: [
     ['🚪', '<b>Just open it.</b> Players don’t make an account or sign in any more. The app opens straight to the playbook. Only Coach signs in (top right).'],
-    ['🐢', '<b>Slow-mo.</b> Press <b>🐢 Slow-mo</b> on the play bar (or the S key) any time, even mid-play at game speed, to drop to quarter speed and talk through it. With Coach AI open you can just say “slow it down” and “normal speed”.'],
+    ['🐢', '<b>Slow-mo.</b> Press <b>🐢 Slow-mo</b> on the play bar (or the S key) any time, even mid-play at game speed, to drop to quarter speed and talk through it. With IQ open you can just say “slow it down” and “normal speed”.'],
     ['🗂️', '<b>Sample plays are tucked away.</b> The starter plays (Michigan and the placeholders) now sit folded under <b>Sample plays</b>. They may not be how we run them – Coach can open any one, fix it and save it, and it moves up to our plays.'],
   ] },
-  { v: '2026-12-10', title: 'Coach AI, new Playbook, new look', items: [
+  { v: '2026-12-10', title: 'IQ, new Playbook, new look', items: [
     ['📚', '<b>New Playbook.</b> Every play is now a card with its own mini court. Hover a card and the play runs right there. Tap <b>See all plays</b> to search, filter by sets, inbounds and counters, and start a play in one tap. Coaches can change, copy or delete a play from its card.'],
     ['✨', '<b>New look.</b> Cleaner panels, smoother motion, glowing cards, a sliding tab bar and a quick intro. Everything is where it was – it just feels better.'],
-    ['🎙️', '<b>Talk to PlayIQ.</b> Coaches get a <b>Coach AI</b> button. Tap the mic and say it like you would in practice – “4 sets a pin-down for 2, 2 curls to the right elbow”, “move 5 to the short corner”, “1 hits 2 and 2 shoots”. It builds it on the board.'],
+    ['🎙️', '<b>Talk to PlayIQ.</b> Coaches get a <b>IQ</b> button. Tap the mic and say it like you would in practice – “4 sets a pin-down for 2, 2 curls to the right elbow”, “move 5 to the short corner”, “1 hits 2 and 2 shoots”. It builds it on the board.'],
     ['🧠', '<b>It knows the language.</b> Pin-downs, flares, staggers, Iverson and zipper cuts, UCLA, chin, Spain pick and roll, DHO, ghost screens, slips, pops and more – and it fixes dictation mistakes like “for” meaning 4.'],
     ['🕹️', '<b>It can run the app.</b> “Open Michigan”, “play it at half speed”, “show it in 2D”, “new play called Navigator”, “undo that”, “save it”. Every answer has an <b>Undo all</b> button.'],
     ['🔒', 'Coach account only. The AI key stays on our own server, never in the app.'],
@@ -3868,7 +3869,7 @@ async function aiAsk(text) {
   ai.busy = true; [...$('#aiLog').children].slice(0, -5).forEach(x => x.remove()); const wait = aiMsg('a', '<span class="think">Working on it…</span>');
   try {
     const body = { text, state: { ...aiState(), replyRules: 'IMPORTANT for "say": answer like a terse assistant. One sentence, 10 words or fewer. No greeting, no filler, do not repeat the request back. Example: "Done. 2 curls to the left wing."' }, history: ai.history.slice(-8) }, dev = me?.dev && localStorage.getItem('piq_dev_key');
-    if (me?.dev && !dev) throw new Error('Coach AI needs your dev code. Sign out, open Developer login again and type it in.');
+    if (me?.dev && !dev) throw new Error('IQ needs your dev code. Sign out, open Developer login again and type it in.');
     if (dev) body.devKey = dev; else if (cloud.auth?.currentUser) body.idToken = await cloud.auth.currentUser.getIdToken();
     const r = await fetch(ASSIST_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
@@ -3984,7 +3985,7 @@ function renderPlaybook() {
     coach ? `<div class="acts"><button data-a="edit" title="Change this play">${ic('pencil')}</button><button data-a="copy" title="Make a copy">${ic('copy')}</button><button data-a="del" title="Delete">${ic('trash')}</button></div>` : '');
   const own = list.filter(p => !isSample(p)), smp = list.filter(isSample), smpOpen = !!q || localStorage.getItem('piq_smp_open') === '1';
   html += own.map(pcard).join('');
-  if (coach && !q) html += `<div class="pbcard pbnew" role="button" tabindex="0" data-id="+new" style="--i:${i++}"><i>＋</i>New play<small style="font-weight:500;color:var(--mute)">Draw it, or tell Coach AI</small></div>`;
+  if (coach && !q) html += `<div class="pbcard pbnew" role="button" tabindex="0" data-id="+new" style="--i:${i++}"><i>＋</i>New play<small style="font-weight:500;color:var(--mute)">Draw it, or tell IQ</small></div>`;
   if (smp.length) html += `<button class="pbSec ${smpOpen ? 'open' : ''}" id="pbSmp"><i>▸</i> Sample plays <span>${smp.length}</span><small>${coach ? 'Starter examples – they may not be how we run them. Open one with the pencil to fix it; once saved it joins our plays.' : 'Starter examples. Coach may still be correcting these.'}</small></button>` + (smpOpen ? smp.map(pcard).join('') : '');
   if (!list.length && q) html += `<div class="pbEmpty">No play matches “${escapeHtml(pb.q)}”.</div>`;
   $('#pbGrid').innerHTML = html;
