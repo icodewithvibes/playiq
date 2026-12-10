@@ -3845,12 +3845,14 @@ function edMenu(n, cx, cy) {   // what should this player do? – no drawing nee
     <button class="wide" data-do="draw">✏️ Draw where ${n} goes</button>
     ${holder ? `<div class="rowm"><span>🏀 Pass to</span>${nums('pass')}</div><button class="wide" data-do="shot">🎯 ${n} shoots</button>` : `<div class="rowm"><span>🧱 Screen for</span>${nums('screen')}</div>`}
     <div class="rowm"><span>⏱ When</span><button data-do="when" data-w="first" class="${when === 'first' ? 'on' : ''}">First</button><button data-do="when" data-w="together" class="${when === 'together' ? 'on' : ''}">Together</button><button data-do="when" data-w="after" class="${when === 'after' ? 'on' : ''}">After</button></div>
+    <button class="wide" data-do="tell">💬 Tell IQ what ${n} should do</button>
     <button class="wide" data-do="erase">🧽 Undo what ${n} does this step</button>`;
   document.body.appendChild(m);
   const r = m.getBoundingClientRect(); m.style.left = clamp(cx - r.width / 2, 8, innerWidth - r.width - 8) + 'px'; m.style.top = clamp(cy + 18, 8, innerHeight - r.height - 8) + 'px';
   m.onclick = ev => {
     const bt = ev.target.closest('button'); if (!bt) return; const act = bt.dataset.do, mate = +bt.dataset.m; edMenuClose();
-    if (act === 'draw') { edWho = n; if (edTool !== 'draw') setEdTool('draw'); edHelp(); toast(`Now draw where ${n} goes – start anywhere`, 2200); edDraw(); }
+    if (act === 'tell') { ai.forN = { n, at: Date.now() }; ai.lastN = n; document.body.classList.add('aiType'); const tx = $('#aiText'); tx.placeholder = `${n}… e.g. “screen for 2, then pop to the corner”`; tx.value = ''; tx.focus(); toast(`Say or type what ${n} should do – the rest of the play stays as you drew it`, 3200); }
+    else if (act === 'draw') { edWho = n; if (edTool !== 'draw') setEdTool('draw'); edHelp(); toast(`Now draw where ${n} goes – start anywhere`, 2200); edDraw(); }
     else if (act === 'pass') edCommit({ n, holder: true, sm: [b.pos[n], b.pos[mate]], kind: 'pass', mate }, b.pos[mate]);
     else if (act === 'shot') edCommit({ n, holder: true, sm: [b.pos[n], RIM2], kind: 'shot' }, RIM2);
     else if (act === 'screen') {
@@ -3989,7 +3991,18 @@ function edApplyStroke(pts) {
   edWho = 0; if (edAct !== 'auto') setEdAct('auto'); else edHelp();   // a picked tool is for one line only, then back to smart drawing
 }
 // carry out one read action (from a drawn stroke or from the assistant). Returns what happened, or null (reason in edCommit.err)
-function edCommit(R, e) {
+function edCarry(k, n, old, nw) { for (let i = k + 1; i < ed.phases.length; i++) { const z = ed.phases[i].pos[n]; if (Math.abs(z[0] - old[0]) > .01 || Math.abs(z[1] - old[1]) > .01) break; ed.phases[i].pos[n] = [nw[0], nw[1]]; } }
+function edCommit(R, e) {   // keeps the rest of the play as it was drawn
+  const before = ed.phases.map(q => clone(q.pos)), len = ed.phases.length, k0 = edSel, ball0 = ed.phases[edSel].ball;
+  const out = edCommit0(R, e);
+  if (out && ed.phases.length === len && edSel === k0) {
+    for (let n = 1; n <= 5; n++) { const o = before[k0][n], w = ed.phases[k0].pos[n]; if (dist(o, w) > .01) { ed.phases.slice(k0 + 1).forEach((q, j) => { q.pos[n] = before[k0 + 1 + j][n]; }); edCarry(k0, n, o, w); } }
+    const nb = ed.phases[k0].ball; if (nb !== ball0) for (let i = k0 + 1; i < ed.phases.length; i++) { if (ed.phases[i].ball !== ball0) break; ed.phases[i].ball = nb; }
+    if (k0 < ed.phases.length - 1) edChanged();
+  }
+  return out;
+}
+function edCommit0(R, e) {
   const fail = m => { edCommit.err = m; toast(m); return null; };
   let a = ed.phases[edSel - 1], b = ed.phases[edSel];
   const { n, holder, sm, kind } = R;
@@ -4533,7 +4546,7 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Auto-update: version.txt holds the newest build. A page left open on an older one reloads itself – at once if nobody is in
 // the middle of something, otherwise as soon as they finish (or come back to the tab).
-const BUILD = '2026-12-12c';
+const BUILD = '2026-12-12d';
 { let newer = false;
   const busyNow = () => !!game || mode === 'run' || mode === 'countdown' || ai.busy || ai.live || (ed && uiMode === 'coach' && coachTab === 'draw') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || !!document.querySelector('.modal.show,.modal[open]');
   const go = () => { if (!newer || busyNow()) return; try { sessionStorage.setItem('piq_updated', '1'); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
@@ -4544,12 +4557,13 @@ const BUILD = '2026-12-12c';
 }
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-12c';
+const NOTES_V = '2026-12-12d';
 const PATCH_NOTES = [
   { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
     ['🏀', '<b>Smoother ball, smoother app.</b> The ball no longer trails the hand or pops when it is caught, and the court now does less work each frame so it runs better on slower laptops.'],
     ['✨', '<b>IQ moved.</b> The orb sits bottom-centre with new colours and orbit rings, and its words flow in one at a time.'],
     ['🐊', '<b>Meet Navi.</b> IQ has a mascot: a hand-painted little Navigators gator standing beside the mic. He cups his hand to his head when he’s listening, rubs his chin when he’s thinking, moves his mouth when IQ talks, and jumps when it’s done. He acts out the words as they’re said (a pass, a shot, a screen, a cut, pointing left or right, holding up the player’s number), gets out his whistle, pointer and clipboard when Coach is teaching, and blinks, looks around, waves and dribbles while he waits.'],
+    ['🩹', '<b>Fix one small thing in a play you drew.</b> Tap a player and choose <b>Tell IQ what he should do</b>, then say or type it – “screen for 2, then pop to the corner”. Or name the step: “on step 2, 4 screens for 2”. Only that changes; your lines, timing and every other step stay exactly as you drew them, and the player stays where the fix left him until his next move.'],
     ['🧠', '<b>IQ remembers the session and learns from you.</b> It keeps track of what you said and what was done – by it or on the spot – so “no, the other side” or “a little higher” fixes the last thing instead of starting over. When you undo or correct something, IQ keeps that as a lesson and stops making the same mistake.'],
     ['🧭', '<b>Any direction.</b> “2 slides 6 feet to the left”, “4 steps up”, “3 cuts toward the ball”, “5 moves away from 4”, “1 drives baseline”, “2 goes across”, “4 a little lower” – all done instantly.'],
     ['⚡', '<b>Say it and it’s drawn.</b> In the play editor, plain talk is now carried out instantly: “5 screens for 2 and 2 curls to the elbow, then 1 passes to 2, then 2 shoots.” IQ knows the timing by itself – the screener gets there first and the cutter leaves after – or say “5 goes first”, “at the same time”, “make this step three seconds”.'],
@@ -4933,7 +4947,7 @@ function aiDo(a) {
       let via = (a.via || []).map(v => clampCourt([+v.x, +v.y])); if (!via.length && !holder) via = cutVia(n, A, B, end, String(a.text || '').toLowerCase());
       const sm = [A.pos[n], ...via, end];
       let said = act({ n, holder, sm, kind: holder ? 'dribble' : 'cut' }, end); const sty = String(a.text || '').toLowerCase();
-      if (a.exact && !ed.phases[edSel].shot && dist(ed.phases[edSel].pos[n], end) < 6 && dist(ed.phases[edSel].pos[n], end) > .1) { ed.phases[edSel].pos[n] = r05(end); edAutoStep(edSel); edChanged(); said = `${n} moved ${a.exact}`; }
+      if (a.exact && !ed.phases[edSel].shot && dist(ed.phases[edSel].pos[n], end) < 6 && dist(ed.phases[edSel].pos[n], end) > .1) { const o0 = ed.phases[edSel].pos[n]; ed.phases[edSel].pos[n] = r05(end); edCarry(edSel, n, o0, r05(end)); edAutoStep(edSel); edChanged(); said = `${n} moved ${a.exact}`; }
       else if (a.exact) said = said.replace(/ cuts to /, ' moves to ');
       return holder ? said : /fade|flare/.test(sty) ? said.replace(/ (curls|cuts) to /, ' fades to ') : /backdoor/.test(sty) ? said.replace(/ (curls|cuts) to /, ' cuts backdoor to ') : said;
     }
@@ -5252,7 +5266,7 @@ function aiEditLocal(text) {
     t = ' p' + ai.lastN + ' ' + t.replace(/^ (?:no|nope|not there|not that far|actually|and|now|ok|okay|just|make (?:it|him)|move (?:it|him)|put him|have him go|he goes|go)(?: ,)? /, ' ').replace(/^ (?:no|not there|actually|just|and)(?: ,)? /, ' ').trim() + ' ';
   if (t.trim().split(' ').length > 44 || !/ p[1-5] | step|second/.test(t)) return false;
   if (/ (instead|mirror|flip|same thing|swap|rename|save|new play|template|horns|spain|floppy|flex|zipper|stagger|iverson|everybody|everyone|all five|whoever|if|unless|or|not|don't|why|what) /.test(t)) return false;
-  const snap = JSON.stringify(ed), sel = edSel, done = [];
+  const snap = JSON.stringify(ed), sel = edSel, done = []; let fixed = false;
   const back = () => { ed = JSON.parse(snap); edSel = Math.min(sel, ed.phases.length - 1); edLast = JSON.stringify(ed); edRender(); edPreview(); };
   const run = a => done.push(aiDo(a));
   const finish = () => {
@@ -5272,14 +5286,16 @@ function aiEditLocal(text) {
     if (/^ (clear|wipe|redo|start over on|reset) (this|that|the) step $/.test(t)) { run({ op: 'clear_step' }); return finish(); }
     const gs = t.match(/^ (?:go |back |jump |go back )?(?:to )?(?:step#(\d)|the (setup|start|beginning)) $/); if (gs) { run({ op: 'goto_step', n: gs[1] ? +gs[1] : 0 }); return finish(); }
     if (!/ p[1-5] /.test(t)) return false;
+    { const at = t.match(/ (?:(?:on|in|at|during|for|back (?:on|in)|go to) )?(?:step#(\d)|the (last|final) step) (?:, )?/);
+      if (at) { const k = at[1] ? +at[1] : ed.phases.length - 1; if (k < 1 || k > ed.phases.length - 1) return false; edSel = k; t = t.replace(at[0], ' '); fixed = true; } }
     // "then 2 comes off it" belongs to the same step as the screen
     t = t.replace(/ (?:and )?then (p[1-5] (?:\w+ ){0,3}?off )/g, ' and $1');
     const lead = /^ (?:and )?(?:then|next|after that) /.test(t);
     const groups = t.split(/ (?:, )?(?:and then|then|after that|next step|next|and now) (?:, )?/).map(g => g.trim()).filter(Boolean);
     const stepEmpty = () => { if (!edSel) return false; const a = ed.phases[edSel - 1], b = ed.phases[edSel]; return a.ball === b.ball && !b.shot && !b.screens.length && [1, 2, 3, 4, 5].every(n => dist(a.pos[n], b.pos[n]) < .1); };
-    const st = { last: 0 }; let any = false;
+    const st = { last: ai.lastN || 0 }; let any = false;
     for (let gi = 0; gi < groups.length; gi++) {
-      if ((gi > 0 || lead) && edSel && !stepEmpty()) run({ op: 'next_step' });
+      if ((gi > 0 || lead) && edSel && !stepEmpty()) { if (fixed && gi > 0 && edSel < ed.phases.length - 1) run({ op: 'goto_step', n: edSel + 1 }); else if (!(fixed && gi === 0)) run({ op: 'next_step' }); }
       const cl = (' ' + groups[gi] + ' ').replace(/^ (?:as|while|when|and|now) /, ' ').split(/ (?:,|and|while|as|plus|at the same time) (?=(?:the |have )?p[1-5] )/).map(z => z.replace(/^ ?,? ?/, '').trim()).filter(Boolean);
       for (const c of cl) { const acts = edClause(c, st); if (!acts) { back(); return false; } for (const a of acts) run(a); any = any || acts.length > 0; }
       if (/ (at the same time|same time|together|all at once) /.test(' ' + groups[gi] + ' ') && edSel) { const b = ed.phases[edSel]; b.tmSet = true; delete b.tm; edAutoStep(edSel); edChanged(); }
@@ -5555,6 +5571,8 @@ function aiQueue(text) {
 }
 async function aiAsk(text, voiced) {
   text = (text || '').trim(); if (!text || ai.busy) return;
+  if (ai.forN && Date.now() - ai.forN.at < 90000 && ed && !/^\s*(?:(?:ok|okay|so|now|have|make|let|and|then|the|iq|i\.q\.|hey)[\s,]+)*(?:[1-5]|one|two|three|four|five)\b/i.test(text) && !/^(undo|no|nope|stop|pause|play|next|back|save|feedback)\b/i.test(text)) text = ai.forN.n + ' ' + text.replace(/^(?:he|him|have him|make him|let him)\s+/i, '');
+  if (ai.forN) { ai.forN = null; $('#aiText').placeholder = 'Type it…'; }
   if ($('#aiSpeak').checked) voice.load();
   if (voiced && /^(no|nope|not that|wrong|go back)[.!]?$/i.test(text) && !(ai.editAt && Date.now() - ai.editAt < 25000) && !(/back/i.test(text) && mode === 'watch' && !game && !(ed && uiMode === 'coach' && coachTab === 'draw') && (teach.walk || playTime > .05))) { $('#aiHear').textContent = ''; return; }   // “no!” shouted at a player is not “undo”
   $('#aiText').value = ''; $('#aiHear').textContent = ''; $('#aiLog .hint')?.remove();

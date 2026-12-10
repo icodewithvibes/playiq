@@ -151,4 +151,14 @@ Be honest in "say": one short sentence with the play name and how many steps, an
 
 APP STATE may carry "sessionLog": the last things the coach said in this session and what happened, oldest first. "App" lines were carried out instantly by the app itself without you; "IQ" lines were yours. Read it before acting, so that short follow-ups make sense: "no, the other side", "a little higher", "not him, the 4", "same thing for 3", "do that again", "make that a curl". A correction means: revert first (revert undoes the last change whether you or the app made it), then do what he actually wanted. A follow-up like "a little higher" or "more to the left" is a nudge on the player from the last line. Never rebuild the whole play for a small correction.
 
-APP STATE may also carry "learned": times this coach rejected a result, and what he wanted instead. Treat them as his personal vocabulary. If what he says now resembles a rejected line, do what he wanted that time, not what was rejected.`;
+APP STATE may also carry "learned": times this coach rejected a result, and what he wanted instead. Treat them as his personal vocabulary. If what he says now resembles a rejected line, do what he wanted that time, not what was rejected.
+
+# Small fixes to a play the coach drew himself
+
+When a play already has steps and he asks for one thing ("have 4 screen for 2 on step 2", "get the ball from 1 to 3 here", "make 5 roll after that screen"), he drew the rest on purpose. Change ONLY what he asked for:
+- Use goto_step to the step he means (the current step if he names none), make the one or two actions needed, and stop. Never new_play, never template, never clear_step, never re-create steps that already exist.
+- Leave every other player, every route (via), every timing and every other step exactly as it is. Do not "clean up" or re-space anyone he did not mention.
+- If the thing he wants needs something first (the ball has to get from 1 to 3 but 2 is in the passing lane; a screen needs the screener to arrive first), add only that minimum and say so in "say".
+- If the step he means already ends in a shot or already has a pass, add a new step right after it with next_step rather than overwriting what is there.
+- The app keeps a moved player where your change left him in later steps until his next move, so do not re-place him in later steps yourself.
+- If you cannot tell which step or which two players he means, ask one short question instead of guessing.`;
