@@ -4353,7 +4353,7 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Auto-update: version.txt holds the newest build. A page left open on an older one reloads itself – at once if nobody is in
 // the middle of something, otherwise as soon as they finish (or come back to the tab).
-const BUILD = '2026-12-10z';
+const BUILD = '2026-12-11a';
 { let newer = false;
   const busyNow = () => !!game || mode === 'run' || mode === 'countdown' || ai.busy || ai.live || (ed && uiMode === 'coach' && coachTab === 'draw') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || !!document.querySelector('.modal.show,.modal[open]');
   const go = () => { if (!newer || busyNow()) return; try { sessionStorage.setItem('piq_updated', '1'); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
@@ -4364,14 +4364,15 @@ const BUILD = '2026-12-10z';
 }
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-10z';
+const NOTES_V = '2026-12-11a';
 const PATCH_NOTES = [
   { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
     ['🏀', '<b>Smoother ball, smoother app.</b> The ball no longer trails the hand or pops when it is caught, and the court now does less work each frame so it runs better on slower laptops.'],
     ['✨', '<b>IQ moved.</b> The orb sits bottom-centre with new colours and orbit rings, and its words flow in one at a time.'],
     ['🐊', '<b>Meet Navi.</b> IQ has a mascot: a hand-painted little Navigators gator standing beside the mic. He cups his hand to his head when he’s listening, rubs his chin when he’s thinking, moves his mouth when IQ talks, and jumps when it’s done. He acts out the words as they’re said (a pass, a shot, a screen, a cut, pointing left or right, holding up the player’s number), gets out his whistle, pointer and clipboard when Coach is teaching, and blinks, looks around, waves and dribbles while he waits.'],
+    ['▶️', '<b>New plays start from the top.</b> When IQ builds a play for you, it now runs it from the first step instead of sitting on the last one.'],
     ['🧠', '<b>IQ understands Coach better.</b> When Coach explains a play to the team, IQ now works out exactly who and what he means: “four, you set that screen for one” lights up 4 and 1 and replays that screen; “one comes off four”, “swing it to two”, “two, cut to the rim”, “step three” and “4 screens for 1, then 1 hits 2” all find the right step. It tells counting from players (“one more time”, “shoot the three”, “two dribbles”), and ordinary gym talk is no longer sent to IQ at all, so a shouted “no!” can’t undo a play.'],
-    ['🔊', '<b>Better voice.</b> IQ’s voice is louder, starts sooner, reads numbers and symbols properly (“2’s defender” is “two’s defender”), sounds a little brighter for good news and calmer for problems, and no longer switches voices or opens the mic in the middle of a long answer.'],
+    ['🔊', '<b>Better voice.</b> IQ has a new, far more natural voice (Kokoro) on devices that can run it. It is louder, starts sooner, reads numbers and symbols properly (“2’s defender” is “two’s defender”), sounds a little brighter for good news and calmer for problems, and no longer switches voices or opens the mic in the middle of a long answer.'],
     ['🎙️', '<b>Cleaner mic.</b> The metal ring around the mic is gone and IQ’s words on screen are smaller.'],
     ['🎯', '<b>IQ sees the whole floor.</b> IQ now knows where all ten players are at every moment, who is open, who is guarding who, and exactly what each player does in every step. Ask for exact fixes: “move 2 three feet toward the corner”, “4, set that screen a step higher”.'],
     ['🔎', '<b>Quieter labels.</b> The step label by the player is smaller and see-through, and the mic is a little smaller too.'],
@@ -4760,19 +4761,22 @@ new MutationObserver(aiFlow).observe(document.querySelector('#aiLog'), { childLi
 { const host = document.querySelector('#c').parentElement, put = () => { const r = host.getBoundingClientRect(); if (r.width) document.documentElement.style.setProperty('--iqx', Math.round(r.left + r.width / 2) + 'px'); };
   new ResizeObserver(put).observe(host); addEventListener('resize', put); put(); }
 function aiMsg(cls, html) { const d = document.createElement('div'); d.className = 'm ' + cls; d.innerHTML = html; $('#aiLog').appendChild(d); $('#aiLog').scrollTop = 1e9; return d; }
-// IQ's voice: Piper, an open-source neural voice (github.com/rhasspy/piper) that runs in this browser through vits-web.
-// Free, no key, nothing sent anywhere. The voice (about 60 MB) downloads once; until it is ready the browser's own voice talks.
+// IQ's voice: Kokoro, an open-weight neural voice (github.com/hexgrad/kokoro) that runs in this browser through kokoro-js.
+// Free, no key, nothing sent anywhere. It needs the graphics chip (WebGPU) to be fast enough; the voice (about 330 MB) downloads once.
+// Until it is ready, or on a device that can't run it quickly, the browser's own voice talks.
 const voice = (() => {
-  const SRC = `import * as tts from 'https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm';
-self.onmessage = async e => { try { const wav = await tts.predict({ text: e.data.text, voiceId: 'en_US-hfc_male-medium' }); self.postMessage({ id: e.data.id, wav }); } catch (err) { self.postMessage({ id: e.data.id, err: String(err && err.message || err) }); } };`;
+  const SRC = `import { KokoroTTS } from 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm';
+let tts = null; const get = () => tts || (tts = (async () => { const ad = self.navigator.gpu && await self.navigator.gpu.requestAdapter(); if (!ad) throw new Error('no-gpu'); return KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'fp32', device: 'webgpu' }); })());
+self.onmessage = async e => { try { const t = await get(); const a = await t.generate(e.data.text, { voice: e.data.voice || 'am_michael', speed: 1.04 }); self.postMessage({ id: e.data.id, wav: a.toBlob() }); } catch (err) { self.postMessage({ id: e.data.id, err: String(err && err.message || err) }); } };`;
+  let vname = '', lastErr = '';
   let w = null, state = 'off', seq = 0, el = null, slow = 0; const wait = new Map();
-  const ask = (text, ms) => new Promise(res => { const id = ++seq; wait.set(id, res); w.postMessage({ id, text }); setTimeout(() => { if (wait.has(id)) { wait.delete(id); res(null); } }, ms); });
+  const ask = (text, ms) => new Promise(res => { const id = ++seq; wait.set(id, res); w.postMessage({ id, text, voice: vname }); setTimeout(() => { if (wait.has(id)) { wait.delete(id); res(null); } }, ms); });
   function load() {
     if (state !== 'off' || !window.Worker) return; state = 'loading';
     try { w = new Worker(URL.createObjectURL(new Blob([SRC], { type: 'text/javascript' })), { type: 'module' }); } catch (e) { state = 'failed'; return; }
     w.onerror = () => { state = 'failed'; };
-    w.onmessage = e => { const r = wait.get(e.data.id); wait.delete(e.data.id); r && r(e.data.wav || null); };
-    ask('Ready.', 120000).then(async b => { state = b ? 'ready' : 'failed'; if (b) for (const t of STOCK) { if (!cache.has(t)) { const x = await ask(t, 20000); if (x) cache.set(t, x); } } });   // the things IQ says most are made ahead, so they play instantly
+    w.onmessage = e => { const r = wait.get(e.data.id); wait.delete(e.data.id); if (e.data.err) lastErr = e.data.err; r && r(e.data.wav || null); };
+    ask('Ready.', 300000).then(async b => { state = b ? 'ready' : 'failed'; if (b) for (const t of STOCK) { if (!cache.has(t)) { const x = await ask(t, 20000); if (x) cache.set(t, x); } } });   // the things IQ says most are made ahead, so they play instantly
   }
   const cache = new Map(), STOCK = ['Done.', 'Saved.', 'Got it.', 'Undone.', 'From the top.', 'Paused.', 'Playing.', 'Okay.', 'Sorry, I did not catch that.', 'What should I call it?'];
   async function say(text) {   // a wav Blob, or null if it isn't ready or would take too long
@@ -4781,15 +4785,15 @@ self.onmessage = async e => { try { const wav = await tts.predict({ text: e.data
     const lim = 3000 + text.length * 45, t0 = performance.now(), b = await ask(text, lim + 1500); if (!b || performance.now() - t0 > lim) slow++; else slow = 0; if (b) { cache.set(text, b); if (cache.size > 60) cache.delete(cache.keys().next().value); } return b;
   }
   let ctx = null, bus = null;
-  function loud(a) {   // Piper is quiet for a gym: even it out and lift it, when the browser lets us
+  function loud(a) {   // the voice is quiet for a gym: even it out and lift it, when the browser lets us
     try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') { ctx.resume().catch(() => {}); return; }
-      if (!bus) { const c = ctx.createDynamicsCompressor(); c.threshold.value = -18; c.ratio.value = 3; c.attack.value = .004; c.release.value = .18; const g = ctx.createGain(); g.gain.value = 3.2; c.connect(g); g.connect(ctx.destination); bus = c; }
+      if (!bus) { const c = ctx.createDynamicsCompressor(); c.threshold.value = -18; c.ratio.value = 3; c.attack.value = .004; c.release.value = .18; const g = ctx.createGain(); g.gain.value = 2.2; c.connect(g); g.connect(ctx.destination); bus = c; }
       ctx.createMediaElementSource(a).connect(bus); } catch (e) {}
   }
   function play(blob, onstart, onend, tone) { stop(); const url = URL.createObjectURL(blob); el = new Audio(url); if (tone && tone !== 1) { el.preservesPitch = false; el.mozPreservesPitch = false; el.playbackRate = tone; } loud(el); el.onplaying = onstart; const done = () => { URL.revokeObjectURL(url); onend(); }; el.onended = done; el.onerror = done; el.play().catch(done); }
   function stop() { if (el) { try { el.onended = el.onerror = null; el.pause(); } catch (e) {} el = null; } }
   function unlock() { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume().catch(() => {}); } catch (e) {} }
-  return { has: t => cache.has(t), unlock, get warm() { return cache.size; }, load, say, play, stop, get state() { return state; }, get el() { return el; } };
+  return { get err() { return lastErr; }, set vname(v) { vname = v; cache.clear(); }, has: t => cache.has(t), unlock, get warm() { return cache.size; }, load, say, play, stop, get state() { return state; }, get el() { return el; } };
 })();
 // What IQ says out loud is not what it shows: numbers become words, symbols become pauses, so the voice never stumbles.
 const NUMS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
@@ -5056,6 +5060,8 @@ async function aiAsk(text, voiced) {
       const fix = `(From the app, not the coach.) Some of your actions failed: ${res.failed.join('; ')}. APP STATE now shows the play after the actions that did work. Send only the actions still needed to finish what the coach asked: “${text}”. If it cannot be done, say why in a few words and send no actions.`;
       try { const j2 = await call(fix, false), r2 = aiRun(j2.actions); undos.push(r2.undo); done.push(...r2.done); ai.history.push({ role: 'user', content: fix }, { role: 'assistant', content: (j2.say || '') + aiReport(r2) }); j = j2; res = r2; } catch (e) { if (e.name === 'AbortError') throw e; }
     }
+    { const ops = (j.actions || []).map(a => a && a.op), built = ops.includes('new_play') || ops.filter(o => o === 'next_step').length >= 2;
+      if (built && ed && ed.phases.length > 1 && !ops.some(o => o === 'watch' || o === 'restart' || o === 'pause')) aiRun([{ op: 'restart' }]); }   // show the new play from the beginning
     const undo = undos.find(Boolean) || null, nDone = done.length;
     if (undo) { ai.lastUndo = undo; ai.editAt = Date.now(); }
     wait.innerHTML = escapeHtml(j.say || 'Done.') + res.failed.map(x => `<div class="bad">${escapeHtml(x)}</div>`).join('') + (nDone ? `<ul class="steps">${done.slice(0, 5).map((x, i) => `<li style="animation-delay:${i * 90}ms">${escapeHtml(x)}</li>`).join('')}${nDone > 5 ? `<li>+${nDone - 5} more</li>` : ''}</ul>` : '') + (undo ? '<button class="undoB">Undo</button>' : '');
