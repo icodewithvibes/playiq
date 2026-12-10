@@ -1,1 +1,1 @@
-{ "functions": { "api/coach.js": { "maxDuration": 60 } } }
+{ "functions": { "api/coach.js": { "maxDuration": 60 }, "api/speak.js": { "maxDuration": 30 } } }

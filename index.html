@@ -4353,7 +4353,7 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Auto-update: version.txt holds the newest build. A page left open on an older one reloads itself – at once if nobody is in
 // the middle of something, otherwise as soon as they finish (or come back to the tab).
-const BUILD = '2026-12-11a';
+const BUILD = '2026-12-11b';
 { let newer = false;
   const busyNow = () => !!game || mode === 'run' || mode === 'countdown' || ai.busy || ai.live || (ed && uiMode === 'coach' && coachTab === 'draw') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || !!document.querySelector('.modal.show,.modal[open]');
   const go = () => { if (!newer || busyNow()) return; try { sessionStorage.setItem('piq_updated', '1'); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
@@ -4364,12 +4364,14 @@ const BUILD = '2026-12-11a';
 }
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-11a';
+const NOTES_V = '2026-12-11b';
 const PATCH_NOTES = [
   { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
     ['🏀', '<b>Smoother ball, smoother app.</b> The ball no longer trails the hand or pops when it is caught, and the court now does less work each frame so it runs better on slower laptops.'],
     ['✨', '<b>IQ moved.</b> The orb sits bottom-centre with new colours and orbit rings, and its words flow in one at a time.'],
     ['🐊', '<b>Meet Navi.</b> IQ has a mascot: a hand-painted little Navigators gator standing beside the mic. He cups his hand to his head when he’s listening, rubs his chin when he’s thinking, moves his mouth when IQ talks, and jumps when it’s done. He acts out the words as they’re said (a pass, a shot, a screen, a cut, pointing left or right, holding up the player’s number), gets out his whistle, pointer and clipboard when Coach is teaching, and blinks, looks around, waves and dribbles while he waits.'],
+    ['📂', '<b>“Let me see Box.”</b> Ask for any play by name and it opens and runs straight away, even if the mic mishears the name a little. If IQ hears something that isn’t for it, it now says so instead of sitting silent.'],
+    ['🛠️', '<b>Crash fix.</b> The big new voice no longer loads on Chromebooks and phones, where it could crash the browser.'],
     ['▶️', '<b>New plays start from the top.</b> When IQ builds a play for you, it now runs it from the first step instead of sitting on the last one.'],
     ['🧠', '<b>IQ understands Coach better.</b> When Coach explains a play to the team, IQ now works out exactly who and what he means: “four, you set that screen for one” lights up 4 and 1 and replays that screen; “one comes off four”, “swing it to two”, “two, cut to the rim”, “step three” and “4 screens for 1, then 1 hits 2” all find the right step. It tells counting from players (“one more time”, “shoot the three”, “two dribbles”), and ordinary gym talk is no longer sent to IQ at all, so a shouted “no!” can’t undo a play.'],
     ['🔊', '<b>Better voice.</b> IQ has a new, far more natural voice (Kokoro) on devices that can run it. It is louder, starts sooner, reads numbers and symbols properly (“2’s defender” is “two’s defender”), sounds a little brighter for good news and calmer for problems, and no longer switches voices or opens the mic in the middle of a long answer.'],
@@ -4772,7 +4774,9 @@ self.onmessage = async e => { try { const t = await get(); const a = await t.gen
   let w = null, state = 'off', seq = 0, el = null, slow = 0; const wait = new Map();
   const ask = (text, ms) => new Promise(res => { const id = ++seq; wait.set(id, res); w.postMessage({ id, text, voice: vname }); setTimeout(() => { if (wait.has(id)) { wait.delete(id); res(null); } }, ms); });
   function load() {
-    if (state !== 'off' || !window.Worker) return; state = 'loading';
+    if (state !== 'off' || !window.Worker) return;
+    if (/CrOS|Android|iPhone|iPad|Mobile/.test(navigator.userAgent) || (navigator.deviceMemory || 4) < 8 || !navigator.gpu) { state = 'failed'; return; }   // a 330 MB model crashes Chromebooks and phones: never load it there
+    state = 'loading';
     try { w = new Worker(URL.createObjectURL(new Blob([SRC], { type: 'text/javascript' })), { type: 'module' }); } catch (e) { state = 'failed'; return; }
     w.onerror = () => { state = 'failed'; };
     w.onmessage = e => { const r = wait.get(e.data.id); wait.delete(e.data.id); if (e.data.err) lastErr = e.data.err; r && r(e.data.wav || null); };
@@ -4792,8 +4796,19 @@ self.onmessage = async e => { try { const t = await get(); const a = await t.gen
   }
   function play(blob, onstart, onend, tone) { stop(); const url = URL.createObjectURL(blob); el = new Audio(url); if (tone && tone !== 1) { el.preservesPitch = false; el.mozPreservesPitch = false; el.playbackRate = tone; } loud(el); el.onplaying = onstart; const done = () => { URL.revokeObjectURL(url); onend(); }; el.onended = done; el.onerror = done; el.play().catch(done); }
   function stop() { if (el) { try { el.onended = el.onerror = null; el.pause(); } catch (e) {} el = null; } }
+  let cloudOff = 0; const SPEAK_URL = ASSIST_URL.replace(/\/coach$/, '/speak');
+  async function cloud(text, auth) {   // a natural voice from our relay (ElevenLabs); null when it isn't set up or is slow
+    if (cache.has('c:' + text)) return cache.get('c:' + text);
+    if (!auth || cloudOff > Date.now() || text.length > 600 || !/\/speak$/.test(SPEAK_URL)) return null;
+    try {
+      const ac = new AbortController(), to = setTimeout(() => ac.abort(), 6000);
+      const r = await fetch(SPEAK_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, ...auth }), signal: ac.signal }); clearTimeout(to);
+      if (!r.ok) { cloudOff = Date.now() + (r.status === 429 ? 60000 : r.status === 502 ? 120000 : 3600000); return null; }
+      const b = await r.blob(); if (!b.size) return null; cache.set('c:' + text, b); return b;
+    } catch (e) { cloudOff = Date.now() + 30000; return null; }
+  }
   function unlock() { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume().catch(() => {}); } catch (e) {} }
-  return { get err() { return lastErr; }, set vname(v) { vname = v; cache.clear(); }, has: t => cache.has(t), unlock, get warm() { return cache.size; }, load, say, play, stop, get state() { return state; }, get el() { return el; } };
+  return { cloud, get err() { return lastErr; }, set vname(v) { vname = v; cache.clear(); }, has: t => cache.has(t), unlock, get warm() { return cache.size; }, load, say, play, stop, get state() { return state; }, get el() { return el; } };
 })();
 // What IQ says out loud is not what it shows: numbers become words, symbols become pauses, so the voice never stumbles.
 const NUMS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
@@ -4822,6 +4837,12 @@ function sayTone(t, i, n) {
   return n > 1 && i > 0 ? .985 : 1;
 }
 let sayId = 0;
+function bestVoice() {   // the least robotic voice this device ships with
+  try { const vs = speechSynthesis.getVoices().filter(v => /^en[-_]US/i.test(v.lang)); const rank = v => (/natural|neural|online|premium|enhanced/i.test(v.name) ? 8 : 0) + (/google us english/i.test(v.name) ? 5 : 0) + (/chrome os us english|samantha|aria|guy|jenny/i.test(v.name) ? 3 : 0) + (v.localService ? 0 : 1);
+    return vs.sort((a, b) => rank(b) - rank(a))[0] || null; } catch (e) { return null; }
+}
+try { window.speechSynthesis && speechSynthesis.getVoices(); } catch (e) {}
+async function aiAuth() { try { const dev = me?.dev && localStorage.getItem('piq_dev_key'); if (dev) return { devKey: dev }; if (cloud.auth?.currentUser) return { idToken: await cloud.auth.currentUser.getIdToken() }; } catch (e) {} return null; }
 function aiSay(t) {
   if (t) navi.speak(t, { hold: $('#aiSpeak').checked });
   if (!$('#aiSpeak').checked || !t) return;
@@ -4829,10 +4850,12 @@ function aiSay(t) {
   const my = ++sayId;
   ai.mute = ai.live; const un = () => { clearTimeout(guard); if (my !== sayId) return; orb.sync(); setTimeout(() => { if (my === sayId) ai.mute = false; }, 250); };
   const guard = setTimeout(() => { if (my !== sayId) return; ai.mute = false; if (orb.state === 'speaking') orb.sync(); }, 6000 + spoken.length * 95);   // long answers keep the mic closed until they end
-  const browser = () => { if (!window.speechSynthesis) { un(); return; } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(spoken); u.rate = 1.08; let bp = -1; u.onboundary = e => { bp = e.charIndex / Math.max(1, spoken.length); }; u.onstart = () => { orb.set('speaking'); navi.sync(() => bp >= 0 ? bp : null); }; u.onend = un; u.onerror = un; speechSynthesis.speak(u); } catch (e) { un(); } };
+  const browser = () => { if (!window.speechSynthesis) { un(); return; } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(spoken); u.rate = 1.05; const bv = bestVoice(); if (bv) { u.voice = bv; u.lang = bv.lang; } let bp = -1; u.onboundary = e => { bp = e.charIndex / Math.max(1, spoken.length); }; u.onstart = () => { orb.set('speaking'); navi.sync(() => bp >= 0 ? bp : null); }; u.onend = un; u.onerror = un; speechSynthesis.speak(u); } catch (e) { un(); } };
   voice.stop(); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
-  if (voice.state !== 'ready') { voice.load(); browser(); return; }
   (async () => {
+    const cb = await voice.cloud(spoken, await aiAuth()); if (my !== sayId) return;
+    if (cb) { voice.play(cb, () => { orb.set('speaking'); navi.sync(() => voice.el && voice.el.duration && isFinite(voice.el.duration) ? voice.el.currentTime / voice.el.duration : null); }, un, 1); return; }
+    if (voice.state !== 'ready') { voice.load(); browser(); return; }
     const ch = speakChunks(spoken); let next = voice.say(ch[0]);
     for (let i = 0; i < ch.length; i++) {
       const b = await next; if (my !== sayId) return;
@@ -4961,6 +4984,35 @@ function teachFind(pl, P, near) {   // which step of this play is he describing?
   }
   return { k: bk, score: best };
 }
+// "let me see the box inbound play" – open it right here, no server, and forgive what the mic misheard
+function lev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; const d = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const q = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } } return d[b.length]; }
+const SPOKEN_N = { zero: '0', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', twenty: '20', thirty: '30', forty: '40', fifty: '50' };
+function playNamed(text) {
+  let t = ' ' + text.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  t = t.replace(/ (twenty|thirty|forty|fifty) (one|two|three|four|five|six|seven|eight|nine) /g, (m, a, b) => ' ' + (+SPOKEN_N[a] + +SPOKEN_N[b]) + ' ');
+  const snd = w => w.replace(/ck/g, 'k').replace(/x/g, 'ks').replace(/ph/g, 'f').replace(/(.)\1/g, '$1').replace(/[sz]$/, m => m).replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k');   // how it sounds, roughly
+  const words = t.trim().split(' ').map(w => SPOKEN_N[w] || w), joined = words.join(''), wsnd = words.map(snd);
+  let best = null, bs = 0;
+  for (const q of plays) {
+    const nm = String(q.name || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9 ]/g, ' ').trim(); if (!nm) continue;
+    const toks = nm.split(/\s+/).filter(w => !/^(the|a|play|set)$/.test(w)); if (!toks.length) continue;
+    let hit = 0; for (const k of toks) { if (wsnd.includes(snd(k)) || words.some(w => w === k || (k.length >= 4 && lev(w, k) <= (k.length >= 7 ? 2 : 1)) || (k.length >= 5 && w.length >= 4 && (w + 's' === k || k + 's' === w)))) hit++; }
+    let sc = hit === toks.length ? 2 + toks.length + nm.length / 100 : 0;
+    if (!sc && nm.replace(/ /g, '').length >= 5 && joined.includes(nm.replace(/ /g, ''))) sc = 2 + toks.length;   // "pin down" heard as "pindown"
+    if (sc > bs) { bs = sc; best = q; }
+  }
+  return best;
+}
+function aiOpenLocal(text) {
+  const q = playNamed(text); if (!q) return false;
+  const t = ' ' + text.toLowerCase().replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  if (/ (change|move|put|add|delete|remove|erase|rename|save|instead|make|have|draw|create|fix|edit) /.test(t) || IQ_NAME.test(text) && / (what|why|how|who|explain|tell) /.test(t)) return false;   // that's a job for IQ
+  const ask = / (see|show|open|pull up|bring up|load|go to|switch to|put up|run|watch|look at|lets|let me|give me|play|want) /.test(t), bare = t.trim().split(' ').length <= 4;
+  if (!ask && !bare) return false;
+  const res = aiRun([{ op: 'open_play', text: q.name }, { op: 'restart' }]); orb.flash(res.failed.length ? 'error' : 'done', 700);
+  const say = res.failed.length ? res.failed[0] : `Here’s ${q.name}.`; aiMsg('a', res.failed.length ? `<span class="bad">${escapeHtml(say)}</span>` : escapeHtml(say)); aiSay(say);
+  return true;
+}
 // Who is he talking to?  Higher teach = explaining to his players; higher edit = telling IQ to change the play.
 const IQ_NAME = /(^|\b)(i\.? ?q\.?|eye ?q|hey q|a i|assistant)\b/i;
 function aiIntent(text) {
@@ -4979,9 +5031,11 @@ function aiWants(text) {
   const I = aiIntent(text), editing = !!ed && uiMode === 'coach' && coachTab === 'draw';
   const playWords = /\b(play|step|pass|screen|cut|shot|shoot|dribble|spacing|open|corner|wing|elbow|block|rim|post|formation|set|[1-5]|one|two|three|four|five|point guard|center|forward)\b/i.test(text);
   if (I.iq) return true;
+  if (/\b(can|could|will|would) you\b|\bcome up with\b/i.test(text) && playWords) return true;   // asked straight out
   if (I.edit >= 3 && I.edit > I.teach) return true;
   if (editing && playWords && !I.second) return true;                 // dictating a play in the editor
   if (I.question && playWords && !I.second) return true;              // "who's open on step 3?"
+  if (!I.second && /\b(show|see|open|pull up|bring up|load|go to|switch to|come up with|give me|let me|i want|i need|can you|could you|draw|design|build|create|make)\b/i.test(text)) return true;   // asking for something
   return false;
 }
 const TEACH_CUE = /\b(you|your|you're|youre|guys|fellas|ladies|everybody|everyone|listen|watch|see|look|remember|notice|when|because|so that|that's why|thats why|make sure|gotta|got to|need to|needs to|has to|have to|job|read|right here|this is where|after that|first|next|then|if (he|they|she|the defense|your man)|he's|hes|she's|shes|they're|we're|we|our)\b/i;
@@ -5024,7 +5078,7 @@ const CHATTER_KEEP = /\b(no|nope|not that|wrong|cancel|never ?mind|mic|that's al
 function aiQueue(text) {
   ai.heardAt = Date.now();
   const answering = ai.asked && Date.now() - ai.asked < 45000;
-  if (!ai.busy && !answering && !CHATTER_KEEP.test(text)) { $('#aiHear').textContent = ''; return; }   // gym talk that isn't about the play: let it go by
+  if (!ai.busy && !answering && !CHATTER_KEEP.test(text) && !playNamed(text)) { $('#aiHear').textContent = ''; return; }   // gym talk that isn't about the play: let it go by
   if (ai.busy && /^(cancel|never ?mind|stop|forget it|scratch that)[.!]?$/i.test(text.trim())) { ai.q.length = 0; ai.abort?.abort(); return; }
   if (ai.busy) { if (ai.q.length < 4) ai.q.push(text); } else aiAsk(text, true);
 }
@@ -5035,8 +5089,8 @@ async function aiAsk(text, voiced) {
   $('#aiText').value = ''; $('#aiHear').textContent = ''; $('#aiLog .hint')?.remove();
   aiMsg('u', escapeHtml(text));
   const answering = ai.asked && Date.now() - ai.asked < 45000; ai.asked = 0;
-  if (aiQuick(text) || (!answering && (aiLocal(text) || aiTeach(text)))) return;
-  if (voiced && !answering && !aiWants(text)) { [...$$('#aiLog .u')].pop()?.remove(); return; }   // not for IQ: let it go by, nothing sent, nothing spent
+  if (aiQuick(text) || (!answering && (aiOpenLocal(text) || aiLocal(text) || aiTeach(text)))) return;
+  if (voiced && !answering && !aiWants(text)) { const lastU = [...$$('#aiLog .u')].pop(); if (lastU) lastU.hidden = true; $('#aiHear').textContent = 'Heard you – say “IQ, …” if that was for me'; clearTimeout(ai.hintT); ai.hintT = setTimeout(() => { if (/^Heard you/.test($('#aiHear').textContent)) $('#aiHear').textContent = ''; }, 3500); return; }   // not for IQ: let it go by, nothing sent, nothing spent
   if (!ASSIST_URL) { aiMsg('a', 'The assistant isn’t connected yet – its server still needs to be set up.'); return; }
   ai.busy = true; orb.set('thinking'); [...$('#aiLog').children].slice(0, -3).forEach(x => x.remove()); const wait = aiMsg('a', '<span class="think">Thinking…</span>');
   const RULES = 'IMPORTANT for "say": answer like a terse assistant. One sentence, 10 words or fewer. No greeting, no filler, do not repeat the request back. Example: "Done. 2 curls to the left wing."';
@@ -5623,7 +5677,7 @@ setTimeout(maybeDimHint, 1500);
 setQualMode(qualMode);
 try { renderer.compile(scene, camera); } catch (e) {}
 frame();
-window.__piq = { sayTone, aiSay, voice, speakable, speakChunks, teachParse, teachFind, aiIntent, aiWants, get play() { return play; }, renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
+window.__piq = { playNamed, aiOpenLocal, sayTone, aiSay, voice, speakable, speakChunks, teachParse, teachFind, aiIntent, aiWants, get play() { return play; }, renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
 </script>
 </body>
 </html>
