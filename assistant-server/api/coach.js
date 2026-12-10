@@ -63,7 +63,7 @@ export default async function handler(req, res) {
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
       system,
-      output_config: { effort: 'low', format },
+      output_config: { effort: text.length > 160 ? 'medium' : 'low', format },
       messages,
     });
     if (response.stop_reason === 'refusal') return res.status(200).json({ say: 'I can’t help with that one.', actions: [] });

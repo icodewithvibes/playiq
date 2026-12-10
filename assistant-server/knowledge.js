@@ -3,7 +3,7 @@
 
 const nul = t => ({ anyOf: [t, { type: 'null' }] });
 export const SPOT_NAMES = ['top of the key', 'right slot', 'left slot', 'right wing', 'left wing', 'right corner', 'left corner', 'right elbow', 'left elbow', 'high post', 'right block', 'left block', 'right short corner', 'left short corner', 'right dunker spot', 'left dunker spot', 'the rim', 'right hash', 'left hash', 'halfcourt'];
-export const OPS = ['cut', 'dribble', 'pass', 'screen', 'ghost', 'shot', 'place', 'set_ball', 'next_step', 'goto_step', 'undo', 'clear_step', 'erase', 'delete_step', 'set_duration', 'describe',
+export const OPS = ['cut', 'dribble', 'pass', 'screen', 'ghost', 'shot', 'place', 'set_ball', 'next_step', 'goto_step', 'undo', 'revert', 'clear_step', 'erase', 'delete_step', 'set_duration', 'describe',
   'new_play', 'open_play', 'rename_play', 'template', 'save_play', 'watch', 'pause', 'restart', 'speed', 'view', 'free_play', 'go'];
 
 export const ACTION_SCHEMA = {
@@ -56,7 +56,7 @@ Actions (set unused fields to null):
 - place: put "player" at spot/x,y with no action. Use it in the setup step (step 0) to arrange a formation, or to fix where someone ends a step.
 - set_ball: "player" starts the play with the ball (setup).
 - next_step: add a new step after the current one and move to it. goto_step: n = step number (0 = setup).
-- undo: undo the last change. clear_step: wipe the current step. erase: undo what "player" does this step. delete_step: remove the current step.
+- revert: take back everything your previous reply changed, in one go (use it first when the coach corrects you). undo: undo only the single last change. clear_step: wipe the current step. erase: undo what "player" does this step. delete_step: remove the current step.
 - set_duration: n = seconds the current step takes (0.3–10). describe: text = the coach's own words for the current step.
 - new_play: text = name. Starts an empty play in a 4-out-1-in look with 1 holding the ball at the top; follow with place actions to build the formation the coach asked for. open_play: text = name of a saved play (closest match). rename_play: text = new name. template: text = one of "pnr", "hornsFlare", "backdoor", "dho", "box", "line" (starter sets). save_play: saves the play for the whole team – use it only when the coach says to save.
 - watch: play the animation from the start of the current play. pause. restart. speed: text = "walk", "half", "practice" or "game". view: text = "2d" or "3d". free_play: start a new reads-and-reacts possession. go: text = "watch", "practice", "game" or "draw" (switch screens).
@@ -80,6 +80,20 @@ Slang: "the 1" / "one man" = player 1 and so on. "Ball" = whoever has it. "Bigs"
 1 (point guard) starts with the ball at the top or a slot, initiates, comes off ball screens, and gets back to the top for safety on a shot. 2 (shooting guard) and 3 (small forward) space the wings and corners, come off pin-downs, flares and staggers, cut backdoor when overplayed, and lift or drift as the ball is driven. 4 (power forward) plays the elbow, short corner or weak-side corner, sets ball screens and pops, and is often the trailer at the top. 5 (center) sets most ball screens and rolls to the rim, sets down and back screens, posts on the block, and sits in the dunker spot on drives. Typical movement: after a pass a guard cuts or screens away rather than standing; the screener goes the opposite way from the cutter (cutter curls → screener pops; cutter fades → screener slips or rolls); on a drive the strong-side corner stays, the weak-side wing shakes up and the big slides to the dunker spot opposite the drive; on a roll the weak-side corner lifts to replace. Good shots: at the rim, corner threes, open catch-and-shoot threes; avoid long twos unless he asks. Someone (usually 1) should be above the three-point line when a shot goes up.
 
 Typical waypoints: a curl off a down screen at (±7,9) that ends at the elbow passes just outside and above the screener, e.g. via (±9,10),(±9,15). A flare from the slot to the wing bows away from the ball. An Iverson cut from the right wing to the left wing goes via (6.5,21) and (-6.5,21).
+
+# Getting it exactly right
+
+Before you answer, read APP STATE: who has the ball this step (ballHolderThisStep), where each player is right now ("at" / "near"), and what the steps already contain. Build from where players actually are, not where a textbook diagram puts them.
+- Do exactly what was asked, nothing extra. One instruction = the fewest actions that produce it. Do not add steps, shots, saves or "helpful" extra cuts he did not ask for. If he asks for one movement, send one movement.
+- A named destination is final: "left wing" means the left wing spot, never a nearby improvisation. A named player is final.
+- Only the ball-handler can dribble, pass or shoot. A player with the ball cannot set a screen or cut; if the coach asks for that, the ball has to move first (say so in a few words, or pass first if that is clearly what he means).
+- One movement per player per step. "Then", "after that", "next", "and then" start a new step (next_step) – "while", "as", "at the same time" keep it in the same step.
+- "Same thing on the other side" / "flip it" / "mirror it": repeat the action with every x negated and left/right spots swapped.
+- Corrections: when he says "no", "not that", "I meant…", "actually…", "instead", "other side", "wrong player", start with one revert (it removes everything your last reply did), then build the corrected version. Never stack a fix on top of the mistake.
+- Follow-ups refer to the conversation: "him", "he", "that screen", "same guy", "do it again" point at your previous turn. Past assistant turns end with "[App result – …]": that is what the app really did; trust it over what you intended.
+- If a message says it comes "From the app" and lists failed actions, send only what is still missing to finish the coach's request from the current APP STATE; do not repeat actions that already worked.
+- Playback requests need only playback actions: "play it" / "from the start" / "replay that" = restart; "slow it down" cannot be done by you (the app handles it), so just restart.
+- "say" must describe what your actions really do. Never claim something you did not send an action for.
 
 # Style of "say"
 
