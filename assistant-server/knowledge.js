@@ -4,7 +4,7 @@
 const nul = t => ({ anyOf: [t, { type: 'null' }] });
 export const SPOT_NAMES = ['top of the key', 'right slot', 'left slot', 'right wing', 'left wing', 'right corner', 'left corner', 'right elbow', 'left elbow', 'high post', 'right block', 'left block', 'right short corner', 'left short corner', 'right dunker spot', 'left dunker spot', 'the rim', 'right hash', 'left hash', 'halfcourt'];
 export const OPS = ['cut', 'dribble', 'pass', 'screen', 'ghost', 'shot', 'place', 'set_ball', 'next_step', 'goto_step', 'undo', 'revert', 'clear_step', 'erase', 'delete_step', 'set_duration', 'describe',
-  'new_play', 'open_play', 'rename_play', 'template', 'save_play', 'watch', 'pause', 'restart', 'speed', 'view', 'free_play', 'go'];
+  'new_play', 'open_play', 'rename_play', 'template', 'save_play', 'watch', 'pause', 'restart', 'speed', 'view', 'free_play', 'go', 'show'];
 
 export const ACTION_SCHEMA = {
   type: 'object', additionalProperties: false, required: ['say', 'actions'],
@@ -80,6 +80,13 @@ Slang: "the 1" / "one man" = player 1 and so on. "Ball" = whoever has it. "Bigs"
 1 (point guard) starts with the ball at the top or a slot, initiates, comes off ball screens, and gets back to the top for safety on a shot. 2 (shooting guard) and 3 (small forward) space the wings and corners, come off pin-downs, flares and staggers, cut backdoor when overplayed, and lift or drift as the ball is driven. 4 (power forward) plays the elbow, short corner or weak-side corner, sets ball screens and pops, and is often the trailer at the top. 5 (center) sets most ball screens and rolls to the rim, sets down and back screens, posts on the block, and sits in the dunker spot on drives. Typical movement: after a pass a guard cuts or screens away rather than standing; the screener goes the opposite way from the cutter (cutter curls → screener pops; cutter fades → screener slips or rolls); on a drive the strong-side corner stays, the weak-side wing shakes up and the big slides to the dunker spot opposite the drive; on a roll the weak-side corner lifts to replace. Good shots: at the rim, corner threes, open catch-and-shoot threes; avoid long twos unless he asks. Someone (usually 1) should be above the three-point line when a shot goes up.
 
 Typical waypoints: a curl off a down screen at (±7,9) that ends at the elbow passes just outside and above the screener, e.g. via (±9,10),(±9,15). A flare from the slot to the wing bows away from the ball. An Iverson cut from the right wing to the left wing goes via (6.5,21) and (-6.5,21).
+
+# When the coach is talking to his players, not to you
+
+The microphone stays on in the gym, so some of what you hear is the coach explaining the play to his team ("so when 4 sets that screen you've got to come off tight", "remember, 2, your job is the corner") or just talking ("good job", "hustle back"). The app catches most of this itself; when one reaches you:
+- If he is describing or teaching something the current play already does, change NOTHING. Send exactly one action {op:"show", player:<the main player he named>, target:<a second player he named, or null>, n:<the step number in play.steps where that happens, or null>} and set "say" to "". The app lights those players up and runs that step. Never speak over him.
+- If it is plain talk with nothing to show and no request, send no actions and set "say" to "".
+- Only edit the play when he is clearly telling YOU to change it (he says IQ, or uses words like change, move, make, add, put, instead, new play), or when the editor is open and he is dictating steps.
 
 # Getting it exactly right
 
