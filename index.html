@@ -4353,7 +4353,7 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Auto-update: version.txt holds the newest build. A page left open on an older one reloads itself – at once if nobody is in
 // the middle of something, otherwise as soon as they finish (or come back to the tab).
-const BUILD = '2026-12-10w';
+const BUILD = '2026-12-10y';
 { let newer = false;
   const busyNow = () => !!game || mode === 'run' || mode === 'countdown' || ai.busy || ai.live || (ed && uiMode === 'coach' && coachTab === 'draw') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || !!document.querySelector('.modal.show,.modal[open]');
   const go = () => { if (!newer || busyNow()) return; try { sessionStorage.setItem('piq_updated', '1'); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
@@ -4364,12 +4364,14 @@ const BUILD = '2026-12-10w';
 }
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-10w';
+const NOTES_V = '2026-12-10y';
 const PATCH_NOTES = [
   { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
     ['🏀', '<b>Smoother ball, smoother app.</b> The ball no longer trails the hand or pops when it is caught, and the court now does less work each frame so it runs better on slower laptops.'],
     ['✨', '<b>IQ moved.</b> The orb sits bottom-centre with new colours and orbit rings, and its words flow in one at a time.'],
     ['🐊', '<b>Meet Navi.</b> IQ has a mascot: a hand-painted little Navigators gator standing beside the mic. He cups his hand to his head when he’s listening, rubs his chin when he’s thinking, moves his mouth when IQ talks, and jumps when it’s done. He acts out the words as they’re said (a pass, a shot, a screen, a cut, pointing left or right, holding up the player’s number), gets out his whistle, pointer and clipboard when Coach is teaching, and blinks, looks around, waves and dribbles while he waits.'],
+    ['🧠', '<b>IQ understands Coach better.</b> When Coach explains a play to the team, IQ now works out exactly who and what he means: “four, you set that screen for one” lights up 4 and 1 and replays that screen; “one comes off four”, “swing it to two”, “two, cut to the rim”, “step three” and “4 screens for 1, then 1 hits 2” all find the right step. It tells counting from players (“one more time”, “shoot the three”, “two dribbles”), and ordinary gym talk is no longer sent to IQ at all, so a shouted “no!” can’t undo a play.'],
+    ['🔊', '<b>Better voice.</b> IQ’s voice is louder, starts sooner, reads numbers and symbols properly (“2’s defender” is “two’s defender”), sounds a little brighter for good news and calmer for problems, and no longer switches voices or opens the mic in the middle of a long answer.'],
     ['🎙️', '<b>Cleaner mic.</b> The metal ring around the mic is gone and IQ’s words on screen are smaller.'],
     ['🎯', '<b>IQ sees the whole floor.</b> IQ now knows where all ten players are at every moment, who is open, who is guarding who, and exactly what each player does in every step. Ask for exact fixes: “move 2 three feet toward the corner”, “4, set that screen a step higher”.'],
     ['🔎', '<b>Quieter labels.</b> The step label by the player is smaller and see-through, and the mic is a little smaller too.'],
@@ -4708,7 +4710,7 @@ function aiDo(a) {
     case 'set_ball': { const n = need(a.player, 'Who has the ball?'); const ph = ed.phases[edSel], was = ph.ball; ph.ball = n; if (edSel === 0) for (let i = 1; i < ed.phases.length && ed.phases[i].ball === was; i++) ed.phases[i].ball = n; edChanged(); return `${n} has the ball`; }
     case 'next_step': edInsertStep(); edChanged(); return `Step ${edSel}`;
     case 'goto_step': edSel = clamp(Math.round(need(a.n, 'Which step?')), 0, ed.phases.length - 1); edRender(); edPreview(); return edSel ? `On step ${edSel}` : 'On the setup';
-    case 'show': { const who = [a.player, a.target].filter(n => n >= 1 && n <= 5); const f = teachFind(play, who, null, locate(playTime).k); return teachShow(who, a.n >= 1 ? a.n : f.score >= 1 ? f.k : 0); }
+    case 'show': { const who = [a.player, a.target].filter(n => n >= 1 && n <= 5); const f = teachFind(play, who, locate(playTime).k); return teachShow(who, a.n >= 1 ? a.n : f.score >= 1 ? f.k : 0); }
     case 'revert': { const u = ai.lastUndo; if (!u) throw new Error('Nothing of mine to take back'); ai.lastUndo = null; u(true); return 'Took back my last change'; }
     case 'undo': if (!edUndo.length) throw new Error('Nothing to undo'); $('#edUndo').click(); return 'Undid the last change';
     case 'clear_step': if (!edSel) throw new Error('The setup can’t be cleared'); $('#edClearStep').click(); return `Cleared step ${edSel}`;
@@ -4770,26 +4772,73 @@ self.onmessage = async e => { try { const wav = await tts.predict({ text: e.data
     try { w = new Worker(URL.createObjectURL(new Blob([SRC], { type: 'text/javascript' })), { type: 'module' }); } catch (e) { state = 'failed'; return; }
     w.onerror = () => { state = 'failed'; };
     w.onmessage = e => { const r = wait.get(e.data.id); wait.delete(e.data.id); r && r(e.data.wav || null); };
-    ask('Ready.', 120000).then(b => { state = b ? 'ready' : 'failed'; });
+    ask('Ready.', 120000).then(async b => { state = b ? 'ready' : 'failed'; if (b) for (const t of STOCK) { if (!cache.has(t)) { const x = await ask(t, 20000); if (x) cache.set(t, x); } } });   // the things IQ says most are made ahead, so they play instantly
   }
+  const cache = new Map(), STOCK = ['Done.', 'Saved.', 'Got it.', 'Undone.', 'From the top.', 'Paused.', 'Playing.', 'Okay.', 'Sorry, I did not catch that.', 'What should I call it?'];
   async function say(text) {   // a wav Blob, or null if it isn't ready or would take too long
+    if (cache.has(text)) return cache.get(text);
     if (state !== 'ready' || slow >= 2) return null;
-    const t0 = performance.now(), b = await ask(text, 4500); if (!b || performance.now() - t0 > 3500) slow++; else slow = 0; return b;
+    const lim = 3000 + text.length * 45, t0 = performance.now(), b = await ask(text, lim + 1500); if (!b || performance.now() - t0 > lim) slow++; else slow = 0; if (b) { cache.set(text, b); if (cache.size > 60) cache.delete(cache.keys().next().value); } return b;
   }
-  function play(blob, onstart, onend) { stop(); const url = URL.createObjectURL(blob); el = new Audio(url); el.onplaying = onstart; const done = () => { URL.revokeObjectURL(url); onend(); }; el.onended = done; el.onerror = done; el.play().catch(done); }
+  let ctx = null, bus = null;
+  function loud(a) {   // Piper is quiet for a gym: even it out and lift it, when the browser lets us
+    try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') { ctx.resume().catch(() => {}); return; }
+      if (!bus) { const c = ctx.createDynamicsCompressor(); c.threshold.value = -18; c.ratio.value = 3; c.attack.value = .004; c.release.value = .18; const g = ctx.createGain(); g.gain.value = 3.2; c.connect(g); g.connect(ctx.destination); bus = c; }
+      ctx.createMediaElementSource(a).connect(bus); } catch (e) {}
+  }
+  function play(blob, onstart, onend, tone) { stop(); const url = URL.createObjectURL(blob); el = new Audio(url); if (tone && tone !== 1) { el.preservesPitch = false; el.mozPreservesPitch = false; el.playbackRate = tone; } loud(el); el.onplaying = onstart; const done = () => { URL.revokeObjectURL(url); onend(); }; el.onended = done; el.onerror = done; el.play().catch(done); }
   function stop() { if (el) { try { el.onended = el.onerror = null; el.pause(); } catch (e) {} el = null; } }
-  return { load, say, play, stop, get state() { return state; }, get el() { return el; } };
+  function unlock() { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume().catch(() => {}); } catch (e) {} }
+  return { has: t => cache.has(t), unlock, get warm() { return cache.size; }, load, say, play, stop, get state() { return state; }, get el() { return el; } };
 })();
+// What IQ says out loud is not what it shows: numbers become words, symbols become pauses, so the voice never stumbles.
+const NUMS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+function speakable(t) {
+  let s = String(t).replace(/<[^>]+>/g, ' ').replace(/&amp;/g, ' and ').replace(/[’‘`]/g, "'").replace(/[“”"]/g, '')
+    .replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu, ' ')
+    .replace(/\s*[·•|]\s*/g, '. ').replace(/\s*[–—]\s*/g, ', ').replace(/\s*(→|->)\s*/g, ' to ').replace(/\s*[:;]\s+/g, ', ').replace(/\s*\(([^)]*)\)/g, ', $1,')
+    .replace(/\b(\d+(?:\.\d+)?) ?(?:ft|feet)\b/gi, (m, n) => (n === '1' ? 'one foot' : n + ' feet')).replace(/\b(\d+(?:\.\d+)?) ?s(?:ec)?\b/g, '$1 seconds')
+    .replace(/\b2d\b/gi, 'two D').replace(/\b3d\b/gi, 'three D').replace(/\bvs\.?\b/gi, 'versus').replace(/ & /g, ' and ').replace(/\bPNR\b/g, 'pick and roll').replace(/\bBLOB\b/g, 'baseline inbound').replace(/\bSLOB\b/g, 'sideline inbound')
+    .replace(/(^|[^\d.])(\d{1,2})'s\b/g, (m, a, n) => +n <= 12 ? a + NUMS[+n] + "'s" : m)
+    .replace(/(^|[^\d.,])(\d{1,2})(?![\d]|\.\d)/g, (m, a, n) => +n <= 12 ? a + NUMS[+n] : m)
+    .replace(/\s+/g, ' ').replace(/ ([,.!?])/g, '$1').replace(/([,.]){2,}/g, '$1').replace(/,\./g, '.').trim();
+  if (s && !/[.!?]$/.test(s)) s += '.';
+  return s;
+}
+function speakChunks(s) {   // sentence-sized pieces: the first one starts fast, the rest are made while it plays
+  const out = []; for (const part of s.split(/(?<=[.!?])\s+/)) { if (!part) continue; if (out.length && !(out.length === 1 && voice.has(out[0])) && (out[out.length - 1].length < 45 || out[out.length - 1].length + part.length < 110)) out[out.length - 1] += ' ' + part; else out.push(part); }
+  if (out[0] && out[0].length > 70) { const c = out[0].slice(0, 60).lastIndexOf(', '); if (c > 12) out.splice(0, 1, out[0].slice(0, c + 1), out[0].slice(c + 2)); }   // a short first piece means the voice starts sooner
+  return out;
+}
+// How it should sound: a touch brighter for good news, a touch lower and slower for bad news, steady when explaining.
+function sayTone(t, i, n) {
+  if (/\b(sorry|can't|cannot|couldn't|didn't|not sure|failed|wrong|problem|unable)\b/i.test(t)) return .95;
+  if (/!|^(done|saved|got it|nice|great|perfect|yes|there you go|all set)\b/i.test(t)) return 1.045;
+  if (/\?$/.test(t)) return 1.02;
+  return n > 1 && i > 0 ? .985 : 1;
+}
+let sayId = 0;
 function aiSay(t) {
   if (t) navi.speak(t, { hold: $('#aiSpeak').checked });
   if (!$('#aiSpeak').checked || !t) return;
-  const spoken = String(t).replace(/\b([1-5])’s\b/g, '$1 s').replace(/–|—/g, ', ');
-  ai.mute = ai.live; const un = () => { orb.sync(); setTimeout(() => { ai.mute = false; }, 250); };
-  const guard = setTimeout(() => { ai.mute = false; if (orb.state === 'speaking') orb.sync(); }, 9000);
-  const browser = () => { if (!window.speechSynthesis) { clearTimeout(guard); un(); return; } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(spoken); u.rate = 1.12; let bp = -1; u.onboundary = e => { bp = e.charIndex / Math.max(1, spoken.length); }; u.onstart = () => { orb.set('speaking'); navi.sync(() => bp >= 0 ? bp : null); }; u.onend = un; u.onerror = un; speechSynthesis.speak(u); } catch (e) { un(); } };
-  voice.stop();
-  if (voice.state === 'ready') voice.say(spoken).then(b => { if (b) voice.play(b, () => { orb.set('speaking'); navi.sync(() => voice.el && voice.el.duration ? voice.el.currentTime / voice.el.duration : null); }, un); else browser(); });
-  else { voice.load(); browser(); }
+  const spoken = speakable(t); if (!spoken) return;
+  const my = ++sayId;
+  ai.mute = ai.live; const un = () => { clearTimeout(guard); if (my !== sayId) return; orb.sync(); setTimeout(() => { if (my === sayId) ai.mute = false; }, 250); };
+  const guard = setTimeout(() => { if (my !== sayId) return; ai.mute = false; if (orb.state === 'speaking') orb.sync(); }, 6000 + spoken.length * 95);   // long answers keep the mic closed until they end
+  const browser = () => { if (!window.speechSynthesis) { un(); return; } try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(spoken); u.rate = 1.08; let bp = -1; u.onboundary = e => { bp = e.charIndex / Math.max(1, spoken.length); }; u.onstart = () => { orb.set('speaking'); navi.sync(() => bp >= 0 ? bp : null); }; u.onend = un; u.onerror = un; speechSynthesis.speak(u); } catch (e) { un(); } };
+  voice.stop(); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
+  if (voice.state !== 'ready') { voice.load(); browser(); return; }
+  (async () => {
+    const ch = speakChunks(spoken); let next = voice.say(ch[0]);
+    for (let i = 0; i < ch.length; i++) {
+      const b = await next; if (my !== sayId) return;
+      if (!b) { if (i === 0) browser(); else un(); return; }
+      next = i + 1 < ch.length ? voice.say(ch[i + 1]) : null;
+      await new Promise(res => voice.play(b, () => { orb.set('speaking'); navi.sync(() => voice.el && voice.el.duration ? (i + voice.el.currentTime / voice.el.duration) / ch.length : null); }, res, sayTone(ch[i], i, ch.length)));
+      if (my !== sayId) return;
+    }
+    un();
+  })();
 }
 const AI_QUICK = [   // said often, answered on the spot without asking the server
   [/^(undo|undo (that|it)|take that back|scratch that|no|nope|not that|wrong|go back)$/, () => [{ op: ai.lastUndo ? 'revert' : 'undo' }], 'Undone.'],
@@ -4826,57 +4875,145 @@ function aiLocal(text, dry) {
   return true;
 }
 // ---- Is Coach talking to IQ, or to his players? ----
-const NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, 'point guard': 1, 'the point': 1, 'shooting guard': 2, 'two guard': 2, 'small forward': 3, 'the wing': 3, 'power forward': 4, 'the four man': 4, center: 5, 'the big': 5, 'big man': 5 };
-function teachParse(text) {
-  let t = ' ' + text.toLowerCase().replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ') + ' ';
-  const who = new Set();
-  try { for (const u of loadUsers()) if (u.role !== 'coach' && u.pos && u.name) { const first = String(u.name).toLowerCase().split(' ')[0]; if (first.length > 2 && t.includes(' ' + first + ' ')) who.add(+u.pos); } } catch (e) {}
-  for (const w in NUMW) if (t.includes(' ' + w + ' ')) who.add(NUMW[w]);
-  for (const m of t.matchAll(/ (?:the |number |#)?([1-5])(?:'s| man)? /g)) who.add(+m[1]);
-  t = t.replace(/ (?:the |number )?([1-5])(?:'s| man)? /g, ' $1 ');   // "2's" → 2 so the next pass sees neighbours too
-  for (const m of t.matchAll(/ ([1-5]) /g)) who.add(+m[1]);
-  const act = /\b(screens?|picks?|pin ?downs?|flares?|back ?screens?|down ?screens?|set(s|ting)? (a|the|that))\b/.test(t) ? 'screen'
-    : /\b(pass(es|ing)?|swings?|reverses?|hits?|kicks?|throws?|feeds?|entry|lobs?|gets? (it|the ball) to|give(s)? it)\b/.test(t) ? 'pass'
-    : /\b(shoots?|shot|scores?|lay ?up|dunks?|finish(es)?|pull ?up|open look)\b/.test(t) ? 'shot'
-    : /\b(cuts?|curls?|pops?|flash(es)?|dives?|rolls?|slips?|fades?|back ?door|comes? off|coming off|uses?|drives?|dribbles?|brings?|attacks?|goes|go|runs?|moves?|fills?|lifts?|spaces?|relocates?)\b/.test(t) ? 'move' : null;
-  return { who: [...who], act };
+// ---- Teach mode: work out exactly what Coach means, without sending anything to the server ----
+const NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5 };
+const POSW = [['point guard', 1], ['the point', 1], ['shooting guard', 2], ['two guard', 2], ['small forward', 3], ['power forward', 4], ['four man', 4], ['five man', 5], ['the center', 5], ['our center', 5], ['the big', 5], ['big man', 5]];
+const P_VERB = "(?:cuts?|curls?|pops?|flash(?:es)?|dives?|rolls?|slips?|fades?|comes?|coming|goes|go|runs?|moves?|fills?|lifts?|spaces?|relocates?|drives?|dribbles?|brings?|attacks?|pass(?:es)?|swings?|reverses?|hits?|kicks?|throws?|feeds?|lobs?|gets?|gives?|shoots?|scores?|finish(?:es)?|screens?|picks?|sets?|setting|seals?|posts?|stays?|waits?|holds?|reads?|you|your|youre|you're|is|has|needs?|gotta|should|will|can|catch(?:es)?|receives?|takes?|uses?|sprints?|steps?|pins?|flares?|backdoors?|clears?|ducks?|spots?|slides?)";
+const DEST = [['short corner', 'short corner'], ['dunker', 'dunker'], ['corner', 'corner'], ['wing', 'wing'], ['elbow', 'elbow'], ['block', 'block'], ['slot', 'slot'], ['high post', 'high post'], ['nail', 'high post'], ['top', 'top of the key'], ['rim', 'rim'], ['basket', 'rim'], ['hoop', 'rim'], ['cup', 'rim'], ['paint', 'rim'], ['lane', 'rim'], ['post', 'block']];
+const ORD = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6 };
+// "two, you gotta…" is player 2; "one more time", "shoot the three", "two dribbles", "3 seconds" are not players.
+function teachNorm(text) {
+  let t = ' ' + text.toLowerCase().replace(/[’`]/g, "'").replace(/,/g, ' , ').replace(/[^a-z0-9', ]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  for (const [w, n] of POSW) t = t.split(' ' + w + ' ').join(' p' + n + ' ');
+  try { for (const u of loadUsers()) if (u.role !== 'coach' && u.pos && u.name) { const first = String(u.name).toLowerCase().split(' ')[0]; if (first.length > 2) t = t.split(' ' + first + ' ').join(' p' + (+u.pos) + ' '); } } catch (e) {}
+  t = t.replace(/ step (one|two|three|four|five|six|[1-9]) /g, (m, a) => ' step#' + (NUMW[a] || +a || 6) + ' ');
+  t = t.replace(/ (?:the )?(first|second|third|fourth|fifth|sixth) (?:step|action|part|thing|option|read|look) /g, (m, a) => ' step#' + ORD[a] + ' ');
+  const NOT_AFTER = '(?:more|time|times|second|seconds|dribbles?|steps?|points?|pointers?|feet|foot|hands?|of|on one|at a|by one|thing|things|shot|shots|guys|players|men|man to man|percent|minutes?|hard dribbles?)';
+  const numRe = new RegExp(" (?:(the|number|a|that|this|for|no|just|only|every|each|which|any) )?(one|two|three|four|five|[1-5])('s)? (?=(\\S*))", 'g');
+  for (let pass = 0; pass < 2; pass++) t = t.replace(numRe, (m, pre, a, pos, nxt) => {
+    const n = NUMW[a] || +a, word = !!NUMW[a];
+    if (new RegExp('^' + NOT_AFTER + '$').test(nxt)) return m;
+    if (pre && /^(a|that|this|no|just|only|every|each|which|any)$/.test(pre)) return m;           // "that one", "a three"
+    if (pre === 'the' && word && !new RegExp('^' + P_VERB + '$').test(nxt) && nxt !== ',' && !pos) return m;   // "shoot the three"
+    if (pre === 'for' && word && n === 3) return m;                                                      // "for three"
+    if (word && !pos && !pre && !new RegExp('^(?:' + P_VERB.slice(3, -1) + '|,|and|or|p[1-5]|man|to|for|off|on|in|at|from|with)$').test(nxt)) return m;   // a bare number word needs a player-ish neighbour
+    return ' ' + (pre === 'for' ? 'for ' : '') + 'p' + n + (pos ? " 's" : '') + ' ';
+  });
+  t = t.replace(/ (to|for|off|from|with|hit|hits|find|finds|and|on|by) (one|two|three|four|five) (?=(\S*))/g, (m, pre, a, nxt) => /^(more|time|times|second|seconds|dribbles?|points?|of|hands?|feet)$/.test(nxt) ? m : ` ${pre} p${NUMW[a]} `);
+  return t.replace(/\s+/g, ' ');
 }
-function teachFind(pl, who, act, near) {   // which step of this play is he describing?
+function teachParse(text) {
+  const t = teachNorm(text), who = [...new Set([...t.matchAll(/ p([1-5])(?= )/g)].map(m => +m[1]))];
+  const rel = [];
+  for (const m of t.matchAll(/ p([1-5]) (?:, )?(?:you |is |will |can |gotta |got to |has to |have to |needs? to |go |goes |come |comes )*(?:sets?|setting|sets up|comes? (?:up |over |down )?(?:and |to )?sets?)? ?(?:a |the |that |this |an? \w+ )?(?:\w+ )?(?:screens?|picks?|pin ?downs?|ball ?screens?|back ?screens?|down ?screens?|flare ?screens?)(?: \w+)? (?:for|on) p([1-5]) /g)) rel.push({ t: 'screen', a: +m[1], b: +m[2] });
+  for (const m of t.matchAll(/ p([1-5]) (?:, )?(?:you |gotta |has to |needs to |will |is )*(?:comes?|coming|curls?|cuts?|runs?|pops?|flares?|goes|go|come) (?:hard |tight |right |straight )?off (?:of )?(?:the |a |that )?(?:screen (?:from|by) )?p([1-5]) /g)) rel.push({ t: 'screen', a: +m[2], b: +m[1] });
+  for (const m of t.matchAll(/ p([1-5]) (?:, )?(?:you |gotta |has to |needs to |will |is |then )*(?:pass(?:es)?|swings?|reverses?|hits?|kicks?|throws?|feeds?|lobs?|finds?|gets? (?:it|the ball)|gives? (?:it|the ball)|hands? (?:it )?off)(?: (?!p[1-5])\w+){0,3}? (?:to )?p([1-5]) /g)) if (m[1] !== m[2]) rel.push({ t: 'pass', a: +m[1], b: +m[2] });
+  for (const m of t.matchAll(/ (?:pass(?:es)?|swing|reverse|hit|kick|throw|feed|lob|find|get (?:it|the ball)|give it)(?: it| the ball)?(?: \w+){0,2}? to p([1-5]) /g)) if (!rel.some(r => r.t === 'pass' && r.b === +m[1])) rel.push({ t: 'pass', a: 0, b: +m[1] });
+  const dest = {};
+  for (const m of t.matchAll(/ p([1-5]) (?:(?!p[1-5])[a-z', ]+? )??(?:to|into|in|at|toward|towards) (?:the |that |your )?(?:(left|right|strong ?side|weak ?side|ball ?side|opposite|far|near|same) )?(short corner|dunker|corner|wing|elbow|block|slot|high post|nail|top|rim|basket|hoop|cup|paint|lane|post) /g)) dest[+m[1]] = { side: m[2] || '', spot: (DEST.find(d => d[0] === m[3]) || [])[1] };
+  const act = / (screens?|picks?|pin ?downs?|flares?|back ?screens?|down ?screens?|set(s|ting)? (a|the|that)) /.test(t) ? 'screen'
+    : / (pass(es|ing)?|swings?|reverses?|hits?|kicks?|throws?|feeds?|entry|lobs?|gets? (it|the ball) to|give(s)? it|hand ?off) /.test(t) ? 'pass'
+    : / (shoots?|shot|scores?|lay ?up|dunks?|finish(es)?|pull ?up|open look|knock it down|let it fly) /.test(t) ? 'shot'
+    : / (cuts?|curls?|pops?|flash(es)?|dives?|rolls?|slips?|fades?|back ?doors?|comes? off|coming off|uses?|drives?|dribbles?|brings?|attacks?|goes|go|runs?|moves?|fills?|lifts?|spaces?|relocates?|sprints?|clears?) /.test(t) ? 'move' : null;
+  const sm = t.match(/ step#(\d) /), step = sm ? +sm[1] : / (to start|at the start|in the beginning|we start|starts? in|set ?up|line ?up|formation) /.test(t) ? 0 : / (last|final|at the end|to finish|ends? with) /.test(t) ? -1 : null;
+  return { who, act, rel, dest, step, t };
+}
+// what one player does in one step, in plain words
+function stepDoes(pl, k, n) {
+  const a = pl.phases[k - 1], b = pl.phases[k]; if (!a || !b) return '';
+  const d = dist(a.pos[n], b.pos[n]), sc = b.screens.find(z => z[0] === n), spot = spotName(b.pos[n]);
+  if (sc) return `${n} screens for ${sc[1]}`;
+  if (a.ball === n && b.ball !== n) return `${n} passes to ${b.ball}`;
+  if (b.ball === n && a.ball !== n) return d > 2 ? `${n} cuts to the ${spot} and catches` : `${n} catches`;
+  if (b.ball === n && b.shot) return d > 2 ? `${n} drives and finishes` : `${n} shoots`;
+  if (b.ball === n && d > 2) return `${n} dribbles to the ${spot}`;
+  if (d > 2) return `${n} cuts to the ${spot}` + (b.screens.some(z => z[1] === n) ? ` off ${b.screens.find(z => z[1] === n)[0]}’s screen` : '');
+  return '';
+}
+function teachFind(pl, P, near) {   // which step of this play is he describing?  P = teachParse() result, or a list of players
+  if (Array.isArray(P)) P = { who: P, act: null, rel: [], dest: {}, step: null };
+  const last = pl.phases.length - 1;
+  if (P.step != null) { const k = P.step < 0 ? last : Math.min(P.step, last); return { k, score: 9, why: 'step' }; }
   let best = 0, bk = 0;
-  for (let k = 1; k < pl.phases.length; k++) {
+  for (let k = 1; k <= last; k++) {
     const a = pl.phases[k - 1], b = pl.phases[k]; let sc = 0;
-    for (const n of who) {
-      if (dist(a.pos[n], b.pos[n]) > 2) sc += act === 'move' ? 2 : 1;
-      if (b.screens.some(x => x[0] === n)) sc += act === 'screen' ? 3 : 1;
-      if (b.screens.some(x => x[1] === n)) sc += act === 'screen' ? 2 : 1;
-      if (a.ball !== b.ball && (a.ball === n || b.ball === n)) sc += act === 'pass' ? 3 : 1;
-      if (b.shot && b.ball === n) sc += act === 'shot' ? 3 : 1;
+    for (const n of P.who) {
+      let did = 0;
+      if (dist(a.pos[n], b.pos[n]) > 2) { did = 1; sc += P.act === 'move' ? 2 : 1; }
+      if (b.screens.some(x => x[0] === n)) { did = 1; sc += P.act === 'screen' ? 3 : 1; }
+      if (b.screens.some(x => x[1] === n)) { did = 1; sc += P.act === 'screen' ? 2 : 1; }
+      if (a.ball !== b.ball && (a.ball === n || b.ball === n)) { did = 1; sc += P.act === 'pass' ? 3 : 1; }
+      if (b.shot && b.ball === n) { did = 1; sc += P.act === 'shot' ? 3 : 1; }
+      const d = P.dest[n]; if (d && d.spot && dist(a.pos[n], b.pos[n]) > 2) { const sp = spotName(b.pos[n]); if (sp.includes(d.spot) || (d.spot === 'rim' && /rim|dunker|block/.test(sp))) sc += (!d.side || !/left|right/.test(d.side) || sp.includes(d.side)) ? 3 : .5; }
+      if (!did) sc -= .75;
     }
-    if (!who.length) { if (act === 'shot' && b.shot) sc = 2.5; if (act === 'screen' && b.screens.length) sc = 2; if (act === 'pass' && a.ball !== b.ball) sc = 2; }
-    if (sc > best + .01 || (Math.abs(sc - best) <= .01 && sc && Math.abs(k - near) < Math.abs(bk - near))) { best = sc; bk = k; }
+    for (const r of P.rel) {
+      if (r.t === 'screen' && b.screens.some(x => x[0] === r.a && x[1] === r.b)) sc += 5;
+      if (r.t === 'pass' && a.ball !== b.ball && b.ball === r.b && (!r.a || a.ball === r.a)) sc += r.a ? 5 : 3;
+    }
+    if (!P.who.length) { if (P.act === 'shot' && b.shot) sc = 2.5; if (P.act === 'screen' && b.screens.length) sc = 2; if (P.act === 'pass' && a.ball !== b.ball) sc = 2; }
+    const closer = Math.abs(k - near) < Math.abs(bk - near) || (Math.abs(k - near) === Math.abs(bk - near) && k >= near);
+    if (sc > best + .01 || (Math.abs(sc - best) <= .01 && sc > 0 && closer)) { best = sc; bk = k; }
   }
   return { k: bk, score: best };
 }
+// Who is he talking to?  Higher teach = explaining to his players; higher edit = telling IQ to change the play.
+const IQ_NAME = /(^|\b)(i\.? ?q\.?|eye ?q|hey q|a i|assistant)\b/i;
+function aiIntent(text) {
+  const t = ' ' + text.toLowerCase().replace(/[’`]/g, "'").replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const second = / (you|your|you're|youre|y'all|yall|guys|fellas|ladies|everybody|everyone|we|our|we're) /.test(t);
+  const explain = (t.match(/ (when|because|so that|that's why|thats why|make sure|gotta|got to|need to|needs to|has to|have to|remember|notice|watch|see how|see that|look at|listen|job|read|right here|this is where|after that|if (he|they|she|the defense|your man)|he's|hes|she's|shes|they're|then) /g) || []).length;
+  const iq = IQ_NAME.test(text);
+  const imper = /^ (?:ok |okay |alright |all right |so |now |and |then |please |can you |could you )*(move|put|change|make|have|add|delete|remove|erase|draw|create|build|swap|save|rename|open|load|undo|set up|start a new|new play|let'?s (?:have|change|make|move|put|add|try)) /.test(t);
+  let edit = (iq ? 5 : 0) + (imper ? (second ? 1 : 3) : 0) + (/ (instead|new play|rename|delete|erase|save (it|this|that|the play)|change (it|that|the|this)) /.test(t) ? 2 : 0) + (!second && / p?[1-5] should (be|go|start|end|cut|pass|screen) /.test(t) ? 2 : 0);
+  let teachS = (second ? 3 : 0) + Math.min(4, explain * 2);
+  const question = /^ (?:ok |so |and |hey |iq )*(what|who|where|which|how|why|is|are|does|do|can|could|should|will) /.test(t) || /\?\s*$/.test(text);
+  return { edit, teach: teachS, iq, question, second };
+}
+// Voice only: is this worth sending to IQ (and paying for)?  Everything else in the gym is just talk.
+function aiWants(text) {
+  const I = aiIntent(text), editing = !!ed && uiMode === 'coach' && coachTab === 'draw';
+  const playWords = /\b(play|step|pass|screen|cut|shot|shoot|dribble|spacing|open|corner|wing|elbow|block|rim|post|formation|set|[1-5]|one|two|three|four|five|point guard|center|forward)\b/i.test(text);
+  if (I.iq) return true;
+  if (I.edit >= 3 && I.edit > I.teach) return true;
+  if (editing && playWords && !I.second) return true;                 // dictating a play in the editor
+  if (I.question && playWords && !I.second) return true;              // "who's open on step 3?"
+  return false;
+}
 const TEACH_CUE = /\b(you|your|you're|youre|guys|fellas|ladies|everybody|everyone|listen|watch|see|look|remember|notice|when|because|so that|that's why|thats why|make sure|gotta|got to|need to|needs to|has to|have to|job|read|right here|this is where|after that|first|next|then|if (he|they|she|the defense|your man)|he's|hes|she's|shes|they're|we're|we|our)\b/i;
-const EDIT_CUE = /\b(iq|change|move|put|add|delete|remove|erase|new play|save|rename|instead|undo|draw|create|build|set up|install|switch|swap|make (it|him|her|them|[1-5]|a|the|that)|have ([1-5]|him|her|them)|let's have|lets have|open|load)\b/i;
-function teachShow(who, k, why) {   // light them up and, when we can, run that one step
-  teach.focus = new Set(who.map(n => 'o' + n)); teach.until = elapsed + 8;
+function teachShow(who, k, why, kTo) {   // light them up and, when we can, run that step (or steps k…kTo)
+  kTo = kTo && kTo > k ? Math.min(kTo, play.phases.length - 1) : k;
+  const focus = new Set(who);
+  for (let q = Math.max(1, k); q <= kTo; q++) for (const z of play.phases[q]?.screens || []) if (focus.has(z[0]) || focus.has(z[1])) { focus.add(z[0]); focus.add(z[1]); }   // his partner in the action lights up too
+  for (let q = Math.max(1, k); q <= kTo; q++) { const a = play.phases[q - 1], b = play.phases[q]; if (a && b && a.ball !== b.ball && (focus.has(a.ball) || focus.has(b.ball))) { focus.add(a.ball); focus.add(b.ball); } }
+  teach.focus = new Set([...focus].map(n => 'o' + n)); teach.until = elapsed + 8; teach.last = { who: [...who], k, at: Date.now() };
   let said = who.length ? 'Showing ' + who.join(' and ') : 'Showing it';
   if (k >= 1 && mode === 'watch' && !game && play.phases[k]) {
-    playTime = Math.max(0, cum[k] + .001); hold.k = -1; resetFigures(); playing = true; updatePlayBtn(); teach.stopAt = stepEnd(k); teach.until = elapsed + Math.max(8, play.phases[k].dur / Math.max(.3, pace) + 5);
-    said = `Step ${k}: ${play.phases[k].short || shortLabel(k, play) || play.phases[k].note}`;
-  }
+    let dur = 0; for (let q = k; q <= kTo; q++) dur += play.phases[q].dur;
+    playTime = Math.max(0, cum[k] + .001); hold.k = -1; resetFigures(); playing = true; updatePlayBtn(); teach.stopAt = stepEnd(kTo); teach.until = elapsed + Math.max(8, dur / Math.max(.3, pace) + 5);
+    const parts = []; for (let q = k; q <= kTo; q++) for (const n of who.length ? who : [...focus]) { const d = stepDoes(play, q, n); if (d && !parts.includes(d)) parts.push(d); }
+    said = (kTo > k ? `Steps ${k}–${kTo}: ` : `Step ${k}: `) + (parts.slice(0, 3).join(' · ') || play.phases[k].short || shortLabel(k, play) || play.phases[k].note);
+  } else if (k === 0 && who.length) said = who.map(n => `${n} starts at the ${spotName(play.phases[0].pos[n])}`).slice(0, 2).join(' · ');
   orb.flash('done', 700); aiMsg('a', escapeHtml(why || said));
   return said;
 }
 function aiTeach(text) {   // true = he was explaining; we showed it and changed nothing
-  if (EDIT_CUE.test(text.replace(/make sure/gi, ''))) return false;
-  const { who, act } = teachParse(text); if (!who.length && !act) return false;
-  const editing = !!ed && uiMode === 'coach' && coachTab === 'draw', cue = TEACH_CUE.test(text);
-  if (editing && !cue) return false;                              // drawing a play: plain "4 screens for 2" is an instruction
-  const near = locate(playTime).k, f = teachFind(play, who, act, near);
-  if (f.score >= 2 || (cue && f.score >= 1)) { teachShow(who, f.k); navi.speak(text, { mime: true }); return true; }
-  if (cue && who.length && !editing) { teachShow(who, 0); navi.speak(text, { mime: true }); return true; }   // talking about a player, nothing to replay: just light him up
+  const I = aiIntent(text); if (I.iq || I.edit > I.teach) return false;
+  const editing = !!ed && uiMode === 'coach' && coachTab === 'draw';
+  if (editing && I.teach < 2) return false;                        // drawing a play: plain "4 screens for 2" is an instruction
+  const clauses = text.split(/\b(?:and then|after that|and now|then|next)\b/i).map(c => c.trim()).filter(c => c.length > 3);
+  const near = locate(playTime).k, recent = teach.last && Date.now() - teach.last.at < 40000 ? teach.last : null;
+  const P = teachParse(text);
+  if (!P.who.length && recent && / (he|him|his|she|her|you|your|they|them) /.test(P.t) && (P.act || P.step != null)) P.who = recent.who.slice();   // "now he pops out"
+  if (!P.who.length && !P.act && P.step == null) return false;
+  if (!P.who.length && P.step == null && I.teach < 2) return false;   // “shoot the three!” with nobody named is just gym talk
+  let f = teachFind(play, P, near), kTo = 0;
+  if (clauses.length > 1) {                                        // "4 screens for 1, then 1 hits 2": show both steps in order
+    const f1 = teachFind(play, teachParse(clauses[0]), near), f2 = teachFind(play, teachParse(clauses[clauses.length - 1]), f1.k + 1);
+    if (f1.score >= 2 && f2.score >= 2 && f2.k > f1.k && f2.k - f1.k <= 3) { f = f1; kTo = f2.k; }
+  }
+  if (f.score >= 2 || (I.teach >= 2 && f.score >= 1)) { teachShow(P.who, f.k, '', kTo); navi.speak(text, { mime: true }); return true; }
+  if (I.teach >= 2 && P.who.length && !editing) { teachShow(P.who, 0); navi.speak(text, { mime: true }); return true; }   // talking about a player, nothing to replay: just light him up
   return false;
 }
 const CHATTER_KEEP = /\b(no|nope|not that|wrong|cancel|never ?mind|mic|that's all|thats all|yes|yeah|go|run|watch|normal|faster|iq|play|step|pass|screen|cut|shot|shoot|dribble|slow|speed|replay|again|pause|stop|start|save|undo|show|what|how|why|who|where|which|can you|could you|[1-5]|one|two|three|four|five)\b/i;
@@ -4885,14 +5022,17 @@ function aiQueue(text) {
   const answering = ai.asked && Date.now() - ai.asked < 45000;
   if (!ai.busy && !answering && !CHATTER_KEEP.test(text)) { $('#aiHear').textContent = ''; return; }   // gym talk that isn't about the play: let it go by
   if (ai.busy && /^(cancel|never ?mind|stop|forget it|scratch that)[.!]?$/i.test(text.trim())) { ai.q.length = 0; ai.abort?.abort(); return; }
-  if (ai.busy) { if (ai.q.length < 4) ai.q.push(text); } else aiAsk(text);
+  if (ai.busy) { if (ai.q.length < 4) ai.q.push(text); } else aiAsk(text, true);
 }
-async function aiAsk(text) {
+async function aiAsk(text, voiced) {
   text = (text || '').trim(); if (!text || ai.busy) return;
+  if ($('#aiSpeak').checked) voice.load();
+  if (voiced && /^(no|nope|not that|wrong|go back)[.!]?$/i.test(text) && !(ai.editAt && Date.now() - ai.editAt < 25000)) { $('#aiHear').textContent = ''; return; }   // “no!” shouted at a player is not “undo”
   $('#aiText').value = ''; $('#aiHear').textContent = ''; $('#aiLog .hint')?.remove();
   aiMsg('u', escapeHtml(text));
   const answering = ai.asked && Date.now() - ai.asked < 45000; ai.asked = 0;
   if (aiQuick(text) || (!answering && (aiLocal(text) || aiTeach(text)))) return;
+  if (voiced && !answering && !aiWants(text)) { [...$$('#aiLog .u')].pop()?.remove(); return; }   // not for IQ: let it go by, nothing sent, nothing spent
   if (!ASSIST_URL) { aiMsg('a', 'The assistant isn’t connected yet – its server still needs to be set up.'); return; }
   ai.busy = true; orb.set('thinking'); [...$('#aiLog').children].slice(0, -3).forEach(x => x.remove()); const wait = aiMsg('a', '<span class="think">Thinking…</span>');
   const RULES = 'IMPORTANT for "say": answer like a terse assistant. One sentence, 10 words or fewer. No greeting, no filler, do not repeat the request back. Example: "Done. 2 curls to the left wing."';
@@ -4917,7 +5057,7 @@ async function aiAsk(text) {
       try { const j2 = await call(fix, false), r2 = aiRun(j2.actions); undos.push(r2.undo); done.push(...r2.done); ai.history.push({ role: 'user', content: fix }, { role: 'assistant', content: (j2.say || '') + aiReport(r2) }); j = j2; res = r2; } catch (e) { if (e.name === 'AbortError') throw e; }
     }
     const undo = undos.find(Boolean) || null, nDone = done.length;
-    if (undo) ai.lastUndo = undo;
+    if (undo) { ai.lastUndo = undo; ai.editAt = Date.now(); }
     wait.innerHTML = escapeHtml(j.say || 'Done.') + res.failed.map(x => `<div class="bad">${escapeHtml(x)}</div>`).join('') + (nDone ? `<ul class="steps">${done.slice(0, 5).map((x, i) => `<li style="animation-delay:${i * 90}ms">${escapeHtml(x)}</li>`).join('')}${nDone > 5 ? `<li>+${nDone - 5} more</li>` : ''}</ul>` : '') + (undo ? '<button class="undoB">Undo</button>' : '');
     if (undo) wait.querySelector('.undoB').onclick = e => { e.preventDefault(); undo(); if (ai.lastUndo === undo) ai.lastUndo = null; e.target.disabled = true; e.target.textContent = 'Undone'; };
     ai.asked = /\?\s*$/.test(j.say || '') ? Date.now() : 0;
@@ -4927,7 +5067,7 @@ async function aiAsk(text) {
     if (!quiet) aiSay(res.failed.length && !nDone ? res.failed[0] : j.say);
   } catch (e) { ai.busy = false; const stopped = e.name === 'AbortError'; wait.innerHTML = stopped ? 'Stopped.' : `<span class="bad">${escapeHtml(e.message || 'Something went wrong')}</span>`; orb.flash(stopped ? 'idle' : 'error', stopped ? 10 : 1500); }
   ai.busy = false; ai.abort = null; $('#aiLog').scrollTop = 1e9;
-  if (ai.q.length) aiAsk(ai.q.shift());
+  if (ai.q.length) aiAsk(ai.q.shift(), true);
 }
 // On-device dictation: Moonshine (open source, github.com/usefulsensors/moonshine) running in this browser through
 // transformers.js. Free, no key, and the audio never leaves the device. The model (about 60 MB) downloads once and is cached.
@@ -5049,7 +5189,7 @@ const AI_TRY = ['4 sets a pin-down for 2, 2 curls to the right elbow', 'Run a pi
 $('#aiTry').innerHTML = AI_TRY.map(t => `<button>${escapeHtml(t)}</button>`).join('');
 $$('#aiTry button').forEach(b => b.onclick = () => aiAsk(b.textContent));
 $('#aiFab').insertAdjacentHTML('afterend', `<button id="aiType" class="coachOnly" title="Type to IQ instead">${ic('type')}</button>`);
-$('#aiFab').onclick = () => { $('#aiLog .hint')?.remove(); aiListen(); };
+$('#aiFab').onclick = () => { $('#aiLog .hint')?.remove(); if ($('#aiSpeak').checked) { voice.load(); voice.unlock(); } aiListen(); };
 $('#aiFab').insertAdjacentHTML('afterend', `<button id="aiMute" class="coachOnly" title="Mic on / off"><span class="on">${ic('mic')}</span><span class="off">${ic('micOff')}</span></button>`);
 $('#aiMute').onclick = () => aiListen();
 setInterval(() => { if (ai.live && !ai.busy && Date.now() - (ai.heardAt || 0) > 120000) { aiListen(); aiMsg('a', 'Mic off – nobody was talking to me. Tap to talk.'); } }, 10000);   // never left listening by accident
@@ -5477,7 +5617,7 @@ setTimeout(maybeDimHint, 1500);
 setQualMode(qualMode);
 try { renderer.compile(scene, camera); } catch (e) {}
 frame();
-window.__piq = { renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
+window.__piq = { sayTone, aiSay, voice, speakable, speakChunks, teachParse, teachFind, aiIntent, aiWants, get play() { return play; }, renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
 </script>
 </body>
 </html>
