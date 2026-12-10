@@ -215,6 +215,32 @@
   #userMenu{position:absolute;right:56px;top:58px;width:230px;background:var(--panel);border:1px solid var(--line2);border-top:3px solid var(--acc);border-radius:14px;padding:8px;display:none;z-index:8;box-shadow:0 20px 50px rgba(0,0,0,.55)}
   #userMenu button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 10px;border-radius:8px;cursor:pointer;font-weight:700}
   #userMenu button:hover{background:var(--panel3)}
+  #aiFab{position:fixed;right:18px;bottom:132px;z-index:40;align-items:center;gap:8px;padding:11px 16px 11px 13px;border-radius:999px;border:1px solid #37c79f;background:linear-gradient(135deg,#17806a,#0e4a3c);color:#fff;font:800 14px system-ui;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 4px rgba(31,163,127,.18)}
+  #aiFab:hover{filter:brightness(1.12)}
+  body.aiOpen #aiFab{display:none!important}
+  #aiPanel{position:fixed;right:18px;bottom:18px;z-index:55;width:min(380px,calc(100vw - 24px));max-height:min(620px,calc(100dvh - 90px));display:none;flex-direction:column;background:rgba(10,16,14,.97);border:1px solid var(--line2);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.65);backdrop-filter:blur(10px);overflow:hidden}
+  body.aiOpen #aiPanel{display:flex}
+  .aiHead{display:flex;align-items:center;gap:8px;padding:12px 12px 10px 16px;border-bottom:1px solid var(--line)}
+  .aiHead small{color:var(--mute);font-size:11.5px}
+  #aiLog{flex:1;min-height:120px;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+  #aiLog .m{max-width:88%;padding:8px 11px;border-radius:13px;line-height:1.4;font-size:13.5px}
+  #aiLog .u{align-self:flex-end;background:#14453a;border:1px solid #1f6a57}
+  #aiLog .a{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}
+  #aiLog .a ul{margin:6px 0 0;padding-left:16px;color:var(--mute);font-size:12.5px}
+  #aiLog .a .bad{color:#ffb3b3}
+  #aiLog .a .undo{margin-top:7px}
+  #aiLog .hint{color:var(--mute);font-size:13px;line-height:1.5}
+  #aiHear{min-height:0;padding:0 16px;color:var(--acc2);font-style:italic;font-size:13.5px}
+  #aiHear:not(:empty){padding:2px 16px 8px}
+  .aiRow{display:flex;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+  .aiRow input{flex:1;min-width:0}
+  #aiMic{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid #37c79f;background:linear-gradient(135deg,#17806a,#0e4a3c);font-size:20px;cursor:pointer;color:#fff}
+  #aiMic.on{background:#c23a32;border-color:#ff8a80;animation:aiPulse 1.1s infinite}
+  @keyframes aiPulse{50%{box-shadow:0 0 0 9px rgba(239,91,82,.22)}}
+  .aiTry{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 12px}
+  .aiTry button{background:none;border:1px solid var(--line2);border-radius:999px;color:var(--mute);padding:4px 10px;font-size:12px;cursor:pointer}
+  .aiTry button:hover{color:var(--text);border-color:var(--acc)}
+  @media (max-width:700px){#aiFab{right:10px;bottom:150px;padding:11px 13px}#aiFab span{display:none}#aiPanel{right:6px;left:6px;bottom:6px;width:auto}}
   .coachOnly{display:none!important}
   body.isCoach .coachOnly{display:flex!important}
   /* sign-in screen */
@@ -336,9 +362,116 @@
   .poscover{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0 4px}
   .poscover div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;font-size:11px}
   .poscover b{display:block;font-family:var(--jersey);font-weight:400;font-size:15px;color:var(--acc2)}
+  /* ===== v2 look: glass, glow, motion (card glow, voice bars and sliding tabs adapted from 21st.dev components) ===== */
+  :root{--bg:#050807;--panel:#0b110f;--panel2:#111917;--panel3:#17221e;--line:#1d2a26;--line2:#2b3d37;--r:14px;--glow:111,220,187;--ui:"Inter Tight",system-ui,"Segoe UI",Roboto,sans-serif;--spring:cubic-bezier(.3,1.35,.5,1);--out:cubic-bezier(.2,.8,.2,1)}
+  html,body{font-family:var(--ui);font-size:14.5px}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  #shell{background:radial-gradient(900px 520px at 10% -12%,rgba(31,163,127,.17),transparent 62%),radial-gradient(760px 520px at 104% 112%,rgba(15,92,78,.2),transparent 60%),var(--bg)}
+  header{background:rgba(7,11,10,.7);backdrop-filter:blur(14px) saturate(1.3);z-index:3}
+  header:after{height:2px;background:linear-gradient(90deg,transparent,var(--acc) 30%,var(--acc2) 50%,var(--acc) 70%,transparent);background-size:200% 100%;animation:sweep 7s linear infinite;box-shadow:0 0 18px rgba(31,163,127,.5)}
+  @keyframes sweep{to{background-position:-200% 0}}
+  .crest{transition:transform .5s var(--spring)}.logo:hover .crest{transform:rotate(-12deg) scale(1.08)}
+  nav.modes{position:relative;background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.08);border-radius:14px}
+  nav.modes button{position:relative;z-index:1;border-radius:10px;transition:color .25s}
+  nav.modes button.on{background:none;color:var(--green)}
+  #navPill{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:10px;background:linear-gradient(180deg,#fff,#dcece6);box-shadow:0 6px 20px rgba(31,163,127,.4);transition:transform .42s var(--spring),width .42s var(--spring);z-index:0;pointer-events:none}
+  aside{background:linear-gradient(180deg,rgba(13,19,17,.9),rgba(8,12,11,.96));backdrop-filter:blur(10px)}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes pop{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:none}}
+  .panel.on>*{animation:rise .5s var(--out) both}
+  .panel.on>*:nth-child(2){animation-delay:.04s}.panel.on>*:nth-child(3){animation-delay:.08s}.panel.on>*:nth-child(4){animation-delay:.12s}.panel.on>*:nth-child(5){animation-delay:.16s}.panel.on>*:nth-child(6){animation-delay:.2s}.panel.on>*:nth-child(n+7){animation-delay:.24s}
+  aside h2,.pbHead h2{background:linear-gradient(92deg,#fff 20%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:22px}
+  .card,.pbcard{--mx:50%;--my:0%;position:relative;border-radius:14px;transition:border-color .2s,transform .22s var(--out),box-shadow .22s,background-color .2s}
+  .card:hover,.pbcard:hover{background:radial-gradient(240px circle at var(--mx) var(--my),rgba(var(--glow),.16),transparent 62%),var(--panel3);border-color:rgba(var(--glow),.45);transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.38)}
+  .card.on{box-shadow:inset 4px 0 0 var(--acc),0 0 0 1px rgba(31,163,127,.25),0 10px 30px rgba(15,92,78,.25)}
+  .card:active,.pbcard:active{transform:scale(.985)}
+  .tag{border-radius:999px;padding:2px 8px}
+  .tip{border-radius:12px;background:linear-gradient(135deg,rgba(31,163,127,.1),rgba(15,26,22,.6))}
+  .btn{border-radius:10px;transition:border-color .15s,background-color .15s,transform .18s var(--out),box-shadow .18s}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.3)}
+  .btn:active{transform:scale(.96)}
+  .btn.pri{border-color:rgba(255,255,255,.6);background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.3) 50%,transparent 65%) -160% 0/260% 100% no-repeat,linear-gradient(135deg,#29bd94,#0f5c4e);transition:background-position .7s var(--out),transform .18s var(--out),box-shadow .18s,filter .15s}
+  .btn.pri:hover{background-position:160% 0,0 0;box-shadow:0 0 0 1px var(--green),0 10px 26px rgba(31,163,127,.45)}
+  .seg{border-radius:12px;background:rgba(255,255,255,.04)}
+  .seg button{border-radius:9px;transition:background-color .22s,color .22s,box-shadow .22s,transform .15s}
+  .seg button:active{transform:scale(.95)}
+  .seg button.on{background:linear-gradient(135deg,#1c9c7a,#0f5c4e);box-shadow:inset 0 0 0 1px #ffffff40,0 6px 16px rgba(15,92,78,.45)}
+  input[type=text],input[type=number],input[type=password],textarea,select{border-radius:10px;transition:border-color .15s,box-shadow .15s}
+  input[type=text]:focus,input[type=number]:focus,input[type=password]:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(var(--glow),.18)}
+  #bar{border-radius:20px;background:rgba(8,12,11,.7);backdrop-filter:blur(18px) saturate(1.4);border-color:rgba(255,255,255,.1)}
+  .round{box-shadow:0 0 0 5px rgba(31,163,127,.16),0 10px 26px rgba(31,163,127,.4);transition:transform .2s var(--spring),box-shadow .2s}
+  .round:hover{transform:scale(1.09);box-shadow:0 0 0 7px rgba(31,163,127,.22),0 12px 30px rgba(31,163,127,.55)}
+  .round:active{transform:scale(.94)}
+  .ghostbtn,.iconbtn{transition:transform .18s var(--spring),border-color .15s}.ghostbtn:hover,.iconbtn:hover{transform:scale(1.1)}
+  #stepCard{border-radius:16px;backdrop-filter:blur(14px);background:rgba(7,11,10,.7)}
+  .overlay{backdrop-filter:blur(12px) saturate(1.2)}
+  .dialog{border-radius:22px;animation:pop .36s var(--spring)}
+  #toast{background:rgba(244,244,241,.96);transition:transform .45s var(--spring),opacity .25s}
+  .edacts button,.edsteps button{transition:transform .15s var(--out),border-color .15s,background-color .15s}.edacts button:hover,.edsteps button:hover{transform:translateY(-1px)}
+  /* playbook: sidebar list with live thumbnails */
+  .pbTop{display:flex;align-items:center;gap:8px;margin-bottom:4px}.pbTop h2{margin:0;flex:1}
+  .playcard{display:grid;grid-template-columns:78px 1fr;gap:12px;align-items:center;padding:9px 12px 9px 9px}
+  .playcard canvas,.playcard .dice{width:78px;height:54px;border-radius:9px;display:block;background:#0c1512;border:1px solid rgba(255,255,255,.07)}
+  .playcard .dice{display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,#1a5a49,#0c1512)}
+  .playcard .tag{margin-left:0;margin-right:4px}
+  /* playbook: full-screen gallery */
+  #pb{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:radial-gradient(1000px 500px at 50% -10%,rgba(31,163,127,.2),transparent 60%),rgba(4,7,6,.9);backdrop-filter:blur(20px) saturate(1.2)}
+  body.pbOpen #pb{display:flex;animation:pbIn .3s ease}
+  @keyframes pbIn{from{opacity:0}to{opacity:1}}
+  .pbHead{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:20px 28px 12px;max-width:1500px;width:100%;margin:0 auto}
+  .pbHead h2{font-size:30px;margin:0 8px 0 0}
+  #pbSearch{flex:1;min-width:170px;max-width:360px;border-radius:999px;padding:10px 16px;width:auto}
+  .pbChips{display:flex;gap:6px;flex-wrap:wrap}
+  .pbChips button{border:1px solid var(--line2);background:rgba(255,255,255,.04);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:700;color:var(--mute);transition:all .2s var(--out)}
+  .pbChips button:hover{color:var(--text);border-color:var(--acc)}
+  .pbChips button.on{background:#fff;color:var(--green);border-color:#fff;box-shadow:0 6px 18px rgba(31,163,127,.35)}
+  #pbGrid{flex:1;overflow:auto;padding:10px 28px 48px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;align-content:start;grid-auto-rows:max-content;max-width:1500px;width:100%;margin:0 auto}
+  .pbcard{border:1px solid var(--line);background:var(--panel2);border-radius:18px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;animation:rise .5s var(--out) both;animation-delay:calc(var(--i,0)*40ms)}
+  .pbcard:hover{transform:translateY(-5px);box-shadow:0 22px 50px rgba(0,0,0,.5),0 0 0 1px rgba(var(--glow),.3)}
+  .pbcard canvas{width:100%;aspect-ratio:16/10;display:block;background:#0c1512;flex:none}
+  .pbcard .inf{padding:12px 15px 15px}
+  .pbcard b{font-family:var(--jersey);font-weight:400;font-size:19px;letter-spacing:.6px;display:block;margin-bottom:4px}
+  .pbcard small{display:block;color:var(--mute);margin-top:6px;line-height:1.4}
+  .pbcard .tag{margin:0 4px 0 0}
+  .pbcard.on{border-color:var(--acc);box-shadow:0 0 0 2px rgba(31,163,127,.4),0 18px 44px rgba(0,0,0,.45)}
+  .pbcard .now{position:absolute;top:10px;left:10px;background:var(--acc);color:#fff;font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 9px;border-radius:999px;box-shadow:0 4px 14px rgba(31,163,127,.6)}
+  .pbcard .acts{position:absolute;top:8px;right:8px;display:flex;gap:6px;opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s}
+  .pbcard:hover .acts,.pbcard:focus-within .acts{opacity:1;transform:none}
+  @media (hover:none){.pbcard .acts{opacity:1;transform:none}}
+  .pbcard .acts button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(5,8,7,.72);backdrop-filter:blur(6px);cursor:pointer;transition:transform .15s var(--spring),border-color .15s}
+  .pbcard .acts button:hover{transform:scale(1.14);border-color:var(--acc2)}
+  .pbcard .prog{margin-top:8px}
+  .pbnew{border-style:dashed;border-color:var(--line2);align-items:center;justify-content:center;min-height:230px;color:var(--mute);gap:6px;font-weight:800;background:rgba(255,255,255,.02)}
+  .pbnew i{font-style:normal;font-size:34px;line-height:1}
+  .pbEmpty{grid-column:1/-1;text-align:center;color:var(--mute);padding:60px 0}
+  /* coach AI: voice bars */
+  #aiFab{background:linear-gradient(135deg,#1c9c7a,#0e4a3c);animation:fabIn .6s var(--spring) .4s both}
+  #aiFab:before{content:"";position:absolute;inset:-3px;border-radius:999px;background:conic-gradient(from var(--a,0deg),transparent 0 60%,rgba(111,220,187,.9),transparent 80%);z-index:-1;animation:spin 3.2s linear infinite;filter:blur(3px)}
+  @property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+  @keyframes spin{to{--a:360deg}}
+  @keyframes fabIn{from{opacity:0;transform:translateY(20px) scale(.8)}to{opacity:1;transform:none}}
+  body.aiOpen #aiPanel{animation:pop .34s var(--spring)}
+  #aiLog .m{animation:rise .3s var(--out) both}
+  #aiViz{display:flex;align-items:center;justify-content:center;gap:3px;height:0;overflow:hidden;transition:height .25s var(--out)}
+  #aiViz.on{height:34px}
+  #aiViz span{width:3px;height:26px;border-radius:9px;background:linear-gradient(180deg,var(--acc2),var(--acc));transform:scaleY(.18);animation:viz 1s ease-in-out infinite;animation-delay:calc(var(--i)*-83ms);animation-play-state:paused}
+  #aiViz.on span{animation-play-state:running}
+  @keyframes viz{0%,100%{transform:scaleY(.18)}35%{transform:scaleY(1)}70%{transform:scaleY(.45)}}
+  /* intro */
+  #intro{position:fixed;inset:0;z-index:300;background:radial-gradient(600px 400px at 50% 45%,#0f3a30,#050807 70%);display:grid;place-items:center;pointer-events:none;animation:introOut .55s ease 1.35s forwards}
+  #intro .ib{display:flex;flex-direction:column;align-items:center;gap:14px}
+  #intro .crest{width:84px;height:84px;animation:introCrest .8s var(--spring) both}#intro .crest b{font-size:28px}
+  #intro .iw{font-family:var(--jersey);font-size:44px;letter-spacing:3px;color:#fff;animation:introWord .8s var(--out) .18s both}#intro .iw em{font-style:normal;color:var(--acc2)}
+  #intro .il{height:3px;width:220px;border-radius:9px;background:linear-gradient(90deg,transparent,var(--acc2),transparent);animation:introLine .9s var(--out) .3s both}
+  @keyframes introCrest{from{opacity:0;transform:scale(.3) rotate(-160deg)}to{opacity:1;transform:none}}
+  @keyframes introWord{from{opacity:0;letter-spacing:40px;filter:blur(8px)}to{opacity:1;letter-spacing:3px;filter:none}}
+  @keyframes introLine{from{transform:scaleX(0);opacity:0}to{transform:none;opacity:1}}
+  @keyframes introOut{to{opacity:0;visibility:hidden;transform:scale(1.06)}}
+  @media (max-width:760px){.pbHead{padding:14px 14px 8px}.pbHead h2{font-size:24px;flex:1}#pbGrid{padding:8px 14px 40px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.pbcard b{font-size:16px}.pbcard small{display:none}#pbSearch{max-width:none;order:3;flex-basis:100%}}
+  @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#intro{display:none}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Graduate&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Graduate&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
 </script>
@@ -366,7 +499,7 @@
   <section class="panel on" id="p-watch">
     <div id="youBox"></div>
     <div id="coachBox"></div>
-    <h2>Watch a play</h2>
+    <div class="pbTop"><h2>Playbook</h2><button class="btn sm" id="pbOpen">⊞ See all plays</button></div>
     <p class="sub">Pick a play and press ▶. The camera follows the action and explains each step on the court.</p>
     <div id="playList"></div>
     <button class="btn sm coachOnly" id="tweakBtn" style="margin-top:4px">✏️ Change this play</button>
@@ -588,6 +721,20 @@
 </div>
 <div id="auth"><div class="authcard" id="authCard"></div></div>
 <div id="tour"><div id="tourHole"></div><div id="tourBox"><h3 id="tourT"></h3><p id="tourP"></p><div class="foot"><div class="dots" id="tourDots"></div><button class="btn sm" id="tourSkip">Skip</button><button class="btn sm" id="tourBack">Back</button><button class="btn pri sm" id="tourNext">Next</button></div></div></div>
+<div id="intro"><div class="ib"><div class="crest"><b>SA</b></div><div class="iw">PLAY<em>IQ</em></div><div class="il"></div></div></div>
+<div id="pb">
+  <div class="pbHead"><h2>Playbook</h2><input type="text" id="pbSearch" placeholder="🔍 Find a play…"><div class="pbChips" id="pbChips"></div><span class="grow"></span><button class="btn" id="pbClose">✕ Close</button></div>
+  <div id="pbGrid"></div>
+</div>
+<button id="aiFab" class="coachOnly" title="Coach AI – tell PlayIQ what to do">🎙️<span>Coach AI</span></button>
+<div id="aiPanel">
+  <div class="aiHead"><b>🎙️ Coach AI</b><small>powered by Claude</small><span class="grow"></span><label class="ck" title="Read answers out loud"><input type="checkbox" id="aiSpeak" checked> Voice</label><button class="iconbtn" id="aiClose" title="Close">✕</button></div>
+  <div id="aiLog"></div>
+  <div id="aiViz"></div>
+  <div id="aiHear"></div>
+  <div class="aiRow"><button id="aiMic" title="Tap and talk">🎙️</button><input type="text" id="aiText" placeholder="Tap the mic and talk, or type…" maxlength="2000"><button class="btn pri" id="aiSend">Send</button></div>
+  <div class="aiTry" id="aiTry"></div>
+</div>
 <div id="toast"></div>
 
 <script type="module">
@@ -2505,8 +2652,10 @@ function startFree(seed = (Math.random() * 1e9) | 0) {
 }
 function renderPlayList() {
   const showProg = me && me.role !== 'coach';
-  $('#playList').innerHTML = plays.map(p => { const pr = showProg ? playProgress(p) : null; return `<button class="card playcard ${p.id === curPlayId ? 'on' : ''}" data-id="${escapeHtml(p.id)}"><b>${escapeHtml(p.name)}</b>${p.kind ? `<span class="tag kind" title="${p.kind === 'BLOB' ? 'Baseline out of bounds' : 'Sideline out of bounds'}">${p.kind === 'BLOB' ? 'INBOUND · BASELINE' : 'INBOUND · SIDELINE'}</span>` : ''}${p.placeholder ? '<span class="tag">PLACEHOLDER</span>' : ''}<small>${escapeHtml(p.desc || '')} · ${p.phases.length - 1} steps</small>${pr ? `<div class="prog"><span class="${pr.watched ? 'done' : ''}">${pr.watched ? '✓' : '○'} Watched</span><span class="${pr.best != null ? 'done' : ''}">${pr.best != null ? '✓' : '○'} Practiced${pr.best != null ? ' ' + pr.best : ''}</span><span class="${(pr.bestGame ?? 0) >= 80 ? 'done' : ''}">${(pr.bestGame ?? 0) >= 80 ? '✓' : '○'} Game speed</span></div>` : ''}</button>`; }).join('');
-  $('#playList').insertAdjacentHTML('afterbegin', `<button class="card playcard freecard ${curPlayId === 'free' ? 'on' : ''}" data-id="free"><b>🎲 Free play</b><span class="tag kind">NEW</span><small>No set play – the players read the defense and react. Different every possession.</small>${curPlayId === 'free' ? '<span class="btn sm" id="freeNew" style="margin-top:6px;display:inline-block">🎲 New possession</span>' : ''}</button>`);
+  $('#playList').innerHTML = plays.map(p => { const pr = showProg ? playProgress(p) : null; return `<button class="card playcard ${p.id === curPlayId ? 'on' : ''}" data-id="${escapeHtml(p.id)}"><canvas width="156" height="108"></canvas><span><b>${escapeHtml(p.name)}</b><small>${pbTags(p)}${p.phases.length - 1} steps</small>${pr ? pbProg(pr) : ''}</span></button>`; }).join('');
+  $('#playList').insertAdjacentHTML('afterbegin', `<button class="card playcard freecard ${curPlayId === 'free' ? 'on' : ''}" data-id="free"><span class="dice">🎲</span><span><b>Free play</b><small>Players read the defense. Different every time.</small>${curPlayId === 'free' ? '<span class="btn sm" id="freeNew" style="margin-top:6px;display:inline-block">🎲 New possession</span>' : ''}</span></button>`);
+  $$('#playList canvas').forEach(cv => { const pl = plays.find(q => q.id === cv.parentElement.dataset.id); if (pl) pbDraw(cv, pl, null); });
+  if (document.body.classList.contains('pbOpen')) renderPlaybook();
   $$('#playList .card').forEach(b => b.onclick = e => {
     if (mode !== 'watch' || game) return;
     if (b.dataset.id === 'free') { if (curPlayId !== 'free' || e.target.id === 'freeNew') { startFree(); if (e.target.id === 'freeNew') { playing = true; updatePlayBtn(); } } return; }
@@ -3027,20 +3176,25 @@ function edApplyStroke(pts) {
   if (pts.length < 2) return;
   if (edSel === 0) { if (ed.phases.length < 2) edInsertStep(); else edSel = 1; }
   const R = edRead(pts); if (R.err) { toast(R.err); return; } if (R.kind === 'setup') return;
+  edCommit(R, pts[pts.length - 1]);
+}
+// carry out one read action (from a drawn stroke or from the assistant). Returns what happened, or null (reason in edCommit.err)
+function edCommit(R, e) {
+  const fail = m => { edCommit.err = m; toast(m); return null; };
   let a = ed.phases[edSel - 1], b = ed.phases[edSel];
-  const { n, holder, sm, kind } = R, e = pts[pts.length - 1];
+  const { n, holder, sm, kind } = R;
   const setVia = (ph, v) => { if (v && v.length) { ph.via = ph.via || {}; ph.via[n] = v; } else if (ph.via) { delete ph.via[n]; if (!Object.keys(ph.via).length) delete ph.via; } };
   const startOf = i => (b.screens.some(x => x[0] === i) ? b.pos[i] : a.pos[i]);
   let said = '';
   if (kind === 'pass') {
     const mate = R.mate;
     if (a.ball !== b.ball && b.ball !== n) { edInsertStep(); a = ed.phases[edSel - 1]; b = ed.phases[edSel]; }
-    if (b.shot) { toast('This step already ends in a shot – press Next step first'); return; }
+    if (b.shot) return fail('This step already ends in a shot – press Next step first');
     if (a.ball !== n && b.ball === n) { edInsertStep(); a = ed.phases[edSel - 1]; b = ed.phases[edSel]; }   // he caught it this step: pass happens next step
     b.ball = mate; b.lob = dist(b.pos[mate], RIM2) < 8 && dist(a.pos[mate], b.pos[mate]) > 4;
     said = b.lob ? `Lob from ${n} to ${mate}` : `${n} passes to ${mate}`;
   } else if (kind === 'shot') {
-    if (b.ball !== n) { toast(`${n} doesn’t have the ball in this step`); return; }
+    if (b.ball !== n) return fail(`${n} doesn’t have the ball in this step`);
     if (a.ball !== b.ball) { edInsertStep(); a = ed.phases[edSel - 1]; b = ed.phases[edSel]; }
     b.shot = true; said = `${n} ${{ dunk: 'dunks', layup: 'lays it in' }[finishOf(ed, edSel)] || 'shoots'}`;
   } else if (kind === 'screen') {   // a line that runs into a teammate: stand next to him on the side he came from
@@ -3059,7 +3213,7 @@ function edApplyStroke(pts) {
     said = `${n} ghost screen for ${mate}, ${dist(end, RIM2) < 8 ? 'slips to the rim' : 'pops'}`;
   } else {   // CUT or DRIBBLE: snap the end to a real spot on the floor, keep the curve
     const sp = nearSpot(e), end = sp ? [sp[1], sp[2]] : r05(clampCourt(e));
-    if (holder && b.ball !== n) { toast(`${n} passed it already this step – press Next step`); return; }
+    if (holder && b.ball !== n) return fail(`${n} passed it already this step – press Next step`);
     b.pos[n] = end; b.screens = b.screens.filter(x => x[0] !== n);
     setVia(b, viaFor(sm, a.pos[n], end));
     const curved = !!(b.via && b.via[n]);
@@ -3069,8 +3223,10 @@ function edApplyStroke(pts) {
     } else said = `${n} ${holder ? 'dribbles' : curved ? 'curls' : 'cuts'} to the ${sp ? sp[0] : spotName(end)}`;
   }
   edAutoStep(edSel);
-  toast('✓ ' + said.replace(/the the /g, 'the '), 1600);
+  said = said.replace(/the the /g, 'the ');
+  toast('✓ ' + said, 1600);
   edChanged();
+  return said;
 }
 // erase: undo everything one player does in this step
 function edErase(c) {
@@ -3445,8 +3601,16 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-07';
+const NOTES_V = '2026-12-10';
 const PATCH_NOTES = [
+  { v: '2026-12-10', title: 'Coach AI, new Playbook, new look', items: [
+    ['📚', '<b>New Playbook.</b> Every play is now a card with its own mini court. Hover a card and the play runs right there. Tap <b>See all plays</b> to search, filter by sets, inbounds and counters, and start a play in one tap. Coaches can change, copy or delete a play from its card.'],
+    ['✨', '<b>New look.</b> Cleaner panels, smoother motion, glowing cards, a sliding tab bar and a quick intro. Everything is where it was – it just feels better.'],
+    ['🎙️', '<b>Talk to PlayIQ.</b> Coaches get a <b>Coach AI</b> button. Tap the mic and say it like you would in practice – “4 sets a pin-down for 2, 2 curls to the right elbow”, “move 5 to the short corner”, “1 hits 2 and 2 shoots”. It builds it on the board.'],
+    ['🧠', '<b>It knows the language.</b> Pin-downs, flares, staggers, Iverson and zipper cuts, UCLA, chin, Spain pick and roll, DHO, ghost screens, slips, pops and more – and it fixes dictation mistakes like “for” meaning 4.'],
+    ['🕹️', '<b>It can run the app.</b> “Open Michigan”, “play it at half speed”, “show it in 2D”, “new play called Navigator”, “undo that”, “save it”. Every answer has an <b>Undo all</b> button.'],
+    ['🔒', 'Coach account only. The AI key stays on our own server, never in the app.'],
+  ] },
   { v: '2026-12-07', title: 'Drawing upgrade + Free play', items: [
     ['🌀', '<b>Curves stay curved.</b> Draw a curl, a banana cut or a dribble around a screen – the player now runs exactly that path instead of a straight line. Works on the 3D court, the 2D whiteboard and the drawing board.'],
     ['👻', '<b>Ghost screens.</b> Draw a line <i>at</i> a teammate and then away – the screener fakes the screen and pops (or slips to the rim if you end it there). No contact, and the defender jumps a screen that never comes. Shown as a dashed screen with a G. Michigan’s opening ghost now plays this way.'],
@@ -3462,6 +3626,244 @@ const PATCH_NOTES = [
     ['☁️', 'Accounts and team data sync across devices.'],
   ] },
 ];
+
+// ---------------------------------------------------------------------------
+// COACH AI – the coach says (or types) what he wants; Claude turns it into actions; aiRun carries them out.
+// The Anthropic key is never in this page: requests go to our own small server (assistant-server/), which
+// checks the caller is the signed-in coach. Everything Claude can do in the app is one of the ops below.
+// ---------------------------------------------------------------------------
+const ASSIST_URL = localStorage.getItem('piq_assist_url') || '';   // set after the server is deployed
+const ai = { busy: false, history: [], rec: null };
+const aiSpot = name => { const q = SPOTS.find(z => z[0] === name); return q ? [q[1], q[2]] : null; };
+const aiPt = a => (a.spot && aiSpot(a.spot)) || (a.x != null && a.y != null ? r05(clampCourt([+a.x, +a.y])) : null);
+function aiEditor() {   // make sure the drawing board is open on a play
+  if (uiMode !== 'coach') setUiMode('coach');
+  if (coachTab !== 'draw') setCoachTab('draw');
+  if (!ed) edLoad(curPlayId === 'free' ? plays[0] : curPlayObj());
+}
+function aiState() {
+  const src = ed || (curPlayId === 'free' ? plays[0] : curPlayObj()), k = ed ? edSel : 0, ph = src.phases[k], prev = src.phases[k - 1];
+  const players = {}; for (let n = 1; n <= 5; n++) players[n] = { position: POS[n][1], at: ph.pos[n], near: spotName(ph.pos[n]), ...(prev ? { startedStepAt: prev.pos[n] } : {}), jersey: roster[n] };
+  let names = {}; try { for (const u of loadUsers()) if (u.role !== 'coach' && u.pos) (names[u.pos] = names[u.pos] || []).push(u.name); } catch (e) {}
+  return {
+    screen: uiMode === 'coach' ? 'coach/' + coachTab : uiMode, editorOpen: !!ed && uiMode === 'coach' && coachTab === 'draw',
+    play: { name: src.name, step: k, lastStep: src.phases.length - 1, ballHolderThisStep: ph.ball, stepEndsInShot: !!ph.shot, players,
+      steps: src.phases.map((q, i) => ({ step: i, what: i ? (q.note || shortLabel(i, src)) : 'Setup', ball: q.ball, shot: !!q.shot, screens: q.screens })) },
+    savedPlays: plays.map(q => q.name), playersByPosition: names, playing, speed: (PACES.find(z => Math.abs(z.v - pace) < .01) || {}).name || pace, view: view2d ? '2d' : '3d',
+  };
+}
+// one action -> what happened (string) or throws with the reason
+function aiDo(a) {
+  const EDIT = ['cut', 'dribble', 'pass', 'screen', 'ghost', 'shot', 'place', 'set_ball', 'next_step', 'goto_step', 'undo', 'clear_step', 'erase', 'delete_step', 'set_duration', 'describe', 'new_play', 'rename_play', 'template', 'save_play'];
+  if (EDIT.includes(a.op)) aiEditor();
+  const need = (v, m) => { if (v == null || v === '') throw new Error(m); return v; };
+  const act = (R, e) => { edCommit.err = ''; const said = edCommit(R, e); if (said == null) throw new Error(edCommit.err || 'That didn’t work'); return said; };
+  const step = () => { if (edSel === 0) { if (ed.phases.length < 2) edInsertStep(); else edSel = 1; } return [ed.phases[edSel - 1], ed.phases[edSel]]; };
+  switch (a.op) {
+    case 'cut': case 'dribble': {
+      const [A, B] = step(), n = a.player ?? (a.op === 'dribble' ? B.ball : need(null, 'Which player?')), end = need(aiPt(a), `Where should ${n} go?`), holder = B.ball === n;
+      const via = (a.via || []).map(v => clampCourt([+v.x, +v.y])), sm = [A.pos[n], ...via, end];
+      return act({ n, holder, sm, kind: holder ? 'dribble' : 'cut' }, end);
+    }
+    case 'pass': { const [A, B] = step(), n = B.ball, t = need(a.target, 'Pass to who?'); if (t === n) throw new Error(`${n} already has the ball`); return act({ n, holder: true, sm: [B.pos[n], B.pos[t]], kind: 'pass', mate: t }, B.pos[t]); }
+    case 'shot': { const [A, B] = step(), n = B.ball, said = act({ n, holder: true, sm: [B.pos[n], RIM2], kind: 'shot' }, RIM2); if (FINISH_CLIP[a.text]) { ed.phases[edSel].finish = a.text; edAutoStep(edSel); edChanged(); } return said; }
+    case 'screen': case 'ghost': {
+      const [A, B] = step(), n = need(a.player, 'Who sets the screen?'), t = need(a.target, 'Who is the screen for?');
+      if (n === t) throw new Error('A player can’t screen for himself'); if (B.ball === n) throw new Error(`${n} has the ball – he can’t screen`);
+      const mp = B.screens.some(z => z[0] === t) ? B.pos[t] : A.pos[t], from = A.pos[n], d = dist(from, mp) || 1, at = [mp[0] + (from[0] - mp[0]) / d * 2.6, mp[1] + (from[1] - mp[1]) / d * 2.6];
+      if (a.op === 'screen') return act({ n, holder: false, sm: [from, at, mp], kind: 'screen', mate: t }, mp);
+      const end = aiPt(a) || mp; return act({ n, holder: false, sm: [from, at, end], kind: 'ghost', mate: t, at }, end);
+    }
+    case 'place': { const n = need(a.player, 'Which player?'), q = need(aiPt(a), `Where should ${n} stand?`), ph = ed.phases[edSel]; ph.pos[n] = q; if (ph.via) delete ph.via[n]; if (edSel) edAutoStep(edSel); edChanged(); return `${n} at the ${spotName(q)}`; }
+    case 'set_ball': { const n = need(a.player, 'Who has the ball?'); const ph = ed.phases[edSel], was = ph.ball; ph.ball = n; if (edSel === 0) for (let i = 1; i < ed.phases.length && ed.phases[i].ball === was; i++) ed.phases[i].ball = n; edChanged(); return `${n} has the ball`; }
+    case 'next_step': edInsertStep(); edChanged(); return `Step ${edSel}`;
+    case 'goto_step': edSel = clamp(Math.round(need(a.n, 'Which step?')), 0, ed.phases.length - 1); edRender(); edPreview(); return edSel ? `On step ${edSel}` : 'On the setup';
+    case 'undo': if (!edUndo.length) throw new Error('Nothing to undo'); $('#edUndo').click(); return 'Undid the last change';
+    case 'clear_step': if (!edSel) throw new Error('The setup can’t be cleared'); $('#edClearStep').click(); return `Cleared step ${edSel}`;
+    case 'erase': { if (!edSel) throw new Error('Nothing to erase in the setup'); const n = need(a.player, 'Erase which player?'); edErase(ed.phases[edSel].pos[n]); return `Erased ${n}'s move`; }
+    case 'delete_step': if (!edSel) throw new Error('The setup can’t be deleted'); $('#edDelPh').click(); return 'Deleted the step';
+    case 'set_duration': { if (!edSel) throw new Error('The setup has no time'); ed.phases[edSel].dur = clamp(+need(a.n, 'How many seconds?'), .3, 10); edChanged(); return `Step takes ${ed.phases[edSel].dur}s`; }
+    case 'describe': { const ph = ed.phases[edSel]; ph.note = need(a.text, 'What should it say?'); ph.auto = false; edChanged(); return 'Updated the words for this step'; }
+    case 'new_play': edLoad({ id: 'p' + Date.now(), name: (a.text || 'New Play').slice(0, 40), desc: '', phases: [{ note: 'Setup', ball: 1, pos: { 1: [0, 30], 2: [18.5, 19.5], 3: [-18.5, 19.5], 4: [-21.5, 3], 5: [6.5, 7.5] } }] }); return `New play: ${ed.name}`;
+    case 'open_play': {
+      const want = need(a.text, 'Which play?').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const q = plays.find(z => z.name.toLowerCase().replace(/[^a-z0-9]/g, '') === want) || plays.find(z => z.name.toLowerCase().replace(/[^a-z0-9]/g, '').includes(want)) || plays.find(z => want.includes(z.name.toLowerCase().replace(/[^a-z0-9]/g, '')));
+      if (!q) throw new Error(`I couldn’t find a play called “${a.text}”`);
+      curPlayId = q.id; setPlay(clone(q)); applySpotForPlay(); renderPlayList(); renderYou(); if (uiMode === 'coach' && coachTab === 'draw') edLoad(q); else ed = null; return `Opened ${q.name}`;
+    }
+    case 'rename_play': ed.name = need(a.text, 'What’s the new name?').slice(0, 40); edChanged(); return `Renamed to ${ed.name}`;
+    case 'template': { const f = TEMPLATES[need(a.text, 'Which set?')]; if (!f) throw new Error('I don’t have that starter set'); edLoad(f(), 1); return `Loaded ${ed.name}`; }
+    case 'save_play': $('#edSave').click(); return `Saved ${ed.name}`;
+    case 'watch': case 'restart': if (ed && uiMode === 'coach' && coachTab === 'draw') { edPreviewing = true; setPlay(clone(ed)); } playTime = 0; hold.k = -1; resetFigures(); playing = true; updatePlayBtn(); return 'Playing it';
+    case 'pause': playing = false; updatePlayBtn(); return 'Paused';
+    case 'speed': { const id = { walk: 'walk', half: 'half', practice: 'prac', prac: 'prac', game: 'game' }[String(a.text || '').toLowerCase()], pc = PACES.find(z => z.id === id); if (!pc) throw new Error('Speeds are walk, half, practice or game'); setPace(pc.v); return `${pc.name} speed`; }
+    case 'view': setView(String(a.text).toLowerCase() === '2d' ? '2d' : '3d'); return view2d ? '2D whiteboard' : '3D court';
+    case 'free_play': setUiMode('watch'); startFree(); playing = true; updatePlayBtn(); return 'New free-play possession';
+    case 'go': { const t = String(a.text || '').toLowerCase(); if (t === 'draw' || t === 'coach') aiEditor(); else if (['watch', 'practice', 'game'].includes(t)) setUiMode(t); else throw new Error('I can open Watch, Practice, Game or the drawing board'); return `Opened ${t}`; }
+  }
+  throw new Error(`I don’t know how to “${a.op}”`);
+}
+function aiRun(actions) {   // run a list; returns { done:[...], failed:[...], undo() }
+  const before = ed ? { ed: JSON.stringify(ed), sel: edSel } : null, done = [], failed = []; let touched = false;
+  for (const a of actions || []) { try { done.push(aiDo(a)); touched = true; } catch (e) { failed.push(e.message); if (failed.length >= 3) break; } }
+  return { done, failed, undo: before && touched ? () => { ed = JSON.parse(before.ed); edSel = Math.min(before.sel, ed.phases.length - 1); edLast = JSON.stringify(ed); aiEditor(); edRender(); edPreview(); toast('Put it back the way it was'); } : null };
+}
+function aiMsg(cls, html) { const d = document.createElement('div'); d.className = 'm ' + cls; d.innerHTML = html; $('#aiLog').appendChild(d); $('#aiLog').scrollTop = 1e9; return d; }
+function aiSay(t) { if (!$('#aiSpeak').checked || !window.speechSynthesis || !t) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 1.05; speechSynthesis.speak(u); } catch (e) {} }
+async function aiAsk(text) {
+  text = (text || '').trim(); if (!text || ai.busy) return;
+  $('#aiText').value = ''; $('#aiHear').textContent = ''; $('#aiLog .hint')?.remove();
+  aiMsg('u', escapeHtml(text));
+  if (!ASSIST_URL) { aiMsg('a', 'The assistant isn’t connected yet – its server still needs to be set up.'); return; }
+  ai.busy = true; const wait = aiMsg('a', '<i>Thinking…</i>');
+  try {
+    const body = { text, state: aiState(), history: ai.history.slice(-8) }, dev = localStorage.getItem('piq_dev_key');
+    if (dev) body.devKey = dev; else if (cloud.auth?.currentUser) body.idToken = await cloud.auth.currentUser.getIdToken();
+    const r = await fetch(ASSIST_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || `The assistant didn’t answer (${r.status}).`);
+    const res = aiRun(j.actions);
+    wait.innerHTML = escapeHtml(j.say || 'Done.') + (res.done.length ? `<ul>${res.done.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>` : '') + res.failed.map(x => `<div class="bad">⚠️ ${escapeHtml(x)}</div>`).join('') + (res.undo ? '<div class="undo"><button class="btn sm">↶ Undo all of that</button></div>' : '');
+    if (res.undo) wait.querySelector('.undo button').onclick = e => { res.undo(); e.target.disabled = true; e.target.textContent = 'Undone'; };
+    ai.history.push({ role: 'user', content: text }, { role: 'assistant', content: (j.say || '') + (res.failed.length ? ` (These did not work: ${res.failed.join('; ')})` : '') });
+    aiSay(res.failed.length && !res.done.length ? res.failed[0] : j.say);
+  } catch (e) { wait.innerHTML = `<span class="bad">⚠️ ${escapeHtml(e.message || 'Something went wrong')}</span>`; }
+  ai.busy = false; $('#aiLog').scrollTop = 1e9;
+}
+function aiListen() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { aiMsg('a', 'This browser can’t do voice. Use Chrome, Edge or Safari – or just type.'); return; }
+  if (ai.rec) { ai.rec.stop(); return; }
+  try { speechSynthesis.cancel(); } catch (e) {}
+  const rec = ai.rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = false; let fin = '';
+  rec.onresult = e => { let t = ''; for (const r of e.results) t += r[0].transcript; fin = t; $('#aiHear').textContent = '“' + t + '”'; };
+  rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') aiMsg('a', 'I need permission to use the microphone – allow it in the browser’s address bar, then tap the mic again.'); };
+  rec.onend = () => { ai.rec = null; $('#aiMic').classList.remove('on'); $('#aiViz').classList.remove('on'); if (fin.trim()) aiAsk(fin); else $('#aiHear').textContent = ''; };
+  $('#aiMic').classList.add('on'); $('#aiViz').classList.add('on'); $('#aiHear').textContent = 'Listening…'; rec.start();
+}
+const AI_TRY = ['4 sets a pin-down for 2, 2 curls to the right elbow', 'Run a pick and roll with 1 and 5', 'New play called Navigator – horns set', 'Play it at half speed'];
+$('#aiTry').innerHTML = AI_TRY.map(t => `<button>${escapeHtml(t)}</button>`).join('');
+$$('#aiTry button').forEach(b => b.onclick = () => aiAsk(b.textContent));
+$('#aiFab').onclick = () => { document.body.classList.add('aiOpen'); if (!$('#aiLog').children.length) { const h = document.createElement('div'); h.className = 'hint'; h.innerHTML = 'Tap the mic and say it like you would in practice:<br>“<b>2 curls off 5 to the left wing</b>” · “<b>move 4 to the short corner</b>” · “<b>1 hits 2, 2 shoots</b>” · “<b>undo that</b>” · “<b>show me Michigan in 2D</b>”.<br>I build it on the board and you can undo anything.'; $('#aiLog').appendChild(h); } $('#aiText').focus(); };
+$('#aiClose').onclick = () => { document.body.classList.remove('aiOpen'); if (ai.rec) ai.rec.stop(); try { speechSynthesis.cancel(); } catch (e) {} };
+$('#aiMic').onclick = aiListen;
+$('#aiSend').onclick = () => aiAsk($('#aiText').value);
+$('#aiText').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') aiAsk($('#aiText').value); };
+$('#aiText').onkeyup = e => e.stopPropagation();
+
+// ---------------------------------------------------------------------------
+// PLAYBOOK – every play as a card with a live mini-court. Hover a card and the play runs in the thumbnail.
+// ---------------------------------------------------------------------------
+const pbKind = p => p.kind ? 'inb' : /^counter/i.test(p.desc || '') ? 'ctr' : 'set';
+const pbTags = p => (p.kind ? `<span class="tag kind">${p.kind === 'BLOB' ? 'BASELINE INBOUND' : 'SIDELINE INBOUND'}</span>` : '') + (pbKind(p) === 'ctr' ? '<span class="tag">COUNTER</span>' : '') + (p.placeholder ? '<span class="tag" style="background:#26302c;color:#9db">SAMPLE</span>' : '');
+const pbProg = pr => `<div class="prog"><span class="${pr.watched ? 'done' : ''}">${pr.watched ? '✓' : '○'} Watched</span><span class="${pr.best != null ? 'done' : ''}">${pr.best != null ? '✓' : '○'} Practiced${pr.best != null ? ' ' + pr.best : ''}</span><span class="${(pr.bestGame ?? 0) >= 80 ? 'done' : ''}">${(pr.bestGame ?? 0) >= 80 ? '✓' : '○'} Game speed</span></div>`;
+function pbAt(pl, k, u, n) {
+  if (k === 0) return pl.phases[0].pos[n];
+  const P = stepPath(pl, k, n); if (P) return alongPath(P, ease(u));
+  const a = pl.phases[k - 1].pos[n], b = pl.phases[k].pos[n], e = ease(u); return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
+}
+// draw one frame of a play on a small canvas. t = seconds into the play, or null for the still "diagram" view
+function pbDraw(cv, pl, t) {
+  const dpr = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth || cv.width / 2, h = cv.clientHeight || cv.height / 2;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const YM = 37, sc = Math.min(w / 54, h / (YM + 5)), ox = w / 2, oy = (h - YM * sc) / 2 + sc * 1.2, X = x => ox + x * sc, Y = y => oy + y * sc;
+  const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#12352c'); bg.addColorStop(1, '#0a1512'); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  g.lineWidth = Math.max(1, sc * .22); g.strokeStyle = 'rgba(255,255,255,.26)'; g.lineCap = g.lineJoin = 'round';
+  g.fillStyle = 'rgba(31,163,127,.16)'; g.fillRect(X(-6), Y(0), 12 * sc, 19 * sc);
+  g.beginPath(); g.moveTo(X(-25), Y(YM)); g.lineTo(X(-25), Y(0)); g.lineTo(X(25), Y(0)); g.lineTo(X(25), Y(YM)); g.stroke();
+  g.strokeRect(X(-6), Y(0), 12 * sc, 19 * sc); g.beginPath(); g.arc(X(0), Y(19), 6 * sc, 0, Math.PI); g.stroke();
+  const a0 = Math.atan2(8.95, 22); g.beginPath(); g.moveTo(X(22), Y(0)); g.lineTo(X(22), Y(14.2)); g.arc(X(0), Y(5.25), 23.75 * sc, a0, Math.PI - a0); g.lineTo(X(-22), Y(0)); g.stroke();
+  g.beginPath(); g.moveTo(X(-3), Y(4)); g.lineTo(X(3), Y(4)); g.stroke();
+  g.strokeStyle = '#ff8a3c'; g.beginPath(); g.arc(X(0), Y(5.25), Math.max(1.6, .8 * sc), 0, 7); g.stroke();
+  const N = pl.phases.length, durs = pl.phases.map((q, i) => i ? (q.dur || 1.5) : 0);
+  let k = 0, u = 0;
+  if (t != null) { let acc = 0; k = N - 1; u = 1; for (let i = 1; i < N; i++) { if (t < acc + durs[i]) { k = i; u = (t - acc) / durs[i]; break; } acc += durs[i]; } }
+  const route = (i, alpha) => {
+    const A = pl.phases[i - 1], B = pl.phases[i];
+    for (let n = 1; n <= 5; n++) {
+      const P = stepPath(pl, i, n), pts = P ? P.pts : [A.pos[n], B.pos[n]]; if (!P && dist(pts[0], pts[1]) < 1.2) continue;
+      const drib = A.ball === n && B.ball === n; g.strokeStyle = drib ? `rgba(255,180,84,${alpha})` : `rgba(255,255,255,${alpha})`; g.setLineDash(drib ? [sc * .9, sc * .7] : []);
+      g.beginPath(); pts.forEach((q, j) => j ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1]))); g.stroke();
+    }
+    if (A.ball !== B.ball) { g.strokeStyle = `rgba(255,138,60,${alpha})`; g.setLineDash([sc * .5, sc * .8]); g.beginPath(); g.moveTo(X(A.pos[A.ball][0]), Y(A.pos[A.ball][1])); g.lineTo(X(B.pos[B.ball][0]), Y(B.pos[B.ball][1])); g.stroke(); }
+    g.setLineDash([]);
+  };
+  g.lineWidth = Math.max(1.1, sc * .3);
+  if (t == null) for (let i = 1; i < N; i++) route(i, Math.max(.18, .6 - (i - 1) * .12)); else if (k > 0) route(k, .4);
+  const R = Math.max(4.5, sc * 1.55), ph = pl.phases[k], prev = pl.phases[Math.max(0, k - 1)];
+  const at = n => pbAt(pl, k, u, n);
+  for (let n = 1; n <= 5; n++) {
+    const q = at(n); g.beginPath(); g.arc(X(q[0]), Y(q[1]), R, 0, 7); g.fillStyle = '#f4f4f1'; g.fill(); g.lineWidth = Math.max(1, R * .22); g.strokeStyle = '#0f5c4e'; g.stroke();
+    if (R >= 6) { g.fillStyle = '#0e4a3c'; g.font = `800 ${Math.round(R * 1.15)}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, X(q[0]), Y(q[1]) + .5); }
+  }
+  let b = at(ph.ball);
+  if (k > 0 && prev.ball !== ph.ball) { const f = prev.pos[prev.ball], e = Math.min(1, u / .8); b = [f[0] + (b[0] - f[0]) * e, f[1] + (b[1] - f[1]) * e]; }
+  else b = [b[0] + 1.3, b[1] - .6];
+  if (k > 0 && ph.shot && u > .55) { const e = (u - .55) / .45; b = [b[0] + (0 - b[0]) * e, b[1] + (5.25 - b[1]) * e]; }
+  g.beginPath(); g.arc(X(b[0]), Y(b[1]), Math.max(2.2, R * .5), 0, 7); g.fillStyle = '#ff8a3c'; g.fill(); g.lineWidth = 1; g.strokeStyle = '#5a2a08'; g.stroke();
+}
+const pbAnim = { cv: null, pl: null, raf: 0 };
+function pbStopThumb() { cancelAnimationFrame(pbAnim.raf); if (pbAnim.cv && pbAnim.cv.isConnected) pbDraw(pbAnim.cv, pbAnim.pl, null); pbAnim.cv = null; }
+function pbPlayThumb(cv, pl) {
+  if (pbAnim.cv === cv) return; pbStopThumb(); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  pbAnim.cv = cv; pbAnim.pl = pl; const t0 = performance.now(), tot = pl.phases.slice(1).reduce((a, q) => a + (q.dur || 1.5), 0) + 1.1;
+  const tick = now => { if (pbAnim.cv !== cv) return; if (!cv.isConnected) { pbAnim.cv = null; return; } pbDraw(cv, pl, ((now - t0) / 1000 * 1.3) % tot); pbAnim.raf = requestAnimationFrame(tick); };
+  pbAnim.raf = requestAnimationFrame(tick);
+}
+const pb = { q: '', f: 'all', free: null };
+const PB_FILTERS = [['all', 'All'], ['set', 'Sets'], ['inb', 'Inbounds'], ['ctr', 'Counters']];
+function pbPick(id) {   // load a play on the court and start it
+  if (game) { toast('Finish the game first'); return; }
+  closePlaybook(); if (uiMode !== 'watch') setUiMode('watch');
+  if (id === 'free') startFree(); else { curPlayId = id; ed = null; setPlay(clone(plays.find(p => p.id === id))); applySpotForPlay(); renderPlayList(); renderYou(); }
+  playTime = 0; playing = true; updatePlayBtn();
+}
+function pbEdit(id) { closePlaybook(); const q = plays.find(p => p.id === id); curPlayId = id; setPlay(clone(q)); renderPlayList(); setUiMode('coach'); setCoachTab('draw'); edLoad(q); }
+function renderPlaybook() {
+  const coach = me?.role === 'coach', showProg = me && !coach, q = pb.q.trim().toLowerCase();
+  $('#pbChips').innerHTML = PB_FILTERS.map(([id, name]) => { const c = id === 'all' ? plays.length : plays.filter(p => pbKind(p) === id).length; return c || id === 'all' ? `<button data-f="${id}" class="${pb.f === id ? 'on' : ''}">${name} <span style="opacity:.6">${c}</span></button>` : ''; }).join('');
+  $$('#pbChips button').forEach(b => b.onclick = () => { pb.f = b.dataset.f; renderPlaybook(); });
+  const list = plays.filter(p => (pb.f === 'all' || pbKind(p) === pb.f) && (!q || (p.name + ' ' + (p.desc || '')).toLowerCase().includes(q)));
+  let i = 0; const card = (id, cls, inner, acts = '') => `<div class="pbcard ${cls}" role="button" tabindex="0" data-id="${escapeHtml(id)}" style="--i:${i++}">${inner}${acts}</div>`;
+  let html = '';
+  if (pb.f === 'all' && !q) html += card('free', curPlayId === 'free' ? 'on' : '', `<canvas></canvas>${curPlayId === 'free' ? '<span class="now">NOW PLAYING</span>' : ''}<div class="inf"><b>🎲 Free play</b><span class="tag kind">READ &amp; REACT</span><small>No set play – the players read the defense and react. Different every possession.</small></div>`);
+  html += list.map(p => card(p.id, p.id === curPlayId ? 'on' : '', `<canvas></canvas>${p.id === curPlayId ? '<span class="now">NOW PLAYING</span>' : ''}<div class="inf"><b>${escapeHtml(p.name)}</b>${pbTags(p)}<span class="tag" style="background:none;border:1px solid var(--line2);color:var(--mute)">${p.phases.length - 1} STEPS</span><small>${escapeHtml(p.desc || '')}</small>${showProg ? pbProg(playProgress(p)) : ''}</div>`,
+    coach ? `<div class="acts"><button data-a="edit" title="Change this play">✏️</button><button data-a="copy" title="Make a copy">⧉</button><button data-a="del" title="Delete">🗑</button></div>` : '')).join('');
+  if (coach && !q) html += `<div class="pbcard pbnew" role="button" tabindex="0" data-id="+new" style="--i:${i++}"><i>＋</i>New play<small style="font-weight:500;color:var(--mute)">Draw it, or tell Coach AI</small></div>`;
+  if (!list.length && q) html += `<div class="pbEmpty">No play matches “${escapeHtml(pb.q)}”.</div>`;
+  $('#pbGrid').innerHTML = html;
+  pb.free = pb.free || freePlay(11);
+  $$('#pbGrid .pbcard').forEach(c => {
+    const id = c.dataset.id, pl = id === 'free' ? (curPlayId === 'free' && freeCur ? freeCur : pb.free) : plays.find(p => p.id === id), cv = c.querySelector('canvas');
+    if (cv && pl) { pbDraw(cv, pl, null); c.onpointerenter = e => { if (e.pointerType !== 'touch') pbPlayThumb(cv, pl); }; c.onpointerleave = () => { if (pbAnim.cv === cv) pbStopThumb(); }; }
+    const go = e => {
+      const a = e.target.closest('[data-a]')?.dataset.a;
+      if (id === '+new') { closePlaybook(); setUiMode('coach'); setCoachTab('draw'); $('#edNew').click(); return; }
+      if (a === 'edit') return pbEdit(id);
+      if (a === 'copy') { const n = clone(pl); n.id = 'p' + Date.now(); n.name = (pl.name + ' copy').slice(0, 40); delete n.placeholder; plays.splice(plays.indexOf(pl) + 1, 0, n); savePlays(); renderPlayList(); toast(`Copied – “${n.name}”`); return; }
+      if (a === 'del') { if (plays.length === 1) return toast('Keep at least one play.'); if (!confirm(`Delete “${pl.name}” from the playbook? Players will stop seeing it.`)) return; plays.splice(plays.indexOf(pl), 1); if (curPlayId === id) { curPlayId = plays[0].id; setPlay(clone(plays[0])); } if (ed && ed.id === id) ed = null; savePlays(); renderPlayList(); renderPlaybook(); return; }
+      pbPick(id);
+    };
+    c.onclick = go; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } };
+  });
+  if (matchMedia('(hover:none)').matches) { const on = $('#pbGrid .pbcard.on canvas'); if (on) { const id = on.parentElement.dataset.id, pl = id === 'free' ? pb.free : plays.find(p => p.id === id); if (pl) pbPlayThumb(on, pl); } }
+}
+function openPlaybook() { document.body.classList.add('pbOpen'); renderPlaybook(); $('#pbGrid').scrollTop = 0; if (!matchMedia('(hover:none)').matches) $('#pbSearch').focus(); }
+function closePlaybook() { document.body.classList.remove('pbOpen'); pbStopThumb(); }
+$('#pbOpen').onclick = openPlaybook; $('#pbClose').onclick = closePlaybook;
+$('#pbSearch').oninput = e => { pb.q = e.target.value; renderPlaybook(); };
+$('#pbSearch').onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') closePlaybook(); };
+$('#pbSearch').onkeyup = e => e.stopPropagation();
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('pbOpen')) { closePlaybook(); e.stopImmediatePropagation(); } }, true);
+// look & feel helpers: sliding pill in the top tabs, pointer glow on cards, intro
+function navPill() { const n = $('nav.modes'); let p = $('#navPill'); if (!p) { p = document.createElement('span'); p.id = 'navPill'; n.prepend(p); } const b = n.querySelector('button.on'); if (!b || !b.offsetWidth) { p.style.width = '0'; return; } p.style.width = b.offsetWidth + 'px'; p.style.transform = `translateX(${b.offsetLeft}px)`; }
+new MutationObserver(navPill).observe($('nav.modes'), { attributes: true, subtree: true, attributeFilter: ['class'] });
+new MutationObserver(navPill).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+addEventListener('resize', navPill); document.fonts?.ready.then(navPill); setTimeout(navPill, 60);
+document.addEventListener('pointermove', e => { const c = e.target.closest?.('.card,.pbcard'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, { passive: true });
+if (sessionStorage.getItem('piq_intro')) $('#intro').remove(); else { sessionStorage.setItem('piq_intro', '1'); setTimeout(() => $('#intro')?.remove(), 2100); }
+$('#aiViz').innerHTML = Array.from({ length: 30 }, (_, i) => `<span style="--i:${(i * 7) % 12}"></span>`).join('');
 function showNotes() {
   localStorage.setItem('piq_notes_seen', NOTES_V); $('#newsDot').style.display = 'none';
   openModal(`<div class="notes"><h2 style="margin:0 0 2px">✨ What’s new in PlayIQ</h2><div class="ver">Patch notes – newest first</div>${PATCH_NOTES.map(n => `<h3>${escapeHtml(n.title)} <span class="ver">· ${n.v}</span></h3><ul style="list-style:none;padding:0">${n.items.map(([i, t]) => `<li>${i} ${t}</li>`).join('')}</ul>`).join('')}<div class="row" style="margin-top:14px"><button class="btn pri" id="notesOk">Got it</button></div></div>`);
@@ -3757,7 +4159,7 @@ setTimeout(maybeDimHint, 1500);
 setQualMode(qualMode);
 try { renderer.compile(scene, camera); } catch (e) {}
 frame();
-window.__piq = { renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree };
+window.__piq = { renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
 </script>
 </body>
 </html>
