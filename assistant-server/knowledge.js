@@ -161,4 +161,10 @@ When a play already has steps and he asks for one thing ("have 4 screen for 2 on
 - If the thing he wants needs something first (the ball has to get from 1 to 3 but 2 is in the passing lane; a screen needs the screener to arrive first), add only that minimum and say so in "say".
 - If the step he means already ends in a shot or already has a pass, add a new step right after it with next_step rather than overwriting what is there.
 - The app keeps a moved player where your change left him in later steps until his next move, so do not re-place him in later steps yourself.
-- If you cannot tell which step or which two players he means, ask one short question instead of guessing.`;
+- If you cannot tell which step or which two players he means, ask one short question instead of guessing.
+
+# While he is building a play: get it right, do not play it
+
+In the play editor never add watch or restart after an edit. The coach checks the step on the board first and says "play it" when he wants to see it run. Only use watch when he plainly asks to play, watch, run or see it.
+If something he said is missing or could mean two things (which player, where to, which step, which side), do NOT guess and do NOT build the rest: do the parts that are clear, then end "say" with one short question about the unclear part ("Where does 2 go?", "Left or right wing?"). His next sentence is the answer; finish the step with it.
+"New play", "start over", "clean slate", "restart", "erase everything" in the editor all mean a blank play: new_play. They never mean replay.`;

@@ -176,8 +176,14 @@
   @media (max-width:420px){.edacts{grid-template-columns:repeat(4,1fr)}}
   #edTips{margin-top:8px;font-size:12.5px;display:flex;flex-direction:column;gap:4px}
   #edTips div{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
-  body.edBig #edWrap{position:fixed;inset:0;z-index:60;background:#0b1210;padding:10px;display:flex;flex-direction:column;overflow:auto}
-  body.edBig #edCanvas{flex:none;width:min(100%, calc((100dvh - 150px) * 600 / 574));height:auto;align-self:center}
+  body.edBig #edWrap{position:fixed;inset:0;z-index:60;background:#0b1210;padding:10px 10px 130px;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain}
+  body.edBig #edCanvas{flex:none;width:min(100%, calc((100dvh - 190px) * 600 / 574));height:auto;align-self:center;order:-1;margin-bottom:8px}
+  #edBigSteps{display:none}
+  body.edBig #edBigSteps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;order:-1;margin-bottom:8px;font:700 12px system-ui;color:var(--mute)}
+  #edBigSteps button{min-width:38px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:700 13px system-ui;cursor:pointer}
+  #edBigSteps button.on{border-color:var(--acc);background:linear-gradient(180deg,#14453a,var(--panel2))}
+  #edBigSteps button.sv{margin-left:auto}
+  body.edBig #aiFab,body.edBig #aiPanel,body.edBig #aiMute,body.edBig #aiType,body.edBig #toast,body.edBig #edMenu{z-index:75}
   #edCanvas{width:100%;border-radius:10px;border:1px solid var(--line2);touch-action:none;cursor:grab;background:#c99358}
   /* mini game */
   #board{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:none;align-items:stretch;border-radius:14px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:3}
@@ -3488,6 +3494,7 @@ function renderPractice() {
 function setUiMode(m) {
   if (m === 'coach' && me?.role !== 'coach') return;
   uiMode = m;
+  try { if (m !== 'coach') setBig(false); } catch (e) {}
   $$('nav.modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   $$('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + m));
   if (m === 'coach') setCoachTab(coachTab);
@@ -3502,6 +3509,7 @@ $$('#coachTabs button').forEach(b => b.onclick = () => setCoachTab(b.dataset.c))
 function setCoachTab(c) {
   const b = $(`#coachTabs [data-c=${c}]`);
   coachTab = c;
+  try { if (c !== 'draw') setBig(false); else if (innerWidth <= 820 && !sessionStorage.getItem('piq_big_off')) setTimeout(() => { if (coachTab === 'draw' && uiMode === 'coach' && ed) setBig(true); }, 250); } catch (e) {}
   $$('#coachTabs button').forEach(x => x.classList.toggle('on', x === b));
   ['team', 'games', 'results', 'draw', 'files'].forEach(c => $('#c-' + c).style.display = c === coachTab ? '' : 'none');
   if (coachTab === 'team') renderTeam();
@@ -3660,6 +3668,9 @@ function edRender() {
   $('#edClearStep').disabled = edSel === 0; renderEdTips();
   edHelp();
   $$('#edPhases button').forEach(b => b.onclick = () => { edSel = +b.dataset.k; edRender(); edPreview(); });
+  { let bs = $('#edBigSteps'); if (!bs) { bs = document.createElement('div'); bs.id = 'edBigSteps'; $('#edCanvas').insertAdjacentElement('afterend', bs); }
+    bs.innerHTML = `<span>Step</span>` + ed.phases.map((q, k) => `<button data-k="${k}" class="${k === edSel ? 'on' : ''}">${k ? k : 'Set'}</button>`).join('') + `<button data-k="save" class="sv">💾 Save</button>`;
+    bs.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.k === 'save') { $('#edSave').click(); return; } edSel = +b.dataset.k; edRender(); edPreview(); }; }
   $('#edDelPh').disabled = edSel === 0;
   const ph = ed.phases[edSel];
   $('#edNote').value = ph.note; $('#edDur').value = ph.dur; $('#edDur').disabled = edSel === 0;
@@ -4104,7 +4115,14 @@ const TEMPLATES = {
 };
 $('#edTpl').onchange = e => { const f = TEMPLATES[e.target.value]; e.target.value = ''; if (!f) return; edLoad(f(), 1); toast('Template loaded – change anything, then Save'); };
 // big board: full screen for drawing with a finger on a phone
-$('#edBig').onclick = () => { document.body.classList.toggle('edBig'); $('#edBig').textContent = document.body.classList.contains('edBig') ? '✓ Done' : '⤢ Big board'; };
+function setBig(on) {   // the drawing board takes the whole screen (moved out of the side panel so nothing clips it)
+  const w = $('#edWrap'); on = !!on; if (document.body.classList.contains('edBig') === on) return;
+  if (on) { if (!setBig.mark) { setBig.mark = document.createComment('edWrap'); w.parentNode.insertBefore(setBig.mark, w); } document.body.appendChild(w); }
+  else if (setBig.mark && setBig.mark.parentNode) setBig.mark.parentNode.insertBefore(w, setBig.mark);
+  document.body.classList.toggle('edBig', on); $('#edBig').textContent = on ? '✓ Done' : '⤢ Big board';
+  try { edDraw(); } catch (e) {}
+}
+$('#edBig').onclick = () => { const on = !document.body.classList.contains('edBig'); if (!on) sessionStorage.setItem('piq_big_off', '1'); setBig(on); };
 
 setEdTool(edTool);
 $('#edName').oninput = e => { ed.name = e.target.value; };
@@ -4169,7 +4187,7 @@ const saveUsers = u => { localStorage.setItem('piq_users', JSON.stringify(u)); c
 const normUser = s => String(s || '').trim().toLowerCase().replace(/\s+/g, '');
 let me = null;
 const curName = () => me ? me.name : 'Player';
-function toast(msg, ms = 2600) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), ms); }
+function toast(msg, ms = 2600) { try { if (ai.dry) return; } catch (e) {} const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), ms); }
 async function hashPw(pw, salt) {
   const enc = new TextEncoder();
   if (crypto?.subtle) {
@@ -4546,7 +4564,7 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Auto-update: version.txt holds the newest build. A page left open on an older one reloads itself – at once if nobody is in
 // the middle of something, otherwise as soon as they finish (or come back to the tab).
-const BUILD = '2026-12-12d';
+const BUILD = '2026-12-12e';
 { let newer = false;
   const busyNow = () => !!game || mode === 'run' || mode === 'countdown' || ai.busy || ai.live || (ed && uiMode === 'coach' && coachTab === 'draw') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || !!document.querySelector('.modal.show,.modal[open]');
   const go = () => { if (!newer || busyNow()) return; try { sessionStorage.setItem('piq_updated', '1'); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
@@ -4557,12 +4575,16 @@ const BUILD = '2026-12-12d';
 }
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-12d';
+const NOTES_V = '2026-12-12e';
 const PATCH_NOTES = [
   { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
     ['🏀', '<b>Smoother ball, smoother app.</b> The ball no longer trails the hand or pops when it is caught, and the court now does less work each frame so it runs better on slower laptops.'],
     ['✨', '<b>IQ moved.</b> The orb sits bottom-centre with new colours and orbit rings, and its words flow in one at a time.'],
     ['🐊', '<b>Meet Navi.</b> IQ has a mascot: a hand-painted little Navigators gator standing beside the mic. He cups his hand to his head when he’s listening, rubs his chin when he’s thinking, moves his mouth when IQ talks, and jumps when it’s done. He acts out the words as they’re said (a pass, a shot, a screen, a cut, pointing left or right, holding up the player’s number), gets out his whistle, pointer and clipboard when Coach is teaching, and blinks, looks around, waves and dribbles while he waits.'],
+    ['❓', '<b>Gets the step right before anything plays.</b> While you build a play nothing runs until you say “play it”. If part of what you said is missing – “2 cuts” with no spot, “5 screens” with nobody named – IQ asks one short question (“Where does 2 go?”) and finishes the step with your answer.'],
+    ['⤢', '<b>Bigger drawing board.</b> On a phone or small tablet the play builder now opens full screen, with the court at the top and the tools under it. Tap <b>Done</b> to shrink it, <b>Big board</b> to bring it back. The mic stays on top so you can keep talking.'],
+    ['⚡', '<b>Undo, start over and new play are instant.</b> In the play editor say “undo”, “no”, “take that back”, “undo twice” – or “start over”, “clean slate”, “new play”, “new play called Houston” – and it happens at once, no waiting. “Save it”, “call it Houston” and “start in horns” too. Anything cleared can be brought back with Undo.'],
+    ['👂', '<b>Hears you better.</b> “For” and “to” are understood as 4 and 2 when that’s what you meant, a sentence cut off by a pause is joined back together, stray half-words are ignored, and a full command is carried out the moment you finish it.'],
     ['🩹', '<b>Fix one small thing in a play you drew.</b> Tap a player and choose <b>Tell IQ what he should do</b>, then say or type it – “screen for 2, then pop to the corner”. Or name the step: “on step 2, 4 screens for 2”. Only that changes; your lines, timing and every other step stay exactly as you drew them, and the player stays where the fix left him until his next move.'],
     ['🧠', '<b>IQ remembers the session and learns from you.</b> It keeps track of what you said and what was done – by it or on the spot – so “no, the other side” or “a little higher” fixes the last thing instead of starting over. When you undo or correct something, IQ keeps that as a lesson and stops making the same mistake.'],
     ['🧭', '<b>Any direction.</b> “2 slides 6 feet to the left”, “4 steps up”, “3 cuts toward the ball”, “5 moves away from 4”, “1 drives baseline”, “2 goes across”, “4 a little lower” – all done instantly.'],
@@ -4644,7 +4666,7 @@ const ai = { busy: false, history: [], log: [], rec: null, live: false, mute: fa
 try { ai.history = JSON.parse(sessionStorage.getItem('piq_ai_hist')) || []; ai.log = JSON.parse(sessionStorage.getItem('piq_ai_log')) || []; } catch (e) {}
 // IQ remembers this session (what Coach said and what happened, whoever did it) and learns from his corrections.
 const learnList = () => { try { return JSON.parse(localStorage.getItem('piq_learn')) || []; } catch (e) { return []; } };
-function learnOut(o) { try { const q = JSON.parse(localStorage.getItem('piq_learn_out') || '[]'); q.push({ id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: new Date().toISOString(), o }); localStorage.setItem('piq_learn_out', JSON.stringify(q.slice(-60))); clearTimeout(learnOut.t); learnOut.t = setTimeout(learnSend, 20000); } catch (e) {} }
+function learnOut(o) { try { const q = JSON.parse(localStorage.getItem('piq_learn_out') || '[]'); if (o.kind === 'said' && q.length && q[q.length - 1].o.kind === 'said' && JSON.stringify(q[q.length - 1].o).length < 1100) { const L = q[q.length - 1].o; L.more = L.more || []; L.more.push([o.said, o.did]); localStorage.setItem('piq_learn_out', JSON.stringify(q)); clearTimeout(learnOut.t); learnOut.t = setTimeout(learnSend, 20000); return; } q.push({ id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: new Date().toISOString(), o }); localStorage.setItem('piq_learn_out', JSON.stringify(q.slice(-60))); clearTimeout(learnOut.t); learnOut.t = setTimeout(learnSend, 20000); } catch (e) {} }
 async function learnSend() {   // the developer gets the phrases IQ got wrong or could not do on the spot, so the next update handles them
   try {
     const q = JSON.parse(localStorage.getItem('piq_learn_out') || '[]'), todo = q.slice(0, 10); if (!todo.length) return;
@@ -4668,7 +4690,7 @@ function aiNote(said, did, by, edited) {
   else if (P && now - P.at < 60000 && edited && !undoish) { P.L.then = said; P.L.thenDid = did; ai.pending = null; learnSave(P.L); }
   if (edited && !undoish) ai.lastEdit = e;
   ai.log.push(e); ai.log = ai.log.slice(-14); try { sessionStorage.setItem('piq_ai_log', JSON.stringify(ai.log)); } catch (x) {}
-  try { if (by === 'iq' && edited && ed && uiMode === 'coach' && coachTab === 'draw') learnOut({ kind: 'needed-iq', said, did }); } catch (x) {}
+  try { if (ed && uiMode === 'coach' && coachTab === 'draw') learnOut({ kind: by === 'iq' ? 'needed-iq' : 'said', said, did }); } catch (x) {}
 }
 // The orb: a living ball of light. Soft plasma drifts inside it and its edge never sits still. It swells with your voice
 // while it listens, churns while it thinks, and pulses with its own voice when it answers. A mic sits in the middle while
@@ -5149,6 +5171,66 @@ const AI_QUICK = [   // said often, answered on the spot without asking the serv
   [/^(walk|half|practice|game) speed$/, m => [{ op: 'speed', text: m[1] }], 'Speed set.'],
   [/^(?:(?:switch|go|change|flip)(?: it)?(?: back)? to |show (?:me |us )?|give me |put it in |back to )?(?:the |a )?(2d|two d|whiteboard|white board|top view|top down|overhead|birds eye|bird's eye|from above|3d|three d|court view|normal view|regular view)(?: view| mode| board)?$/, m => [{ op: 'view', text: /3|three|court|normal|regular/.test(m[1]) ? '3d' : '2d' }], 'View changed.'],
 ];
+const inEd = () => !!(ed && uiMode === 'coach' && coachTab === 'draw');
+const SP_VERB = '(?:cuts?|curls?|pops?|flash(?:es)?|dives?|rolls?|slips?|fades?|flares?|comes?|goes|runs?|moves?|fills?|lifts?|drives?|dribbles?|brings?|attacks?|pass(?:es)?|swings?|hits?|kicks?|throws?|shoots?|screens?|picks?|sets?|stays?|slides?|steps?|backs?|has|gets?|is|will|should|needs?)';
+function spokenFix(text) {   // the browser hears "for" and "to" where Coach said "4" and "2", and a few other things
+  let t = ' ' + String(text).replace(/[“”]/g, '').replace(/\s+/g, ' ').trim() + ' ';
+  const R = (re, w) => { t = t.replace(re, w); };
+  R(/ (?:and do|on do|undue|un do|and you|undo it) /gi, ' undo ');
+  R(/ number (one|two|three|four|five|[1-5]|to|too|for|won) /gi, (m, a) => ' ' + ({ to: 2, too: 2, for: 4, won: 1 }[a.toLowerCase()] || a) + ' ');
+  R(/ (?:won|juan) /gi, ' one '); R(/ (?:fore|ford) /gi, ' four '); R(/ (?:fife|fi) /gi, ' five ');
+  R(/ (?:scream|screams|screen's|screened|screams for) /gi, ' screens '); R(/ (?:past|passed|pass is|passes it) /gi, ' passes '); R(/ (?:girls|pearls|curse|carls|kurds|curled|coral|curl's) /gi, ' curls ');
+  R(/ (?:suits|chutes|shoot's|shoes) /gi, ' shoots '); R(/ (?:cuz|cut's|cuts it|cutts|kurtz) /gi, ' cuts ');
+  R(/ (left|right) (?:win|wang|when|wayne|wings) /gi, ' $1 wing '); R(/ (?:coroner|korner|corners|quarter) /gi, ' corner '); R(/ (?:l bow|el bow|elbows|albo|elbo) /gi, ' elbow ');
+  R(/ (?:bass line|base line) /gi, ' baseline '); R(/ (left|right) (?:blog|black|blocks|bloc) /gi, ' $1 block '); R(/ (?:pin down|pindown|pin-down) /gi, ' pin down ');
+  // "for" / "to" / "too" standing where a player number belongs
+  const V = SP_VERB;
+  R(new RegExp('^ (?:(ok|okay|so|now|and|then|alright) )?(to|too|tu) (' + V + ') ', 'i'), (m, f, a, v) => ` ${f ? f + ' ' : ''}2 ${v} `);
+  R(new RegExp('^ (?:(ok|okay|so|now|and|then|alright) )?for (' + V + ') ', 'i'), (m, f, v) => ` ${f ? f + ' ' : ''}4 ${v} `);
+  R(new RegExp(' (and|then|while|as|,) (to|too|tu) (' + V + ') ', 'gi'), ' $1 2 $3 '); R(new RegExp(' (and|then|while|as|,) for (' + V + ') ', 'gi'), ' $1 4 $2 ');
+  R(/ (screens?|picks?|screen is|pin down|a screen|the screen) (?:4|for) (?:to|too|2|tu) /gi, ' $1 for 2 '); R(/ (screens?|picks?|pin down|a screen|the screen) (?:4|for) for /gi, ' $1 for 4 '); R(/ (screens?|picks?|pin down) 4 ([1-5]|one|two|three|five) /gi, ' $1 for $2 ');
+  R(/ (passes|pass|swings?|hits?|kicks?|throws?|it|ball|goes) (?:2|to|too) (?:to|too|tu) (?= |$)/gi, ' $1 to 2 '); R(/ (passes|pass|swings?|hits?|kicks?|throws?|it|ball) (?:2|to|too) for (and |then |, |$)/gi, ' $1 to 4 $2'); R(/ (passes|pass|swings?|kicks?|throws?) 2 ([1-5]|one|three|four|five) /gi, ' $1 to $2 ');
+  R(/ (cuts?|curls?|goes|pops?|fades?|dives?|rolls?|flash(?:es)?|drives?|comes?|moves?|slides?) (?:2|too) (the|left|right|that) /gi, ' $1 to $2 ');
+  R(/ for for /gi, ' for 4 '); R(/ to (?:to|too) (and |then |, |$)/gi, ' to 2 $1'); R(/ off (?:of )?(?:4|for)'?s? (screen|pick)/gi, ' off 4 $1');
+  return t.trim();
+}
+// Editor talk that never needs the server: undo, clean slate, new play, save, starter sets
+const ED_SETS = [[/(pick (and|n|&) roll|pnr|high ball screen)/, 'pnr'], [/horns/, 'hornsFlare'], [/(1 ?4 high|one four high|back ?door set)/, 'backdoor'], [/(dribble hand ?off|dho|hand ?off)/, 'dho'], [/box/, 'box'], [/(line|stack)/, 'line']];
+const edPlayOK = text => /^(?:(?:ok|okay|now|alright|iq|hey iq|please|so)[\s,]+)*(?:play|play it|play that|play it back|play the (?:play|whole thing|whole play)|watch|watch it|watch that|run it|run that|run it back|run the play|show me|show me the play|show it|let me see it|let's see it|lets see it|let me watch it|from the top|one more time|play it again|run it again|pause|pause it|stop|stop it|freeze)[.!]?$/i.test(String(text).trim());
+function aiEdCmd(text, dry) {
+  if (!inEd()) return false;
+  let t = ' ' + text.toLowerCase().replace(/[’`]/g, "'").replace(/[.,!?]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  t = t.replace(IQ_NAME, ' ').replace(/ (?:ok|okay|alright|all right|so|now|please|hey|coach|just|actually|wait|hold on|can you|could you|i want to|i wanna|we need to|go ahead and|you know what) /g, ' ').replace(/\s+/g, ' ');
+  t = (' ' + t.trim() + ' ').replace(/^ (?:ok|okay|so|now|please|hey|just|actually|wait|uh|um) /, ' ').trim();
+  if (!t || t.split(' ').length > 12) return false;
+  const say = (m, undo) => { if (undo) { ai.lastUndo = undo; ai.editAt = Date.now(); } orb.flash('done', 700); aiMsg('a', escapeHtml(m)); aiSay(m); return true; };
+  // undo, once or several times
+  const um = t.match(/^(?:(undo|undo (?:that|it|this)|undo the last (?:one|thing|move|step|part|change)|take (?:that|it) (?:back|out|off|away)|scratch that|erase that|delete that|remove that|get rid of that|never ?mind|forget (?:that|it)|cancel(?: that)?|oops|my bad|no|no no|no no no|nope|not that|not like that|wrong|that'?s (?:wrong|not right|not it|not what i (?:said|meant|wanted)|not what i'm saying)|go back(?: one)?|back up|back one|one back|undo undo|undo undo undo)|undo (?:the last )?(two|three|four|2|3|4|twice)(?: times| steps| moves| things)?)$/);
+  if (um) {
+    if (dry) return true;
+    const k = um[2] ? ({ two: 2, three: 3, four: 4, twice: 2 }[um[2]] || +um[2]) : (um[1].match(/undo/g) || [1]).length || 1; let n = 0;
+    for (let i = 0; i < k; i++) { if (ai.lastUndo) { const u = ai.lastUndo; ai.lastUndo = null; aiUndone(); u(true); n++; } else if (edUndo.length) { $('#edUndo').click(); n++; } }
+    ai.lastN = 0; return say(n ? (n > 1 ? `Undid the last ${n}.` : 'Undone.') : 'Nothing to undo.');
+  }
+  // a clean slate
+  const cm = t.match(/^(?:(?:restart|start over|start again|start it over|start from scratch|from scratch|clean slate|start fresh|fresh start|start clean|blank (?:slate|court|board|play)|clear (?:it|everything|the (?:board|court|play|whole thing|whole play)|it all|all of it|all|that all)|erase (?:everything|it all|the (?:board|play|whole thing)|all of it|all)|wipe (?:it|everything|the (?:board|play)|it clean)|reset|reset (?:it|everything|the (?:board|play|court))|redo (?:it|the (?:whole )?(?:thing|play))|do it over|try again|(?:make |draw |do |start |create |give me )?(?:a |an? other |another )?(?:new|different|brand new|blank|empty) (?:play|one)|(?:lets |let's )?(?:make|draw|do|start|create|try) (?:a |an? other |another )?(?:new |different )?(?:play|one)|another (?:play|one)|next play)(?: from scratch| over| again)?)(?: (?:called|named|call it|name it|it's called) (.+))?$/);
+  if (cm && !/^next play$/.test(t)) {
+    if (dry) return true;
+    const snap = JSON.stringify(ed), sel = edSel, name = (cm[1] || '').trim().replace(/\b\w/g, c => c.toUpperCase());
+    aiDo({ op: 'new_play', text: name || 'New Play' }); ai.lastN = 0;
+    return say(name ? `New play, ${name}. Clean slate.` : 'Clean slate. Tell me the first move.', () => { edLoad(JSON.parse(snap), sel); toast('Got your play back'); });
+  }
+  const nm = t.match(/^(?:call (?:it|this|that|the play)|name (?:it|this|that|the play)|rename (?:it|this|that|the play)(?: to)?|(?:it's|this is|the play is) called) (.+)$/);
+  if (nm) { if (dry) return true; const old = ed.name, name = nm[1].trim().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); ed.name = name; delete ed.placeholder; edChanged(); edRender(); return say(`Named it ${name}.`, () => { ed.name = old; edChanged(); edRender(); }); }
+  const sv = t.match(/^(?:save|save it|save (?:the|this|that) play|save that|save this|keep (?:it|that|this one)|that's it save it|lock it in)(?: as (.+))?$/);
+  if (sv) { if (dry) return true; try { return say(aiDo({ op: 'save_play', text: sv[1] ? sv[1].trim().replace(/\b\w/g, c => c.toUpperCase()) : undefined }) || 'Saved.'); } catch (e) { return say(/no name/.test(e.message) ? 'What should I call it? Say “call it” and the name.' : e.message.split(' – ')[0] + '.'); } }
+  const tm = t.match(/^(?:(?:start|begin|set up|setup|line up|load|give me|show me|use|put (?:us|them|it) in|lets? (?:go|start|use)|we're in|we are in)(?: us| it| them)? (?:in |with |from |out of |on )?)?(?:a |an |the )?(.+?)(?: set| formation| look| alignment| play)?$/);
+  if (tm && !/ (?:[1-5]|one|two|three|four|five) /.test(' ' + t + ' ') && t.split(' ').length <= 7) for (const [re, key] of ED_SETS) if (new RegExp('^' + re.source + '$').test(tm[1].trim())) {
+    if (dry) return true; const snap = JSON.stringify(ed), sel = edSel; let out; try { out = aiDo({ op: 'template', text: key }); } catch (e) { return false; }
+    return say(out + '.', () => { edLoad(JSON.parse(snap), sel); toast('Got your play back'); });
+  }
+  return false;
+}
 function aiQuick(text) {
   const t = text.toLowerCase().replace(/[.,!?]/g, '').replace(/\s+/g, ' ').trim();
   if (/^(stop listening|mic off|turn off the mic|that's all|thats all)$/.test(t)) { if (ai.live) aiListen(); aiMsg('a', 'Mic off.'); return true; }
@@ -5254,14 +5336,19 @@ function edClause(c, st) {   // one thing one player does -> actions, or null wh
   st.last = n || st.last;
   return acts;
 }
-function aiEditLocal(text) {
+function aiEditLocal(text, dry) {
   if (!(ed && uiMode === 'coach' && coachTab === 'draw')) return false;
+  if (dry) { const s0 = JSON.stringify(ed), k0 = edSel, u0 = edUndo.length, l0 = edLast, n0 = ai.lastN, lu = ai.lastUndo, ea = ai.editAt; ai.dry = true; let ok = false; try { ok = aiEditLocal(text); } catch (e) {} ed = JSON.parse(s0); edSel = k0; edUndo.length = Math.min(edUndo.length, u0); edLast = l0; ai.lastN = n0; ai.lastUndo = lu; ai.editAt = ea; ai.dry = false; edRender(); edPreview(); return !!ok; }
   const I = aiIntent(text); if (I.question || (I.second && I.teach >= 2)) return false;
   let t = teachNorm(text.replace(IQ_NAME, ' '));
   t = t.replace(/ (to|for|on|off|hits?|finds?|feeds?|and|then|while|as|have|has|let|make|,) (?:the )?(one|two|three|four|five|[1-5])(?= )/g, (m, w, a) => ` ${w} p${NUMW[a] || +a}`);
   t = t.replace(/^ (?:(?:ok|okay|alright|so|now|please|can you|could you|lets|let's|have|make|i want|i need|we want|hey) )*(?:the )?(one|two|three|four|five|[1-5]) /, (m, a) => ` p${NUMW[a] || +a} `);
   t = t.replace(/^ (?:(?:ok|okay|alright|so|please|can you|could you|lets|let's|i want|i need|we want|hey|have|make|let) )+/, ' ');
   t = t.replace(/ step#(\d) (seconds?) /, ' step $1 $2 ');
+  t = t.replace(/ (bring|brings|move|moves|put|send|sends|get|gets|take|takes|slide|shift|run|runs|tell|give|gives|with|by|from|near|behind|past|around|at|toward|towards|between|screens?|picks?|finds?|hits?|feeds?|while|as|then|and|or|,) (?:the |number )?(one|two|three|four|five|[1-5])(?= (?!feet|foot|ft|steps?|strides?|seconds?|sec|more|times?|out|in |on one|man|dribbles?|points?))/g, (m, w, a) => ` ${w} p${NUMW[a] || +a}`);
+  t = t.replace(/ (one|two|three|four|five|[1-5]) (cuts?|curls?|pops?|flash(?:es)?|dives?|rolls?|slips?|fades?|flares?|comes?|goes|runs?|moves?|fills?|lifts?|drives?|dribbles?|brings?|attacks?|pass(?:es)?|swings?|hits?|kicks?|throws?|shoots?|screens?|picks?|sets?|stays?|slides?|steps?|backs?|has|gets?|back|up|down|over|a little|more|higher|lower|wider) /g, (m, a, v) => ` p${NUMW[a] || +a} ${v} `);
+  t = t.replace(/^ (bring|move|put|send|get|take|slide|shift|run|tell) (p[1-5]) /, ' $2 goes ').replace(/ (and|then|,) (bring|move|put|send|get|take|slide|shift|run) (p[1-5]) /g, ' $1 $3 goes ');
+  t = t.replace(/ (p[1-5]) (?:goes |comes |moves )?(?:back |over |up |out |down )+(to|at|on|in) /g, ' $1 goes $2 ').replace(/ (to|at) top /g, ' $1 the top ');
   if (!/ p[1-5] /.test(t) && ai.lastN && edSel && t.trim().split(' ').length <= 9 && / (little|bit|slightly|more|higher|lower|deeper|wider|tighter|left|right|up|down|other side|across|closer|feet|foot|steps|toward|towards|away|further|farther|baseline|middle) /.test(t) && !/ (step#|screen|pass|shoot|shot|play|speed|slow|fast|view|camera|zoom) /.test(t))
     t = ' p' + ai.lastN + ' ' + t.replace(/^ (?:no|nope|not there|not that far|actually|and|now|ok|okay|just|make (?:it|him)|move (?:it|him)|put him|have him go|he goes|go)(?: ,)? /, ' ').replace(/^ (?:no|not there|actually|just|and)(?: ,)? /, ' ').trim() + ' ';
   if (t.trim().split(' ').length > 44 || !/ p[1-5] | step|second/.test(t)) return false;
@@ -5272,6 +5359,7 @@ function aiEditLocal(text) {
   const finish = () => {
     const undo = () => { back(); toast('Put it back the way it was'); }; ai.lastUndo = undo; ai.editAt = Date.now();
     const say = done.filter(x => !/^Step \d+$/.test(x)).slice(-3).join('. ').replace(/✓ /g, '') || done[done.length - 1] || 'Done';
+    if (ai.dry) return true;
     orb.flash('done', 700);
     const el = aiMsg('a', escapeHtml(say + '.') + (done.length > 1 ? `<ul class="steps">${done.slice(0, 6).map((x, i) => `<li style="animation-delay:${i * 90}ms">${escapeHtml(x)}</li>`).join('')}</ul>` : '') + '<button class="undoB">Undo</button>');
     el.querySelector('.undoB').onclick = e => { e.preventDefault(); aiUndone(); undo(); if (ai.lastUndo === undo) ai.lastUndo = null; e.target.disabled = true; e.target.textContent = 'Undone'; };
@@ -5297,7 +5385,13 @@ function aiEditLocal(text) {
     for (let gi = 0; gi < groups.length; gi++) {
       if ((gi > 0 || lead) && edSel && !stepEmpty()) { if (fixed && gi > 0 && edSel < ed.phases.length - 1) run({ op: 'goto_step', n: edSel + 1 }); else if (!(fixed && gi === 0)) run({ op: 'next_step' }); }
       const cl = (' ' + groups[gi] + ' ').replace(/^ (?:as|while|when|and|now) /, ' ').split(/ (?:,|and|while|as|plus|at the same time) (?=(?:the |have )?p[1-5] )/).map(z => z.replace(/^ ?,? ?/, '').trim()).filter(Boolean);
-      for (const c of cl) { const acts = edClause(c, st); if (!acts) { back(); return false; } for (const a of acts) run(a); any = any || acts.length > 0; }
+      for (const c of cl) { const acts = edClause(c, st); if (!acts) { back();
+          const lastOne = gi === groups.length - 1 && c === cl[cl.length - 1], cc = ' ' + c + ' ', pm = cc.match(/ p([1-5]) /), who = pm ? +pm[1] : 0; let q = '', join = '';
+          if (lastOne && who && /^ p[1-5] (?:then |now )?(?:screens?|picks?|sets? (?:a |the )?(?:screen|pick)|pin ?downs?|sets? (?:a |the )?(?:\w+ )?screen)(?: for)? $/.test(cc)) { q = `Who is ${who} screening for?`; join = 'for'; }
+          else if (lastOne && /^ (?:p[1-5] )?(?:pass(?:es)?|swings?|kicks?|throws?|reverses?)(?: it| the ball)?(?: to)? $/.test(cc)) { q = 'Pass to who?'; join = 'to'; }
+          else if (lastOne && who && /^ p[1-5] (?:then |now )?(?:cuts?|curls?|pops?|fades?|flares?|flash(?:es)?|goes|go|moves?|comes?|runs?|slides?|relocates?|lifts?|fills?|spaces?|drives?|dribbles?)(?: (?:hard|off (?:it|him|the screen|the pick|that|p[1-5])|around (?:it|him|the screen)|over|out|up))* $/.test(cc) && !/ (?:drives?|dribbles?) $/.test(cc)) { q = `Where does ${who} go?`; join = 'to'; }
+          if (q && !ai.dry) { ai.askPend = { t: text, join, at: Date.now() }; ai.asked = Date.now(); orb.flash('done', 500); aiMsg('a', escapeHtml(q)); aiSay(q); return true; }
+          return false; } for (const a of acts) run(a); any = any || acts.length > 0; }
       if (/ (at the same time|same time|together|all at once) /.test(' ' + groups[gi] + ' ') && edSel) { const b = ed.phases[edSel]; b.tmSet = true; delete b.tm; edAutoStep(edSel); edChanged(); }
     }
     if (!any) { back(); return false; }
@@ -5565,12 +5659,26 @@ const CHATTER_KEEP = /\b(no|nope|not that|wrong|cancel|never ?mind|mic|that's al
 function aiQueue(text) {
   ai.heardAt = Date.now();
   const answering = ai.asked && Date.now() - ai.asked < 45000;
-  if (!ai.busy && !answering && !CHATTER_KEEP.test(text) && !playNamed(text) && !/^\W*back\W*$/i.test(text) && !/\b(next|go back|back one|back a step|step back|previous|continue|keep going|speed|explain|resume|unpause|carry on|view|2d|3d|two d|three d|whiteboard|overhead|top down|freeze|hold up|hold it|break (it|that) down|walk (me|us) through|describe|feedback|bug)\b/i.test(text)) { $('#aiHear').textContent = ''; return; }   // gym talk that isn't about the play: let it go by
+  if (!ai.busy && !answering && !inEd() && !CHATTER_KEEP.test(text) && !playNamed(text) && !/^\W*back\W*$/i.test(text) && !/\b(next|go back|back one|back a step|step back|previous|continue|keep going|speed|explain|resume|unpause|carry on|view|2d|3d|two d|three d|whiteboard|overhead|top down|freeze|hold up|hold it|break (it|that) down|walk (me|us) through|describe|feedback|bug)\b/i.test(text)) { $('#aiHear').textContent = ''; return; }   // gym talk that isn't about the play: let it go by
   if (ai.busy && /^(cancel|never ?mind|stop|forget it|scratch that)[.!]?$/i.test(text.trim())) { ai.q.length = 0; ai.abort?.abort(); return; }
   if (ai.busy) { if (ai.q.length < 4) ai.q.push(text); } else aiAsk(text, true);
 }
 async function aiAsk(text, voiced) {
   text = (text || '').trim(); if (!text || ai.busy) return;
+  if (voiced) text = spokenFix(text);
+  if (ai.askPend) { const A = ai.askPend; ai.askPend = null; ai.asked = 0;
+    if (Date.now() - A.at < 30000 && text.split(' ').length <= 8 && !/^(?:undo|no|nope|never ?mind|cancel|forget it|stop|scratch that|wrong|start over|new play|clean slate)\b/i.test(text)) {
+      let ans = text.replace(/^(?:uh|um|ok|okay|he goes|he's going|goes|go|it's|its|it is)\s+/i, '');
+      const spotty = /^(?:the )?(?:(?:left|right|strong ?side|weak ?side|ball ?side|opposite|far|near|same) )?(?:short corner|dunker|corner|wing|elbow|block|slot|high post|nail|top|rim|basket|hoop|cup|paint|lane|post)\b/i.test(ans);
+      if (spotty) ans = 'to ' + (/^the\b/i.test(ans) ? '' : 'the ') + ans;
+      else if (!new RegExp('^' + A.join + '\\b', 'i').test(ans) && !/^(?:to|toward|towards|for|into|at|off|around|\d+ (?:feet|foot|steps)|a little|left|right|up|down|baseline|middle|across)\b/i.test(ans)) ans = A.join + ' ' + ans;
+      text = A.t + ' ' + ans; ai.asked = 0;
+    } else if (/^(?:never ?mind|cancel|forget it|scratch that)\b/i.test(text)) { aiMsg('a', 'OK, dropped it.'); aiSay('OK.'); return; } }
+  if (voiced && inEd()) {
+    if (ai.frag && Date.now() - ai.frag.at < 6000) { clearTimeout(ai.frag.h); text = ai.frag.t + ' ' + text; } ai.frag = null;
+    const wc = text.split(' ').length, lone = /^(?:and |then |now |so )?(?:one|two|three|four|five|[1-5]|the)$/i.test(text), dangling = wc <= 9 && /\b(?:for|to|and|then|the|off|a|at|from|with|sets?|on|his|goes|of|into|toward|towards)$/i.test(text) && !/^(?:undo|no|go to)\b/i.test(text);
+    if ((lone || dangling) && voiced !== 'final') { const t0 = text; ai.frag = { t: t0, at: Date.now(), h: setTimeout(() => { if (ai.frag && ai.frag.t === t0) { ai.frag = null; if (!lone) aiAsk(t0, 'final'); else $('#aiHear').textContent = ''; } }, 3200) }; $('#aiHear').textContent = '“' + t0 + ' …”'; return; }
+  }
   if (ai.forN && Date.now() - ai.forN.at < 90000 && ed && !/^\s*(?:(?:ok|okay|so|now|have|make|let|and|then|the|iq|i\.q\.|hey)[\s,]+)*(?:[1-5]|one|two|three|four|five)\b/i.test(text) && !/^(undo|no|nope|stop|pause|play|next|back|save|feedback)\b/i.test(text)) text = ai.forN.n + ' ' + text.replace(/^(?:he|him|have him|make him|let him)\s+/i, '');
   if (ai.forN) { ai.forN = null; $('#aiText').placeholder = 'Type it…'; }
   if ($('#aiSpeak').checked) voice.load();
@@ -5582,8 +5690,10 @@ async function aiAsk(text, voiced) {
     if (fm) { if (fm[1].trim().length >= 8 && fbAdd(fm[1])) { const say = 'Thanks. I saved that for the developer.'; orb.flash('done', 700); aiMsg('a', say); aiSay(say); } else { fbOpen(false); aiMsg('a', 'Type it here, or tap Dictate and tell me.'); } return; }
     if (/youtu\.?be|youtube/i.test(text)) { const say = 'I can’t open YouTube links. Pause the video on each step, take a screenshot, then use “From a picture or video” in the play editor and pick the screenshots in order.'; aiMsg('a', say); aiSay(say); return; } }
   const withImg = !!ai.images;
-  if (!withImg) if ((!answering && aiPlayCmd(text)) || aiQuick(text) || (!answering && (aiEditLocal(text) || aiOpenLocal(text) || aiLocal(text) || aiTeach(text)))) { aiNote(text, [...$$('#aiLog .a')].pop()?.textContent, 'app', !!(ai.editAt && Date.now() - ai.editAt < 900)); return; }
-  if (voiced && !answering && !aiWants(text)) { const lastU = [...$$('#aiLog .u')].pop(); if (lastU) lastU.hidden = true; $('#aiHear').textContent = 'Heard you – say “IQ, …” if that was for me'; clearTimeout(ai.hintT); ai.hintT = setTimeout(() => { if (/^Heard you/.test($('#aiHear').textContent)) $('#aiHear').textContent = ''; }, 3500); return; }   // not for IQ: let it go by, nothing sent, nothing spent
+  const noPlay = inEd() && !edPlayOK(text);   // building a play: get the step right first, play only when asked
+  if (noPlay && !answering && /^\W*(go|again|continue|keep going|carry on|resume|unpause|keep playing|go ahead|ok|okay|yes|yeah|yep|good|perfect|nice|that's it|that's right|right|there you go|alright)\W*$/i.test(text)) { const lu = [...$$('#aiLog .u')].pop(); if (lu) lu.hidden = true; if (/^\W*(go|again|continue|keep going|carry on|resume|unpause|keep playing)\W*$/i.test(text)) $('#aiHear').textContent = 'Say “play it” to watch it run'; return; }
+  if (!withImg) if ((!answering && aiEdCmd(text)) || (!answering && !noPlay && aiPlayCmd(text)) || (!(noPlay && /^\W*(go|again|continue|keep going|carry on|resume|unpause|keep playing|run it back|restart|start over)\W*$/i.test(text)) && aiQuick(text)) || (!answering && (aiEditLocal(text) || aiOpenLocal(text) || (!noPlay && aiLocal(text)) || aiTeach(text)))) { aiNote(text, [...$$('#aiLog .a')].pop()?.textContent, 'app', !!(ai.editAt && Date.now() - ai.editAt < 900)); return; }
+  if (voiced && !answering && !inEd() && !aiWants(text)) { const lastU = [...$$('#aiLog .u')].pop(); if (lastU) lastU.hidden = true; $('#aiHear').textContent = 'Heard you – say “IQ, …” if that was for me'; clearTimeout(ai.hintT); ai.hintT = setTimeout(() => { if (/^Heard you/.test($('#aiHear').textContent)) $('#aiHear').textContent = ''; }, 3500); return; }   // not for IQ: let it go by, nothing sent, nothing spent
   if (!ASSIST_URL) { aiMsg('a', 'The assistant isn’t connected yet – its server still needs to be set up.'); return; }
   ai.busy = true; orb.set('thinking'); [...$('#aiLog').children].slice(0, -3).forEach(x => x.remove()); const wait = aiMsg('a', '<span class="think">Thinking…</span>');
   const RULES = 'IMPORTANT for "say": answer like a terse assistant. One sentence, 10 words or fewer. No greeting, no filler, do not repeat the request back. Example: "Done. 2 curls to the left wing."';
@@ -5604,6 +5714,7 @@ async function aiAsk(text, voiced) {
   };
   try {
     let j = await call(text, !withImg && text.length <= 90 && !big.test(text)); ai.images = null;
+    if (noPlay && Array.isArray(j.actions)) j.actions = j.actions.filter(a => !['watch', 'restart'].includes(a.op));
     let res = aiRun(j.actions); const undos = [res.undo], done = [...res.done];
     ai.history.push({ role: 'user', content: text }, { role: 'assistant', content: (j.say || '') + aiReport(res) });
     if (res.failed.length) {   // it didn't all work – tell IQ exactly what happened and let it finish the job with the play as it stands now
@@ -5731,14 +5842,16 @@ function aiListen() {   // live mic: stays on, and every phrase is carried out a
     rec.onresult = e => {
       if (ai.mute) { sent = e.results.length; pend = ''; return; }   // that was the app talking, not Coach
       let interim = ''; orb.pulse(.9);
-      for (let i = Math.max(sent, e.resultIndex); i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) { pend += ' ' + r[0].transcript; sent = i + 1; } else interim += r[0].transcript; }
+      const knows = x => { try { const f = spokenFix(x); return aiEdCmd(f, true) || aiEditLocal(f, true); } catch (z) { return false; } };
+      for (let i = Math.max(sent, e.resultIndex); i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) { let tx = r[0].transcript; try { if (inEd() && r.length > 1 && !ai.busy && !knows((pend + ' ' + tx).trim())) for (let a = 1; a < r.length; a++) if (knows((pend + ' ' + r[a].transcript).trim())) { tx = r[a].transcript; break; } } catch (z) {} pend += ' ' + tx; sent = i + 1; } else interim += r[0].transcript; }
       loose = interim; looseAt = Date.now();
       $('#aiHear').textContent = '“' + (pend + ' ' + interim).trim() + '”';
       clearTimeout(ai.t); clearTimeout(ai.t2);
       const full = (pend + ' ' + interim).trim();
       if (interim && !ai.busy && aiLocal(full, true)) { const n = e.results.length; ai.t2 = setTimeout(() => { sent = n; pend = ''; loose = ''; clearTimeout(ai.t); $('#aiHear').textContent = ''; aiAsk(full); }, 280); }
+      if (interim && !ai.busy && inEd() && !/\b(?:for|to|and|then|the|off|a|at|from|with|sets?|on|his|left|right|high|low|short|top|goes|of)$/i.test(full)) { const n = e.results.length, was = full; clearTimeout(ai.t3); ai.t3 = setTimeout(() => { if (ai.busy || ai.mute || (pend + ' ' + loose).trim() !== was || !knows(was)) return; sent = n; pend = ''; loose = ''; clearTimeout(ai.t); clearTimeout(ai.t2); $('#aiHear').textContent = ''; aiAsk(was, true); }, 620); }
       if (pend.trim()) ai.t = setTimeout(flush, interim ? 1100 : 320);   // act as soon as there's a short pause
-      else if (interim.trim()) { const n = e.results.length; ai.t = setTimeout(() => { sent = n; pend = interim; flush(); }, 1500); }   // the browser is slow to confirm: he stopped talking, so go
+      else if (interim.trim()) { const n = e.results.length; ai.t = setTimeout(() => { sent = n; pend = interim; flush(); }, 1150); }   // the browser is slow to confirm: he stopped talking, so go
     };
     rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { off(); aiMsg('a', 'I need permission to use the microphone – allow it in the browser’s address bar, then tap the mic again.'); } };
     rec.onend = () => { if (!ai.mute && loose.trim() && Date.now() - looseAt < 4000) pend += ' ' + loose; if (pend.trim()) { clearTimeout(ai.t); clearTimeout(ai.t2); flush(); } if (ai.live && ai.eng !== 'local') setTimeout(start, 120); };   // the browser stops now and then – start again
@@ -6184,7 +6297,7 @@ setTimeout(maybeDimHint, 1500);
 setQualMode(qualMode);
 try { renderer.compile(scene, camera); } catch (e) {}
 frame();
-window.__piq = { aiEditLocal, edClause, cutVia, aiDo, shrinkImg, fbLoad, fbOpen, fbSend, get ai() { return ai; }, get edSel() { return edSel; }, set playing(v) { playing = !!v; }, edMenu, edWhen, tmU, get plays() { return plays; }, aiPlayCmd, explainStep, get pace() { return pace; }, get slow() { return slowMo; }, get playing() { return playing; }, playNamed, aiOpenLocal, sayTone, aiSay, voice, speakable, speakChunks, teachParse, teachFind, aiIntent, aiWants, get play() { return play; }, renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
+window.__piq = { spokenFix, aiEdCmd, aiEditLocal, edClause, cutVia, aiDo, shrinkImg, fbLoad, fbOpen, fbSend, get ai() { return ai; }, get edSel() { return edSel; }, set playing(v) { playing = !!v; }, edMenu, edWhen, tmU, get plays() { return plays; }, aiPlayCmd, explainStep, get pace() { return pace; }, get slow() { return slowMo; }, get playing() { return playing; }, playNamed, aiOpenLocal, sayTone, aiSay, voice, speakable, speakChunks, teachParse, teachFind, aiIntent, aiWants, get play() { return play; }, renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
 </script>
 </body>
 </html>
