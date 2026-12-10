@@ -641,10 +641,17 @@
   #aiFab{bottom:74px}#aiPanel{bottom:86px}
   @media (max-width:760px){#aiFab{bottom:108px}#aiPanel{bottom:120px}}
   /* ============ v6: IQ is a small glowing orb ============ */
-  #aiFab,#aiFab:hover{width:64px;height:64px;padding:0;background:none;border:0;box-shadow:none;border-radius:50%;right:8px;bottom:58px;animation:none;filter:none;cursor:pointer;transition:transform .25s var(--spring)}
+  #aiFab,#aiFab:hover{width:64px;height:64px;overflow:visible;padding:0;background:none;border:0;box-shadow:none;border-radius:50%;right:8px;bottom:58px;animation:none;filter:none;cursor:pointer;transition:transform .25s var(--spring)}
   #aiFab:before{display:none}#aiFab{outline:0}#aiFab:focus-visible #aiOrb{filter:drop-shadow(0 0 4px #fff)}
   #aiFab:hover{transform:scale(1.08)}#aiFab:active{transform:scale(.94)}
-  #aiOrb{width:64px;height:64px;display:block;pointer-events:none}
+  #aiOrb{width:84px;height:84px;display:block;pointer-events:none;margin:-10px}
+  #aiFab:after{content:"TAP TO TALK";position:absolute;left:50%;top:100%;transform:translate(-50%,-9px);font:700 8px/1 var(--ui);letter-spacing:1.2px;color:#e9f1f5;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 8px #000;opacity:.85;pointer-events:none}
+  #aiFab[data-state=listening]:after{content:"LISTENING"}#aiFab[data-state=thinking]:after{content:"THINKING"}#aiFab[data-state=speaking]:after{content:"SPEAKING"}#aiFab[data-state=done]:after{content:"DONE"}#aiFab[data-state=error]:after{content:"TRY AGAIN"}
+  #aiLog .steps{list-style:none;margin:2px 0 0;padding:0;background:none!important;backdrop-filter:none!important;font-weight:400;font-size:11px;color:#d5e0e6;text-align:right}
+  #aiLog .steps li{animation:rise .3s var(--out) both}#aiLog .steps li:before{content:"✓ ";color:#8ff0c8}
+  #aiLog .undoB{background:none;border:1px solid rgba(255,255,255,.35);color:#e9f1f5;border-radius:999px;font-size:10.5px;padding:1px 9px;cursor:pointer;margin-top:3px;pointer-events:auto}
+  #aiLog .think{font-style:italic}
+  #aiLog .m,#aiHear{text-shadow:0 0 3px #000,0 1px 2px #000,0 0 14px rgba(0,0,0,.95),0 0 22px rgba(0,0,0,.7)!important;color:#fff}#aiLog .u{color:#e3edf2!important;font-weight:500}
   #aiPanel{right:70px;bottom:71px;width:min(250px,calc(100vw - 84px));align-items:flex-end;gap:3px}
   body.aiOpen #aiPanel{animation:none}
   #aiLog{width:100%;align-items:flex-end;text-align:right;max-height:92px;padding:0 4px 2px}
@@ -659,6 +666,33 @@
   .aiRow{width:100%;height:38px;box-sizing:border-box;animation:pop .3s var(--spring)}
   .aiRow:before{opacity:.55}
   @media (max-width:760px){#aiFab,#aiFab:hover{bottom:92px;right:4px}#aiPanel{bottom:105px;right:64px;left:auto;width:min(250px,calc(100vw - 72px))}}
+  /* ============ v7: just the orb. Its words float above it; typing hides behind a small icon ============ */
+  #aiFab,#aiFab:hover,#aiFab:focus,#aiFab:focus-visible{width:84px;height:84px;right:8px;bottom:60px;outline:none!important;box-shadow:none!important;border:0!important;background:none!important;-webkit-tap-highlight-color:transparent}
+  #aiOrb{width:120px;height:120px;margin:-18px}
+  #aiFab:focus-visible #aiOrb{filter:none}
+  #aiFab:after{top:100%;transform:translate(-50%,-6px);font:600 9.5px/1 var(--ui);letter-spacing:2.6px;color:#f2f7fa;opacity:.92;text-shadow:0 0 10px rgba(150,225,255,.7),0 1px 3px #000,0 0 8px #000;transition:opacity .3s}
+  #aiFab[data-state=thinking]:after,#aiFab[data-state=listening]:after{animation:lblP 1.6s ease-in-out infinite}
+  @keyframes lblP{50%{opacity:.45;letter-spacing:3.4px}}
+  #aiType{position:fixed;right:96px;bottom:89px;z-index:40;width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(10,16,20,.45);backdrop-filter:blur(10px);color:#e9f1f5;place-items:center;padding:0;cursor:pointer;opacity:.7;transition:opacity .2s,transform .2s var(--spring)}
+  #aiType:hover{opacity:1;transform:scale(1.12)}#aiType .ic{width:13px;height:13px}
+  body.isCoach #aiType{display:grid!important}body.aiType #aiType{opacity:0;pointer-events:none}
+  #aiPanel{display:flex!important;right:14px;bottom:152px;width:min(300px,calc(100vw - 28px));align-items:flex-end;gap:5px;animation:none!important}
+  #aiLog{max-height:150px;padding:14px 2px 2px;gap:6px;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+  #aiLog .m{font:600 14.5px/1.3 var(--ui);letter-spacing:.1px;color:#fff;animation:capIn .55s cubic-bezier(.2,.8,.2,1) both,capOut .9s 9s cubic-bezier(.4,0,.8,.4) forwards;text-shadow:0 0 14px rgba(140,225,255,.5),0 0 3px #000,0 1px 2px #000,0 0 18px rgba(0,0,0,.9)!important}
+  #aiLog .m:has(.think),#aiLog:hover .m{animation:capIn .55s cubic-bezier(.2,.8,.2,1) both}
+  #aiLog .u{font:500 italic 12.5px/1.3 var(--ui);color:#cfe3ee!important;opacity:.9}
+  #aiLog .u:before{content:"“"}#aiLog .u:after{content:"”"}
+  @keyframes capIn{from{opacity:0;filter:blur(12px);transform:translateY(14px) scale(.94)}60%{filter:blur(2px)}to{opacity:1;filter:blur(0);transform:none}}
+  @keyframes capOut{to{opacity:0;filter:blur(12px);transform:translateY(-16px) scale(1.03);visibility:hidden}}
+  #aiLog .think{font:600 italic 14.5px/1.3 var(--ui);background:linear-gradient(90deg,#8fb8cc,#fff 45%,#9fe8ff 55%,#8fb8cc);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 1.6s linear infinite;text-shadow:none;filter:drop-shadow(0 1px 2px #000)}
+  #aiLog .steps{font:500 12px/1.45 var(--ui);color:#d9eaf2}
+  #aiLog .a,#aiLog .u{align-self:flex-end!important;text-align:right;max-width:100%}
+  #aiLog .steps li{animation:capIn .5s cubic-bezier(.2,.8,.2,1) both}
+  #aiHear{font:500 italic 13.5px/1.3 var(--ui);color:#e6f6ff;text-shadow:0 0 12px rgba(140,225,255,.6),0 0 3px #000,0 1px 2px #000!important;padding:0 2px!important;animation:capIn .4s both}
+  .aiRow{display:none;position:fixed;right:96px;bottom:83px;width:min(240px,calc(100vw - 110px));z-index:41}
+  body.aiType .aiRow{display:flex}
+  .aiRow .ck{display:none!important}
+  @media (max-width:760px){#aiFab,#aiFab:hover,#aiFab:focus{bottom:94px;right:2px}#aiType{bottom:123px;right:88px}.aiRow{bottom:117px;right:88px}#aiPanel{bottom:186px;right:8px;left:auto}}
   @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#intro{display:none}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -925,7 +959,7 @@
   <div id="aiLog"></div>
   <div id="aiViz"></div>
   <div id="aiHear"></div>
-  <div class="aiRow"><button id="aiMic" title="Mic on / off – it stays on and listens until you turn it off"><i data-ic="mic"></i></button><input type="text" id="aiText" placeholder="Tell IQ…" maxlength="2000"><button class="btn pri" id="aiSend" title="Send"><i data-ic="up"></i></button></div>
+  <div class="aiRow"><button id="aiMic" title="Mic on / off – it stays on and listens until you turn it off"><i data-ic="mic"></i></button><input type="text" id="aiText" placeholder="Type it…" maxlength="2000"><button class="btn pri" id="aiSend" title="Send"><i data-ic="up"></i></button></div>
   <div class="aiTry" id="aiTry"></div>
 </div>
 <div id="toast"></div>
@@ -2933,6 +2967,7 @@ const ICONS = {
   gauge: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
   panel: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
   dice: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/>',
+  type: '<path d="M4 7V5h16v2"/><path d="M12 5v14"/><path d="M9 19h6"/>',
   undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>',
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
@@ -3925,76 +3960,85 @@ const PATCH_NOTES = [
 // ---------------------------------------------------------------------------
 const ASSIST_URL = localStorage.getItem('piq_assist_url') || 'https://playiq-assistant.vercel.app/api/coach';   // our relay on Vercel – it holds the Anthropic key
 const ai = { busy: false, history: [], rec: null, live: false, mute: false, q: [], lastUndo: null, abort: null };
-// The orb: a sphere of fine contour lines that changes shape with what IQ is doing – calm when idle, waves running
-// inward while it listens, spinning with a band of light while it thinks, waves running outward while it talks.
-// The line sphere is adapted from the "Voice Orb" component (chatcn, via 21st.dev); the glass core, halo and silver shading are ours.
+// The orb: a living ball of light. Soft plasma drifts inside it and its edge never sits still. It swells with your voice
+// while it listens, churns while it thinks, and pulses with its own voice when it answers. A mic sits in the middle while
+// it waits, so it is obvious you talk to it. (Started from 21st.dev voice-orb ideas: state-driven motion, fast-attack levels.)
 const orb = (() => {
-  const cv = $('#aiOrb'), ctx = cv.getContext('2d'), SZ = 64, LINES = 8, SAMPLES = 60, TILT = 0.36, CT = Math.cos(TILT), ST = Math.sin(TILT);
-  const F = p => ({ scale: .9, flow: 0, stir: 0, wave: 0, travel: 0, turn: 0, breathe: 0, ink: 1, back: .16, split: 0, squash: 0, shimmer: 0, glow: .35, ...p });
-  const FORMS = {
-    idle: F({ flow: .03, stir: .34, turn: .2, breathe: .022, glow: .3 }),
-    listening: F({ flow: .045, stir: .75, wave: .026, travel: -1, turn: .26, breathe: .012, glow: .7 }),
-    thinking: F({ scale: .8, flow: .1, stir: 1.5, turn: 1.6, breathe: .03, shimmer: 1, glow: .55 }),
-    speaking: F({ flow: .03, stir: .8, wave: .034, travel: 1.4, turn: .3, glow: .9 }),
-    done: F({ scale: 1.02, flow: .02, stir: .5, turn: .35, glow: 1.15 }),
-    error: F({ scale: .84, ink: .6, back: .06, split: 1, squash: .1, glow: .25 }),
+  const cv = $('#aiOrb'), ctx = cv.getContext('2d'), SZ = 120, R0 = 32;
+  const ST = {   // speed, wobble, swirl, glow, core colour, plasma colours
+    idle:      { sp: .6, wob: .045, swirl: .35, glow: .95, c: [[255, 255, 255], [150, 214, 255], [120, 255, 214], [214, 226, 240]] },
+    listening: { sp: 1.2, wob: .07, swirl: .6, glow: 1.25, c: [[255, 255, 255], [120, 220, 255], [90, 255, 200], [190, 236, 255]] },
+    thinking:  { sp: 2.6, wob: .06, swirl: 3.2, glow: 1.1, c: [[255, 255, 255], [170, 190, 255], [130, 235, 255], [235, 240, 255]] },
+    speaking:  { sp: 1.4, wob: .08, swirl: .7, glow: 1.15, c: [[255, 255, 255], [160, 240, 255], [140, 255, 220], [255, 255, 255]] },
+    done:      { sp: 1, wob: .04, swirl: .6, glow: 1.4, c: [[255, 255, 255], [140, 255, 200], [120, 255, 214], [230, 255, 244]] },
+    error:     { sp: .6, wob: .09, swirl: .2, glow: .7, c: [[255, 230, 220], [255, 130, 100], [255, 170, 90], [255, 200, 180]] },
   };
-  const TINT = { idle: [226, 233, 239], listening: [214, 236, 255], thinking: [240, 244, 248], speaking: [255, 255, 255], done: [222, 255, 240], error: [255, 170, 150] };
-  const KEYS = Object.keys(FORMS.idle), form = { ...FORMS.idle }, ph = { flow: 1.3, wave: 2.2, turn: .6, breath: 0, sweep: .4 }, tint = [...TINT.idle];
-  let state = 'idle', level = 0, kick = 0, last = 0, flashT = 0, syl = 0;
+  const cur = { sp: .5, wob: .035, swirl: .25, glow: .55, c: ST.idle.c.map(x => [...x]) };
+  let state = 'idle', level = 0, kick = 0, last = 0, flashT = 0, syl = 0, T = 0, spin = 0, icon = 1, bars = 0, dots = 0;
   const ap = (c, t, r, dt) => c + (t - c) * (1 - Math.exp(-r * dt));
+  const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden || !cv.offsetParent) { last = 0; return; }
     const dt = last ? Math.min(.05, (now - last) / 1000) : 1 / 60; last = now;
-    const dpr = Math.min(3, devicePixelRatio || 1); if (cv.width !== SZ * dpr) { cv.width = cv.height = SZ * dpr; }
-    // level: mic activity while listening, a speech-like flutter while talking
+    const dpr = Math.min(3, devicePixelRatio || 1); if (cv.width !== SZ * dpr) cv.width = cv.height = SZ * dpr;
     if (state === 'speaking') { syl += dt * 4.4; const u = syl % 1, a = .45 + .55 * Math.abs(Math.sin(Math.floor(syl) * 12.9898) * 43758.5453 % 1); kick = Math.max(kick, a * (u < .22 ? u / .22 : Math.pow(1 - (u - .22) / .78, 1.5))); }
-    kick = Math.max(0, kick - dt * 2.6); level = ap(level, kick, kick > level ? 16 : 5, dt);
-    const base = FORMS[state], tg = { ...base };
-    if (state === 'listening') { tg.scale += .07 * level; tg.flow += .06 * level; tg.stir += 1.2 * level; tg.wave += .06 * level; tg.travel -= 2.4 * level; }
-    if (state === 'speaking') { tg.scale += .09 * level; tg.flow += .03 * level; tg.stir += 1.4 * level; tg.wave += .07 * level; tg.travel += 2.6 * level; }
-    for (const k of KEYS) form[k] = ap(form[k], tg[k], k === 'split' || k === 'squash' ? 11 : 6, dt);
-    for (let i = 0; i < 3; i++) tint[i] = ap(tint[i], TINT[state][i], 5, dt);
-    ph.flow += dt * form.stir; ph.wave += dt * form.travel * 6; ph.turn += dt * form.turn; ph.breath += dt * Math.PI * 2 / (state === 'thinking' ? 1.8 : state === 'listening' ? 3.4 : 4.6); ph.sweep = (ph.sweep + dt / 1.6) % 1;
+    kick = Math.max(0, kick - dt * 2.4); level = ap(level, kick, kick > level ? 18 : 5, dt);
+    const tg = ST[state];
+    for (const k of ['sp', 'wob', 'swirl', 'glow']) cur[k] = ap(cur[k], tg[k], 5, dt);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) cur.c[i][j] = ap(cur.c[i][j], tg.c[i][j], 5, dt);
+    icon = ap(icon, state === 'idle' ? 1 : 0, 8, dt); bars = ap(bars, state === 'listening' || state === 'speaking' ? 1 : 0, 8, dt); dots = ap(dots, state === 'thinking' ? 1 : 0, 8, dt);
+    T += dt * cur.sp; spin += dt * cur.swirl;
+    const cx = SZ / 2, cy = SZ / 2, breathe = 1 + .035 * Math.sin(T * 1.7), R = R0 * breathe * (1 + .16 * level), G = cur.glow * (1 + .9 * level);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, SZ, SZ);
-    const cx = SZ / 2, cy = SZ / 2, R0 = 20, rad = R0 * form.scale * (1 + form.breathe * Math.sin(ph.breath)), col = `${tint[0] | 0},${tint[1] | 0},${tint[2] | 0}`, gl = form.glow * (1 + .8 * level);
-    // halo
-    let g = ctx.createRadialGradient(cx, cy, rad * .6, cx, cy, SZ / 2);
-    g.addColorStop(0, `rgba(${col},${Math.min(.55, .3 * gl)})`); g.addColorStop(.55, `rgba(${col},${Math.min(.22, .1 * gl)})`); g.addColorStop(1, `rgba(${col},0)`);
+    // outer glow, two layers
+    let g = ctx.createRadialGradient(cx, cy, R * .8, cx, cy, R * 1.75);
+    g.addColorStop(0, rgba(cur.c[1], Math.min(.8, .5 * G))); g.addColorStop(.45, rgba(cur.c[2], Math.min(.35, .18 * G))); g.addColorStop(1, rgba(cur.c[2], 0));
     ctx.fillStyle = g; ctx.fillRect(0, 0, SZ, SZ);
-    // glass core with a lit centre
-    g = ctx.createRadialGradient(cx - rad * .3, cy - rad * .38, rad * .05, cx, cy, rad);
-    g.addColorStop(0, `rgba(${col},${Math.min(.85, .28 + .4 * gl)})`); g.addColorStop(.45, `rgba(70,80,88,${.5 + .12 * gl})`); g.addColorStop(1, 'rgba(8,11,13,.82)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx, cy, rad * (1 + form.squash * .5), rad * (1 - form.squash), 0, 0, 7); ctx.fill();
-    // contour lines
-    const ct = Math.cos(ph.turn), st = Math.sin(ph.turn), sx = 1 + form.squash * .5, sy = 1 - form.squash;
+    // ripples: inward while it listens, outward while it talks
+    if (bars > .05) for (let i = 0; i < 2; i++) { const u = ((T * .55 + i * .5) % 1), q = state === 'speaking' ? u : 1 - u, rr = R * (1.05 + q * .75); ctx.beginPath(); ctx.arc(cx, cy, rr, 0, 7); ctx.strokeStyle = rgba(cur.c[3], bars * (.05 + .3 * level) * (1 - q)); ctx.lineWidth = 1; ctx.stroke(); }
+    // the body: a circle whose edge keeps moving
+    const edge = new Path2D(), N = 56, w = cur.wob * (1 + 2.2 * level);
+    for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, r = R * (1 + w * (.55 * Math.sin(3 * a + T * 1.9) + .3 * Math.sin(5 * a - T * 2.6 + 1.3) + .15 * Math.sin(7 * a + T * 3.4 + 2.1))); edge[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
+    edge.closePath();
+    ctx.save(); ctx.clip(edge);
+    g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.2); g.addColorStop(0, 'rgba(46,84,104,.85)'); g.addColorStop(1, 'rgba(10,22,30,.8)'); ctx.fillStyle = g; ctx.fillRect(0, 0, SZ, SZ);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 5; i++) {   // drifting plasma
+      const a = spin * (i % 2 ? -1 : 1) + i * 1.257 + .6 * Math.sin(T * .7 + i * 2.1), d = R * (.28 + .3 * Math.sin(T * (.9 + i * .23) + i * 1.9)) * (1 + .5 * level);
+      const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * .9, rr = R * (.62 + .2 * Math.sin(T * 1.3 + i) + .35 * level), c = cur.c[1 + i % 3];
+      g = ctx.createRadialGradient(x, y, 0, x, y, rr); g.addColorStop(0, rgba(c, Math.min(.95, .6 * G))); g.addColorStop(.5, rgba(c, Math.min(.5, .24 * G))); g.addColorStop(1, rgba(c, 0));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, SZ, SZ);
+    }
+    g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * (.5 + .35 * level));   // hot core
+    g.addColorStop(0, rgba(cur.c[0], Math.min(.95, .5 * G + .35 * level))); g.addColorStop(1, rgba(cur.c[0], 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, SZ, SZ);
+    ctx.globalCompositeOperation = 'source-over';
+    g = ctx.createRadialGradient(cx, cy, R * .55, cx, cy, R * 1.12); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(2,6,10,.3)'); ctx.fillStyle = g; ctx.fillRect(0, 0, SZ, SZ);   // depth at the rim
+    g = ctx.createRadialGradient(cx - R * .36, cy - R * .46, 0, cx - R * .36, cy - R * .46, R * .55); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, SZ, SZ);   // glint
+    ctx.restore();
+    ctx.strokeStyle = rgba(cur.c[3], Math.min(.9, .35 + .3 * G)); ctx.lineWidth = 1; ctx.stroke(edge);
+    // what it's doing, drawn in the middle
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    const paint = () => {
-      for (let i = 0; i < LINES; i++) {
-        const lat = -Math.PI / 2 + Math.PI * (i + 1) / (LINES + 1), cl = Math.cos(lat), sl = Math.sin(lat);
-        const off = (1 - (i + .5) / LINES - (ph.sweep * 1.3 - .15)) / .2, lit = 1 - form.shimmer * (1 - Math.exp(-off * off));
-        let px = 0, py = 0, pz = 0;
-        for (let j = 0; j <= SAMPLES; j++) {
-          const a = j / SAMPLES * Math.PI * 2, ux = cl * Math.cos(a), uz = cl * Math.sin(a), fx = ux * ct - uz * st, fz = ux * st + uz * ct, vy = sl * CT - uz * ST, vz = sl * ST + uz * CT;
-          const fl = .5 * Math.sin(2.3 * fx + 1.4 * sl + ph.flow) + .3 * Math.sin(3.1 * sl - 1.9 * fz - ph.flow * 1.27 + 1.1) + .2 * Math.sin(4.3 * fz + 2.6 * fx + ph.flow * .71 + 2.4);
-          const wv = Math.sin(Math.acos(Math.min(1, Math.max(-1, vz))) * 8 - ph.wave) * Math.max(vz, 0), give = .3 + .7 * cl, rr = rad * (1 + give * (form.flow * fl + form.wave * wv));
-          const x = cx + ux * rr * sx, y = cy - (vy * rr + form.wave * wv * rad * .7 * give) * sy;
-          if (j) { const z = (pz + vz) / 2; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y);
-            ctx.strokeStyle = `rgba(${col},${(z < 0 ? form.back : (.3 + .7 * Math.pow(z, .8)) * (.4 + .6 * lit)) * form.ink})`; ctx.lineWidth = z < 0 ? .6 : .7 + .6 * z; ctx.stroke(); }
-          px = x; py = y; pz = vz;
-        }
-      }
-    };
-    if (form.split > .02) { const gap = form.split * 3; for (const h of [-1, 1]) { ctx.save(); ctx.translate(0, gap / 2 * h); ctx.beginPath(); ctx.rect(0, h < 0 ? 0 : cy, SZ, cy); ctx.clip(); paint(); ctx.restore(); } } else paint();
-    // specular glint
-    g = ctx.createRadialGradient(cx - rad * .38, cy - rad * .46, 0, cx - rad * .38, cy - rad * .46, rad * .5);
-    g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, 7); ctx.fill();
+    if (icon > .03) {   // a mic: talk to me
+      ctx.save(); ctx.translate(cx, cy); ctx.globalAlpha = icon * .92; ctx.strokeStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 3; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(-4, -11, 8, 14.5, 4); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -.5, 8.2, .12 * Math.PI, .88 * Math.PI); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, 7.7); ctx.lineTo(0, 12); ctx.stroke(); ctx.restore();
+    }
+    if (bars > .03) {   // live level bars
+      ctx.save(); ctx.translate(cx, cy); ctx.globalAlpha = bars * .95; ctx.strokeStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 3; ctx.lineWidth = 2.2;
+      for (let i = -2; i <= 2; i++) { const h = 2.5 + (12 - Math.abs(i) * 3) * (.18 + .82 * level) * (.6 + .4 * Math.sin(T * 9 + i * 1.7)); ctx.beginPath(); ctx.moveTo(i * 5.6, -h); ctx.lineTo(i * 5.6, h); ctx.stroke(); }
+      ctx.restore();
+    }
+    if (dots > .03) {   // thinking: three dots chasing round
+      ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 3;
+      for (let i = 0; i < 3; i++) { const a = T * 1.6 + i * 2.094; ctx.globalAlpha = dots * (.55 + .45 * Math.sin(T * 3 + i * 2.1) ** 2); ctx.beginPath(); ctx.arc(Math.cos(a) * 9.5, Math.sin(a) * 9.5, 2.6, 0, 7); ctx.fill(); }
+      ctx.restore();
+    }
   }
   requestAnimationFrame(frame);
   const rest = () => ai.busy ? 'thinking' : ai.live ? 'listening' : 'idle';
   return {
-    set(s) { clearTimeout(flashT); state = FORMS[s] ? s : 'idle'; cv.parentNode.dataset.state = state; },
+    set(s) { clearTimeout(flashT); state = ST[s] ? s : 'idle'; cv.parentNode.dataset.state = state; },
     sync() { this.set(rest()); },
     flash(s, ms = 900) { this.set(s); flashT = setTimeout(() => this.set(rest()), ms); },
     pulse(v = .8) { kick = Math.max(kick, v); },
@@ -4122,7 +4166,7 @@ async function aiAsk(text) {
   aiMsg('u', escapeHtml(text));
   if (aiQuick(text) || aiLocal(text)) return;
   if (!ASSIST_URL) { aiMsg('a', 'The assistant isn’t connected yet – its server still needs to be set up.'); return; }
-  ai.busy = true; orb.set('thinking'); [...$('#aiLog').children].slice(0, -3).forEach(x => x.remove()); const wait = aiMsg('a', '<span class="think">Working…</span>');
+  ai.busy = true; orb.set('thinking'); [...$('#aiLog').children].slice(0, -3).forEach(x => x.remove()); const wait = aiMsg('a', '<span class="think">Thinking…</span>');
   const RULES = 'IMPORTANT for "say": answer like a terse assistant. One sentence, 10 words or fewer. No greeting, no filler, do not repeat the request back. Example: "Done. 2 curls to the left wing."';
   const big = /\b(new play|build|draw up|set up|install|run (a|an|the|our)|horns|spain|floppy|flex|motion|zipper|iverson|stagger|elevator|hammer|chicago|triple|whole|entire|everything|mirror|other side|same thing)\b/i;
   const call = async (msg, fast) => {
@@ -4140,14 +4184,14 @@ async function aiAsk(text) {
     let res = aiRun(j.actions); const undos = [res.undo], done = [...res.done];
     ai.history.push({ role: 'user', content: text }, { role: 'assistant', content: (j.say || '') + aiReport(res) });
     if (res.failed.length) {   // it didn't all work – tell IQ exactly what happened and let it finish the job with the play as it stands now
-      wait.innerHTML = '<span class="think">Fixing…</span>';
+      wait.innerHTML = `<span class="think">That didn’t all work (${escapeHtml(res.failed[0])}) – fixing it…</span>`;
       const fix = `(From the app, not the coach.) Some of your actions failed: ${res.failed.join('; ')}. APP STATE now shows the play after the actions that did work. Send only the actions still needed to finish what the coach asked: “${text}”. If it cannot be done, say why in a few words and send no actions.`;
       try { const j2 = await call(fix, false), r2 = aiRun(j2.actions); undos.push(r2.undo); done.push(...r2.done); ai.history.push({ role: 'user', content: fix }, { role: 'assistant', content: (j2.say || '') + aiReport(r2) }); j = j2; res = r2; } catch (e) { if (e.name === 'AbortError') throw e; }
     }
     const undo = undos.find(Boolean) || null, nDone = done.length;
     if (undo) ai.lastUndo = undo;
-    wait.innerHTML = escapeHtml(j.say || 'Done.') + res.failed.map(x => `<div class="bad">${escapeHtml(x)}</div>`).join('') + (nDone ? `<details><summary>${nDone} change${nDone > 1 ? 's' : ''} ›${undo ? ' <span class="undo"><button>Undo</button></span>' : ''}</summary><ul>${done.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul></details>` : '');
-    if (undo) wait.querySelector('.undo button').onclick = e => { e.preventDefault(); undo(); if (ai.lastUndo === undo) ai.lastUndo = null; e.target.disabled = true; e.target.textContent = 'Undone'; };
+    wait.innerHTML = escapeHtml(j.say || 'Done.') + res.failed.map(x => `<div class="bad">${escapeHtml(x)}</div>`).join('') + (nDone ? `<ul class="steps">${done.slice(0, 5).map((x, i) => `<li style="animation-delay:${i * 90}ms">${escapeHtml(x)}</li>`).join('')}${nDone > 5 ? `<li>+${nDone - 5} more</li>` : ''}</ul>` : '') + (undo ? '<button class="undoB">Undo</button>' : '');
+    if (undo) wait.querySelector('.undoB').onclick = e => { e.preventDefault(); undo(); if (ai.lastUndo === undo) ai.lastUndo = null; e.target.disabled = true; e.target.textContent = 'Undone'; };
     ai.busy = false; orb.flash(res.failed.length && !nDone ? 'error' : 'done', 800);
     aiSay(res.failed.length && !nDone ? res.failed[0] : j.say);
   } catch (e) { ai.busy = false; const stopped = e.name === 'AbortError'; wait.innerHTML = stopped ? 'Stopped.' : `<span class="bad">${escapeHtml(e.message || 'Something went wrong')}</span>`; orb.flash(stopped ? 'idle' : 'error', stopped ? 10 : 1500); }
@@ -4156,7 +4200,7 @@ async function aiAsk(text) {
 }
 function aiListen() {   // live mic: stays on, and every phrase is carried out as soon as you stop talking
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { aiMsg('a', 'No voice in this browser – type instead.'); $('#aiText').focus(); return; }
+  if (!SR) { aiMsg('a', 'No voice in this browser – type instead.'); document.body.classList.add('aiType'); $('#aiText').focus(); return; }
   const off = () => { ai.live = false; clearTimeout(ai.t); clearTimeout(ai.t2); try { ai.rec?.stop(); } catch (e) {} ai.rec = null; $('#aiMic').classList.remove('on'); $('#aiViz').classList.remove('on'); $('#aiHear').textContent = ''; orb.sync(); };
   if (ai.live) return off();
   ai.live = true; try { speechSynthesis.cancel(); } catch (e) {}
@@ -4185,8 +4229,10 @@ function aiListen() {   // live mic: stays on, and every phrase is carried out a
 const AI_TRY = ['4 sets a pin-down for 2, 2 curls to the right elbow', 'Run a pick and roll with 1 and 5', 'New play called Navigator – horns set', 'Play it at half speed'];
 $('#aiTry').innerHTML = AI_TRY.map(t => `<button>${escapeHtml(t)}</button>`).join('');
 $$('#aiTry button').forEach(b => b.onclick = () => aiAsk(b.textContent));
-$('#aiFab').onclick = () => { document.body.classList.add('aiOpen'); $('#aiLog .hint')?.remove(); aiListen(); };
-$('#aiClose').onclick = () => { document.body.classList.remove('aiOpen'); $('#aiLog').innerHTML = ''; if (ai.live) aiListen(); try { speechSynthesis.cancel(); } catch (e) {} };
+$('#aiFab').insertAdjacentHTML('afterend', `<button id="aiType" class="coachOnly" title="Type to IQ instead">${ic('type')}</button>`);
+$('#aiFab').onclick = () => { $('#aiLog .hint')?.remove(); aiListen(); };
+$('#aiType').onclick = () => { document.body.classList.add('aiType'); $('#aiText').focus(); };
+$('#aiClose').onclick = () => document.body.classList.remove('aiType');
 $('#aiMic').onclick = aiListen;
 $('#aiSend').onclick = () => aiAsk($('#aiText').value);
 $('#aiText').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') aiAsk($('#aiText').value); };
