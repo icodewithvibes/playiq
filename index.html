@@ -671,6 +671,7 @@
   #aiOrb{width:120px;height:120px;margin:-18px}
   #aiFab:focus-visible #aiOrb{filter:none}
   #aiFab:after{top:100%;transform:translate(-50%,-6px);font:600 9.5px/1 var(--ui);letter-spacing:2.6px;color:#f2f7fa;opacity:.92;text-shadow:0 0 10px rgba(150,225,255,.7),0 1px 3px #000,0 0 8px #000;transition:opacity .3s}
+  #aiFab[data-note]:after{content:attr(data-note)!important}
   #aiFab[data-state=thinking]:after,#aiFab[data-state=listening]:after{animation:lblP 1.6s ease-in-out infinite}
   @keyframes lblP{50%{opacity:.45;letter-spacing:3.4px}}
   #aiType{position:fixed;right:96px;bottom:89px;z-index:40;width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(10,16,20,.45);backdrop-filter:blur(10px);color:#e9f1f5;place-items:center;padding:0;cursor:pointer;opacity:.7;transition:opacity .2s,transform .2s var(--spring)}
@@ -3978,9 +3979,10 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-10g';
+const NOTES_V = '2026-12-10h';
 const PATCH_NOTES = [
   { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
+    ['🎙️', '<b>Better hearing.</b> IQ now writes down what you say with Moonshine, a free voice model that runs on this device. It downloads once (about 60 MB) the first time you tap the orb; until then the browser’s own listening is used.'],
     ['🎙️', '<b>IQ is a glowing orb.</b> Tap it and talk – it stays listening. Its thinking and the steps it takes float above it. The small T next to it is for typing. Say “play it from the start”, “replay that possession” or “slow it down” and it happens at once.'],
     ['🧠', '<b>IQ checks its own work.</b> If part of a change doesn’t go through it sees why and fixes it. Say “no” or “not that” and it takes its last change back.'],
     ['✨', '<b>Silver look.</b> The rainbow glow is gone – panels and buttons are brushed silver now, and the play bar is one slim row.'],
@@ -4265,15 +4267,103 @@ async function aiAsk(text) {
   ai.busy = false; ai.abort = null; $('#aiLog').scrollTop = 1e9;
   if (ai.q.length) aiAsk(ai.q.shift());
 }
+// On-device dictation: Moonshine (open source, github.com/usefulsensors/moonshine) running in this browser through
+// transformers.js. Free, no key, and the audio never leaves the device. The model (about 60 MB) downloads once and is cached.
+// Until it is ready the browser's own speech engine does the listening.
+const stt = (() => {
+  const SRC = `import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
+let asr = null, files = {};
+self.onmessage = async e => {
+  const m = e.data;
+  try {
+    if (m.type === 'load') {
+      asr = await pipeline('automatic-speech-recognition', 'onnx-community/moonshine-base-ONNX', { dtype: 'q8', device: 'wasm',
+        progress_callback: p => { if (p.status === 'progress' && p.total) { files[p.file] = [p.loaded, p.total]; let a = 0, b = 0; for (const k in files) { a += files[k][0]; b += files[k][1]; } self.postMessage({ type: 'progress', pct: Math.round(100 * a / b) }); } } });
+      await asr(new Float32Array(8000));   // warm up
+      self.postMessage({ type: 'ready' });
+    } else if (m.type === 'run') {
+      const out = await asr(m.audio, { max_new_tokens: Math.max(12, Math.ceil(m.audio.length / 16000 * 6.5)) });
+      self.postMessage({ type: 'text', id: m.id, text: (out.text || '').trim() });
+    }
+  } catch (err) { self.postMessage({ type: 'error', id: m.id, msg: String(err && err.message || err) }); }
+};`;
+  let worker = null, state = 'off', seq = 0, busy = false; const wait = new Map(), subs = [];
+  let ac = null, stream = null, node = null, onText = null;
+  const say = (...a) => subs.forEach(f => f(...a));
+  function load() {
+    if (state !== 'off') return; state = 'loading';
+    try { worker = new Worker(URL.createObjectURL(new Blob([SRC], { type: 'text/javascript' })), { type: 'module' }); } catch (e) { state = 'failed'; return; }
+    worker.onerror = () => { state = 'failed'; say('failed'); };
+    worker.onmessage = e => {
+      const m = e.data;
+      if (m.type === 'progress') say('progress', m.pct);
+      else if (m.type === 'ready') { state = 'ready'; say('ready'); }
+      else if (m.type === 'text' || m.type === 'error') { if (m.id == null) { state = 'failed'; say('failed', m.msg); return; } busy = false; const r = wait.get(m.id); wait.delete(m.id); r && r(m.type === 'text' ? m.text : ''); }
+    };
+    worker.postMessage({ type: 'load' });
+  }
+  const run = audio => new Promise(res => { const id = ++seq; busy = true; wait.set(id, res); worker.postMessage({ type: 'run', id, audio }, [audio.buffer]); });
+  // Moonshine writes things like "[BLANK_AUDIO]" or a lone "you" for noise – drop those
+  const clean = t => { t = (t || '').replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim(); return /[a-z0-9]/i.test(t) && !/^(you|thank you|thanks for watching|bye)[.!]?$/i.test(t) ? t : ''; };
+  async function start(cb) {   // cb(text, final)
+    onText = cb;
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+    const src = ac.createMediaStreamSource(stream); node = ac.createScriptProcessor(1024, 1, 1);
+    const sink = ac.createGain(); sink.gain.value = 0; src.connect(node); node.connect(sink); sink.connect(ac.destination);
+    const FR = 1024 / 16000; let noise = .004, talking = false, quiet = 0, voiced = 0, buf = [], pre = [], lastInterim = 0, gen = 0;
+    const join = a => { const o = new Float32Array(a.length * 1024); a.forEach((f, i) => o.set(f, i * 1024)); return o; };
+    node.onaudioprocess = e => {
+      const d = e.inputBuffer.getChannelData(0); if (ai.mute) { talking = false; buf = []; pre = []; return; }
+      let q = 0; for (let i = 0; i < d.length; i++) q += d[i] * d[i]; const rms = Math.sqrt(q / d.length), f = new Float32Array(d);
+      const loud = rms > Math.max(.011, noise * 3.2);
+      if (!loud) noise += (rms - noise) * .05;
+      if (loud) orb.pulse(Math.min(1, .35 + rms * 9));
+      if (!talking) {
+        pre.push(f); if (pre.length > 6) pre.shift();
+        voiced = loud ? voiced + 1 : 0;
+        if (voiced >= 2) { talking = true; quiet = 0; buf = pre; pre = []; lastInterim = performance.now(); gen++; onText('…', false); }
+        return;
+      }
+      buf.push(f); quiet = loud ? 0 : quiet + FR;
+      const secs = buf.length * FR, now = performance.now();
+      if (quiet >= .55 || secs > 14) {   // done talking: write it down
+        const a = join(buf), g = ++gen; talking = false; buf = []; voiced = 0;
+        if (secs - quiet < .28) { onText('', false); return; }
+        run(a).then(t => { t = clean(t); if (t) onText(t, true); else if (g === gen) onText('', false); });
+      } else if (!busy && now - lastInterim > 750 && secs > .7) {   // live words while you are still talking
+        lastInterim = now; const g = gen; run(join(buf)).then(t => { t = clean(t); if (t && talking && g === gen) onText(t, false); });
+      }
+    };
+  }
+  function stop() { try { node && (node.onaudioprocess = null, node.disconnect()); stream && stream.getTracks().forEach(t => t.stop()); ac && ac.close(); } catch (e) {} node = stream = ac = null; }
+  return { load, start, stop, on: f => subs.push(f), get state() { return state; }, get ok() { return !!(window.Worker && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.WebAssembly); } };
+})();
 function aiListen() {   // live mic: stays on, and every phrase is carried out as soon as you stop talking
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { aiMsg('a', 'No voice in this browser – type instead.'); document.body.classList.add('aiType'); $('#aiText').focus(); return; }
-  const off = () => { ai.live = false; clearTimeout(ai.t); clearTimeout(ai.t2); try { ai.rec?.stop(); } catch (e) {} ai.rec = null; $('#aiMic').classList.remove('on'); $('#aiViz').classList.remove('on'); $('#aiHear').textContent = ''; orb.sync(); };
+  if (!SR && !stt.ok) { aiMsg('a', 'No voice in this browser – type instead.'); document.body.classList.add('aiType'); $('#aiText').focus(); return; }
+  const off = () => { ai.live = false; clearTimeout(ai.t); clearTimeout(ai.t2); try { ai.rec?.stop(); } catch (e) {} ai.rec = null; stt.stop(); ai.eng = null; $('#aiMic').classList.remove('on'); $('#aiViz').classList.remove('on'); $('#aiHear').textContent = ''; orb.sync(); };
   if (ai.live) return off();
   ai.live = true; try { speechSynthesis.cancel(); } catch (e) {}
   $('#aiMic').classList.add('on'); orb.sync(); $('#aiHear').textContent = 'Listening…';
+  const local = () => {   // Moonshine, on this device
+    if (!ai.live) return; ai.eng = 'local'; try { ai.rec?.stop(); } catch (e) {} ai.rec = null;
+    stt.start((text, final) => {
+      if (!ai.live) return;
+      if (final) { clearTimeout(ai.t2); $('#aiHear').textContent = ''; aiQueue(text); return; }
+      $('#aiHear').textContent = text ? (text === '…' ? '…' : '“' + text + '”') : '';
+      clearTimeout(ai.t2);
+    }).catch(e => { stt.stop(); ai.eng = null; if (e && /NotAllowed|Permission/i.test(e.name + e.message)) { off(); aiMsg('a', 'I need permission to use the microphone – allow it in the browser’s address bar, then tap the orb again.'); } else if (SR) start(); else { off(); aiMsg('a', 'I couldn’t open the microphone – type instead.'); } });
+  };
+  if (!ai.sttHook) { ai.sttHook = true; stt.on((ev, v) => {
+    if (ev === 'progress' && ai.live && ai.eng !== 'local') $('#aiFab').dataset.note = 'VOICE MODEL ' + v + '%';
+    else { delete $('#aiFab').dataset.note; if (ev === 'ready' && ai.live && ai.eng !== 'local' && !ai.busy) local(); }
+  }); }
+  if (stt.ok && localStorage.getItem('piq_stt') !== 'browser') { if (stt.state === 'ready') return local(); stt.load(); if (!SR) { $('#aiHear').textContent = 'Getting the voice model…'; return; } }
   const start = () => {
-    if (!ai.live) return;
+    if (!ai.live || ai.eng === 'local') return;
+    if (stt.state === 'ready' && stt.ok && localStorage.getItem('piq_stt') !== 'browser') return local();
+    ai.eng = 'browser';
     const rec = ai.rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = true;
     let sent = 0, pend = '';
     const flush = () => { const t = pend.trim(); pend = ''; $('#aiHear').textContent = ''; if (t) aiQueue(t); };
@@ -4288,7 +4378,7 @@ function aiListen() {   // live mic: stays on, and every phrase is carried out a
       if (pend.trim()) ai.t = setTimeout(flush, interim ? 1100 : 320);   // act as soon as there's a short pause
     };
     rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { off(); aiMsg('a', 'I need permission to use the microphone – allow it in the browser’s address bar, then tap the mic again.'); } };
-    rec.onend = () => { if (pend.trim()) { clearTimeout(ai.t); flush(); } if (ai.live) setTimeout(start, 120); };   // the browser stops now and then – start again
+    rec.onend = () => { if (pend.trim()) { clearTimeout(ai.t); flush(); } if (ai.live && ai.eng !== 'local') setTimeout(start, 120); };   // the browser stops now and then – start again
     try { rec.start(); } catch (e) { setTimeout(start, 400); }
   };
   start();
