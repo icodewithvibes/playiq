@@ -4457,8 +4457,20 @@ function fbAdd(text) {
   text = String(text || '').trim().slice(0, 1500); if (text.length < 4) return false;
   const list = fbLoad(); let where = ''; try { where = uiMode + (uiMode === 'coach' ? '/' + coachTab : ''); } catch (e) {}
   list.push({ id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), who: me?.name || 'guest', build: BUILD, where, play: play?.name || '', text });
-  fbStore(list); return true;
+  fbStore(list); fbSend(); return true;
 }
+// send anything not yet delivered to the developer's inbox (kept and retried if the device is offline)
+let fbBusy = false;
+async function fbSend() {
+  if (fbBusy) return; const list = fbLoad(), todo = list.filter(f => !f.sent).slice(0, 10); if (!todo.length) return;
+  fbBusy = true;
+  try {
+    const r = await fetch(FEEDBACK_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: todo.map(({ sent, ...f }) => f) }) });
+    if (r.ok) { const ok = new Set((await r.json()).saved || []), now = fbLoad(); now.forEach(f => { if (ok.has(f.id)) f.sent = true; }); fbStore(now); }
+  } catch (e) {}
+  fbBusy = false;
+}
+setTimeout(fbSend, 9000);
 function fbText() { return fbLoad().map(f => `[${String(f.at).slice(0, 16).replace('T', ' ')}] ${f.who} (${f.build}, ${f.where}${f.play ? ', ' + f.play : ''}): ${f.text}`).join('\n\n'); }
 function fbOpen(inbox) {
   $('#fbBox')?.remove();
@@ -4521,7 +4533,7 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Auto-update: version.txt holds the newest build. A page left open on an older one reloads itself – at once if nobody is in
 // the middle of something, otherwise as soon as they finish (or come back to the tab).
-const BUILD = '2026-12-12a';
+const BUILD = '2026-12-12b';
 { let newer = false;
   const busyNow = () => !!game || mode === 'run' || mode === 'countdown' || ai.busy || ai.live || (ed && uiMode === 'coach' && coachTab === 'draw') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || !!document.querySelector('.modal.show,.modal[open]');
   const go = () => { if (!newer || busyNow()) return; try { sessionStorage.setItem('piq_updated', '1'); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
@@ -4532,7 +4544,7 @@ const BUILD = '2026-12-12a';
 }
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-12a';
+const NOTES_V = '2026-12-12b';
 const PATCH_NOTES = [
   { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
     ['🏀', '<b>Smoother ball, smoother app.</b> The ball no longer trails the hand or pops when it is caught, and the court now does less work each frame so it runs better on slower laptops.'],
@@ -4610,7 +4622,8 @@ const PATCH_NOTES = [
 // The Anthropic key is never in this page: requests go to our own small server (assistant-server/), which
 // checks the caller is the signed-in coach. Everything Claude can do in the app is one of the ops below.
 // ---------------------------------------------------------------------------
-const ASSIST_URL = localStorage.getItem('piq_assist_url') || 'https://playiq-assistant.vercel.app/api/coach';   // our relay on Vercel – it holds the Anthropic key
+const ASSIST_URL = localStorage.getItem('piq_assist_url') || 'https://playiq-assistant.vercel.app/api/coach';
+const FEEDBACK_URL = ASSIST_URL.replace(/coach$/, 'feedback');   // our relay on Vercel – it holds the Anthropic key
 const ai = { busy: false, history: [], rec: null, live: false, mute: false, q: [], lastUndo: null, abort: null };
 // The orb: a living ball of light. Soft plasma drifts inside it and its edge never sits still. It swells with your voice
 // while it listens, churns while it thinks, and pulses with its own voice when it answers. A mic sits in the middle while
@@ -6082,7 +6095,7 @@ setTimeout(maybeDimHint, 1500);
 setQualMode(qualMode);
 try { renderer.compile(scene, camera); } catch (e) {}
 frame();
-window.__piq = { aiEditLocal, edClause, cutVia, aiDo, shrinkImg, fbLoad, fbOpen, get ai() { return ai; }, get edSel() { return edSel; }, set playing(v) { playing = !!v; }, edMenu, edWhen, tmU, get plays() { return plays; }, aiPlayCmd, explainStep, get pace() { return pace; }, get slow() { return slowMo; }, get playing() { return playing; }, playNamed, aiOpenLocal, sayTone, aiSay, voice, speakable, speakChunks, teachParse, teachFind, aiIntent, aiWants, get play() { return play; }, renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
+window.__piq = { aiEditLocal, edClause, cutVia, aiDo, shrinkImg, fbLoad, fbOpen, fbSend, get ai() { return ai; }, get edSel() { return edSel; }, set playing(v) { playing = !!v; }, edMenu, edWhen, tmU, get plays() { return plays; }, aiPlayCmd, explainStep, get pace() { return pace; }, get slow() { return slowMo; }, get playing() { return playing; }, playNamed, aiOpenLocal, sayTone, aiSay, voice, speakable, speakChunks, teachParse, teachFind, aiIntent, aiWants, get play() { return play; }, renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
 </script>
 </body>
 </html>
