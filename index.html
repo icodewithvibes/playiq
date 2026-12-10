@@ -941,6 +941,7 @@
   #navi .fxNum{transition:opacity .15s,transform .25s var(--spring);transform-origin:16px 14px;transform:scale(.5)}
   #navi[data-num] .fxNum{opacity:1;transform:scale(1)}
   /* v15: no metal ring round the mic */
+  #aiFab,#aiFab:hover,#aiFab:focus,#aiFab:active{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   #aiFab:before{display:none!important}
   /* ============ v16: Navi is a hand-painted sprite set ============ */
   #navi .all,#navi .fxBall,#navi>ellipse,#navi .fxSweat{display:none}
@@ -4352,7 +4353,7 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Auto-update: version.txt holds the newest build. A page left open on an older one reloads itself – at once if nobody is in
 // the middle of something, otherwise as soon as they finish (or come back to the tab).
-const BUILD = '2026-12-10v';
+const BUILD = '2026-12-10w';
 { let newer = false;
   const busyNow = () => !!game || mode === 'run' || mode === 'countdown' || ai.busy || ai.live || (ed && uiMode === 'coach' && coachTab === 'draw') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || !!document.querySelector('.modal.show,.modal[open]');
   const go = () => { if (!newer || busyNow()) return; try { sessionStorage.setItem('piq_updated', '1'); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
@@ -4363,7 +4364,7 @@ const BUILD = '2026-12-10v';
 }
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-10v';
+const NOTES_V = '2026-12-10w';
 const PATCH_NOTES = [
   { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
     ['🏀', '<b>Smoother ball, smoother app.</b> The ball no longer trails the hand or pops when it is caught, and the court now does less work each frame so it runs better on slower laptops.'],
