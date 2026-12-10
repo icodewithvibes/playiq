@@ -7,13 +7,18 @@ const PATH = process.env.FEEDBACK_PATH || '';
 const hits = new Map();
 const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').slice(0, n);
 
+const DIR = PATH.replace(/[.]json$/, '') + '/';
+// every batch of notes is its own small file, so two coaches sending at once can never overwrite each other
 async function readAll() {
-  const { blobs } = await list({ prefix: PATH, limit: 1 });
-  if (!blobs.length) return [];
-  const r = await fetch(blobs[0].url + '?t=' + Date.now(), { cache: 'no-store' });
-  if (!r.ok) return [];
-  const j = await r.json().catch(() => []);
-  return Array.isArray(j) ? j : [];
+  const out = []; let cursor;
+  do {
+    const page = await list({ prefix: DIR, limit: 1000, cursor });
+    const got = await Promise.all(page.blobs.map(b => fetch(b.url).then(r => r.ok ? r.json() : []).catch(() => [])));
+    for (const g of got) if (Array.isArray(g)) out.push(...g);
+    cursor = page.hasMore ? page.cursor : null;
+  } while (cursor);
+  const seen = new Set();
+  return out.filter(f => f && f.id && !seen.has(f.id) && seen.add(f.id)).sort((x, y) => String(x.got).localeCompare(String(y.got)));
 }
 
 export default async function handler(req, res) {
@@ -43,9 +48,7 @@ export default async function handler(req, res) {
       .filter(f => f.id && f.text.length >= 4);
     if (!inc.length) return res.status(400).json({ error: 'Nothing to save.' });
 
-    const all = await readAll(), ids = new Set(all.map(f => f.id));
-    const add = inc.filter(f => !ids.has(f.id));
-    if (add.length) await put(PATH, JSON.stringify([...all, ...add].slice(-500)), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json', cacheControlMaxAge: 60 });
+    await put(DIR + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.json', JSON.stringify(inc), { access: 'public', addRandomSuffix: false, contentType: 'application/json' });
     return res.status(200).json({ ok: true, saved: inc.map(f => f.id) });
   } catch (e) {
     return res.status(500).json({ error: 'Could not save feedback.' });
