@@ -400,36 +400,50 @@ def build(rig):
     IDLE_ARMS = merge(IDLE_ARMS, {'fingers_L': {'X': -10}, 'fingers_R': {'X': -10}})
 
     def idle(t, f):
-        sh = math.sin(TAU * t) * 0.6 + math.sin(TAU * 2 * t + 0.7) * 0.25   # uneven, lazy weight shift
-        br = math.sin(TAU * 4 * t)                               # breathing
-        p = stance(width=0.05, crouch=0.014 + 0.008 * abs(sh), yaw=11, hip_x=0.045 * sh, stagger=0.04,
-                   spec=merge(IDLE_ARMS, {'spine': {'X': 3, 'Y': -2 * sh}, 'chest': {'X': -1 - 1.2 * br, 'Y': 1.5 * sh},
-                                          'neck': {'X': 3}, 'head': {'Z': 14 * math.sin(TAU * t + 1) * abs(math.sin(TAU * t * 0.5 + .3)), 'X': 1.5 * br, 'Y': -3 * sh},
-                                          'upper_arm_L': {'X': -4 + 2 * br}, 'upper_arm_R': {'X': -4 - 2 * br},
-                                          'hips': {'Y': 2.5 * sh}}))
+        sh = math.sin(TAU * t) * 0.75 + math.sin(TAU * 2 * t + 0.7) * 0.25   # uneven, lazy weight shift from foot to foot
+        lag = math.sin(TAU * t - 0.6) * 0.75 + math.sin(TAU * 2 * t + 0.1) * 0.25   # the top half follows a beat late
+        br = math.sin(TAU * 5 * t)                               # breathing
+        look = math.sin(TAU * t + 1) * abs(math.sin(TAU * t * 0.5 + .3))
+        roll = max(0.0, math.sin(TAU * t * 2 - 1.2)) ** 6        # now and then rolls his shoulders loose
+        p = stance(width=0.07, crouch=0.016 + 0.014 * abs(sh), yaw=13, hip_x=0.075 * sh, stagger=0.05,
+                   spec=merge(IDLE_ARMS, {'hips': {'Y': 4.5 * sh, 'Z': 2 * sh}, 'spine': {'X': 3, 'Y': -3.5 * sh, 'Z': -1.5 * lag},
+                                          'chest': {'X': -1 - 2.2 * br - 3 * roll, 'Y': -2.5 * lag, 'Z': 2 * lag},
+                                          'neck': {'X': 3 - 2 * roll, 'Y': 2 * sh}, 'head': {'Z': 20 * look, 'X': 1.5 * br - 3 * abs(look), 'Y': 2.5 * lag},
+                                          'shoulder_L': {'Z': -4 * roll - 1.2 * br}, 'shoulder_R': {'Z': 4 * roll + 1.2 * br},
+                                          'upper_arm_L': {'X': -4 + 5 * lag + 2 * br, 'Y': -9 - 3 * sh}, 'upper_arm_R': {'X': -4 - 5 * lag + 2 * br, 'Y': 9 - 3 * sh},
+                                          'forearm_L': {'X': -18 - 7 * max(0, lag) - 10 * roll}, 'forearm_R': {'X': -18 - 7 * max(0, -lag) - 10 * roll},
+                                          'hand_L': {'X': 4 + 5 * lag}, 'hand_R': {'X': 4 - 5 * lag}}))
+        p['feet']['L'] = p['feet']['L'][:2] + (0.012 * max(0, -sh) ** 2,) + (8 * max(0, -sh) ** 2,) + p['feet']['L'][4:]   # the free heel comes up a touch
+        p['feet']['R'] = p['feet']['R'][:2] + (0.012 * max(0, sh) ** 2,) + (8 * max(0, sh) ** 2,) + p['feet']['R'][4:]
         return p
     an.clip('Idle', 150, idle)
 
     READY = both({'upper_arm_L': {'X': -32, 'Y': -14}, 'forearm_L': {'X': -78, 'Z': -10}, 'hand_L': {'X': -10}})
 
     def ready(t, f):
-        b = math.sin(TAU * 2 * t)
-        return stance(width=0.09, crouch=0.07 + 0.012 * b, yaw=10, fwd=-0.01,
-                      spec=merge(READY, {'spine': {'X': 13}, 'chest': {'X': 2 + b}, 'neck': {'X': -10}, 'head': {'Z': 8 * math.sin(TAU * t)}}))
+        b = math.sin(TAU * 2 * t); s_ = math.sin(TAU * t)
+        return stance(width=0.1, crouch=0.085 + 0.018 * b, yaw=11, fwd=-0.015, hip_x=0.02 * s_, stagger=0.04, pitch=4 + 3 * b,
+                      spec=merge(READY, {'spine': {'X': 14 + 1.5 * b}, 'chest': {'X': 2 + 1.5 * b, 'Y': 2 * s_}, 'neck': {'X': -11}, 'head': {'Z': 12 * math.sin(TAU * t + .4)},
+                                         'upper_arm_L': {'X': -32 + 4 * b}, 'upper_arm_R': {'X': -32 - 4 * b},
+                                         'forearm_L': {'X': -78 - 6 * b}, 'forearm_R': {'X': -78 + 6 * b}, 'hips': {'Y': 2 * s_}}))
     an.clip('Ready', 60, ready)
 
-    DEF_ARMS = merge({'upper_arm_L': {'X': -78, 'Y': -42}, 'forearm_L': {'X': -38}, 'hand_L': {'X': -20}},
-                     {'upper_arm_R': {'X': -30, 'Y': 62}, 'forearm_R': {'X': -40}, 'hand_R': {'X': -10}})
-    DEF_ARMS = merge(DEF_ARMS, {'fingers_L': {'X': 12}, 'fingers_R': {'X': 12}})
+    DEF_ARMS = merge({'upper_arm_L': {'X': -64, 'Y': -46}, 'forearm_L': {'X': -66, 'Z': -8}, 'hand_L': {'X': -34}},
+                     {'upper_arm_R': {'X': -22, 'Y': 58}, 'forearm_R': {'X': -44, 'Z': 10}, 'hand_R': {'X': -26}})
+    DEF_ARMS = merge(DEF_ARMS, {'fingers_L': {'X': 14}, 'fingers_R': {'X': 14}})
 
     def defense(t, f):
-        b = math.sin(TAU * 4 * t)                                # stutter / active feet
-        hands = math.sin(TAU * 2 * t)
-        sp = merge(DEF_ARMS, {'spine': {'X': 24}, 'chest': {'X': 4}, 'neck': {'X': -22}, 'head': {'X': -6},
-                              'upper_arm_L': {'X': -78 - 14 * hands, 'Y': -42}, 'upper_arm_R': {'X': -30 + 10 * hands, 'Y': 62}})
-        p = stance(width=0.17, crouch=0.2 + 0.015 * b, yaw=12, pole=0.35, spec=sp)
-        p['feet']['L'] = p['feet']['L'][:2] + (0.025 * max(0, b),) + p['feet']['L'][3:]
-        p['feet']['R'] = p['feet']['R'][:2] + (0.025 * max(0, -b),) + p['feet']['R'][3:]
+        b = math.sin(TAU * 4 * t)                                # choppy, active feet
+        hands = math.sin(TAU * 2 * t); tr = math.sin(TAU * t)     # hands trace the ball, weight rocks side to side
+        sp = merge(DEF_ARMS, {'spine': {'X': 27 + 1.5 * b}, 'chest': {'X': 5, 'Y': 3 * tr, 'Z': 4 * tr}, 'neck': {'X': -25}, 'head': {'X': -8, 'Z': -5 * tr},
+                              'hips': {'Y': 2.5 * tr},
+                              'upper_arm_L': {'X': -64 - 16 * hands, 'Y': -46 + 8 * tr}, 'forearm_L': {'X': -66 + 14 * hands, 'Z': -8},
+                              'hand_L': {'X': -34 - 10 * hands, 'Z': 10 * tr},
+                              'upper_arm_R': {'X': -22 + 9 * hands, 'Y': 58 + 8 * tr}, 'forearm_R': {'X': -44 - 10 * hands, 'Z': 10},
+                              'hand_R': {'X': -26, 'Z': -10 * tr}})
+        p = stance(width=0.2, crouch=0.235 + 0.018 * b, yaw=15, pole=0.4, stagger=0.07, hip_x=0.03 * tr, fwd=0.02, spec=sp)
+        p['feet']['L'] = p['feet']['L'][:2] + (0.032 * max(0, b),) + (10 * max(0, b),) + p['feet']['L'][4:]
+        p['feet']['R'] = p['feet']['R'][:2] + (0.032 * max(0, -b),) + (10 * max(0, -b),) + p['feet']['R'][4:]
         return p
     an.clip('Defense', 40, defense)
 
@@ -441,21 +455,24 @@ def build(rig):
                       spec=merge(SCREEN_ARMS, {'spine': {'X': 6}, 'chest': {'X': -2 * b}, 'neck': {'X': -4}}))
     an.clip('Screen', 40, screen)
 
-    DRB_BASE = merge(both({'spine': {'X': 18}, 'neck': {'X': -16}}),
-                     {'upper_arm_L': {'X': -50, 'Y': -30}, 'forearm_L': {'X': -50}, 'hand_L': {'X': -12}})
+    DRB_BASE = merge(both({'spine': {'X': 20}, 'neck': {'X': -18}}),
+                     {'upper_arm_L': {'X': -56, 'Y': -34}, 'forearm_L': {'X': -74, 'Z': -22}, 'hand_L': {'X': -18}, 'fingers_L': {'X': 10}})
 
     def dribble_arm(ph, reach=0.0):
         """ph 0..1 per bounce: 0 = ball in the hand at the top, 0.5 = ball at the floor"""
         c = 0.5 + 0.5 * math.cos(TAU * ph)                       # 1 at top, 0 at push-down
-        return {'upper_arm_R': {'X': lerp(-14 - reach, -24 - reach * 0.4, c), 'Y': 16},
-                'forearm_R': {'X': lerp(-22, -76, c)}, 'hand_R': {'X': lerp(16, -28, c)},
-                'shoulder_R': {'Z': lerp(0, 4, c)}}
+        w = 0.5 + 0.5 * math.cos(TAU * (ph - 0.09))              # the wrist trails the arm: it snaps through late
+        return {'upper_arm_R': {'X': lerp(-8 - reach, -30 - reach * 0.4, c), 'Y': 18},
+                'forearm_R': {'X': lerp(-14, -86, c)}, 'hand_R': {'X': lerp(30, -36, w)},
+                'shoulder_R': {'Z': lerp(-3, 6, c)}, 'fingers_R': {'X': lerp(-4, 16, w)}}
 
     def dribble(t, f):
         ph = (t * 2) % 1.0
-        b = math.cos(TAU * ph)
-        return stance(width=0.12, crouch=0.11 - 0.012 * b, yaw=10, stagger=0.12, pole=0.25,
-                      spec=merge(DRB_BASE, dribble_arm(ph), {'chest': {'Z': 4}}))
+        b = math.cos(TAU * ph); s_ = math.sin(TAU * t)
+        return stance(width=0.13, crouch=0.14 - 0.022 * b, yaw=11, stagger=0.16, pole=0.28, hip_x=-0.02 + 0.012 * s_,
+                      spec=merge(DRB_BASE, dribble_arm(ph), {'spine': {'X': 20 - 2.5 * b}, 'chest': {'Z': 7 - 3 * b, 'Y': -2},
+                                                               'head': {'Z': 18 * math.sin(TAU * t + .5), 'X': -3},
+                                                               'upper_arm_L': {'X': -56 + 4 * b, 'Y': -34}, 'hips': {'Y': 1.5 * s_}}))
     an.clip('Dribble', 24, dribble, bounces=2)
 
     # -------- gaits -----------------------------------------------------------
@@ -463,7 +480,8 @@ def build(rig):
         def up(t, c1):
             return merge({'upper_arm_R': {'X': -base - amp * c1, 'Y': 8}, 'upper_arm_L': {'X': -base + amp * c1, 'Y': -8},
                           'forearm_R': {'X': -elbow - elbow_amp * max(0, c1)}, 'forearm_L': {'X': -elbow - elbow_amp * max(0, -c1)},
-                          'hand_R': {'X': 6}, 'hand_L': {'X': 6},
+                          'hand_R': {'X': 6}, 'hand_L': {'X': 6}, 'fingers_L': {'X': -8 - amp}, 'fingers_R': {'X': -8 - amp},
+                          'shoulder_R': {'Z': 0.08 * amp * c1}, 'shoulder_L': {'Z': 0.08 * amp * c1}, 'head': {'X': -lean * 0.25},
                           'spine': {'X': lean, 'Z': twist * 0.6 * c1}, 'chest': {'Z': twist * c1},
                           'neck': {'X': neck if neck is not None else -lean * 0.8, 'Z': -twist * 0.9 * c1}})
         return up
@@ -475,12 +493,12 @@ def build(rig):
 
     jog = gait(v=3.0, T=24, duty=0.4, direction=(0, -1), crouch=0.07, bob=0.035, bob_sign=-1, lift=0.2, width=-0.01,
                hs_pitch=-4, to_pitch=42, swing_pitch=40, center=0.06, hip_twist=7, hip_sway=0.012,
-               upper=swing_arms(32, 6, 80, 14, 8, 7), lift_peak=0.38)
+               upper=swing_arms(34, 8, 74, 12, 10, 8), lift_peak=0.38)
     an.clip('Jog', 24, jog, speed=jog.speed, stride=jog.stride)
 
     run = gait(v=5.2, T=20, duty=0.32, direction=(0, -1), crouch=0.09, bob=0.04, bob_sign=-1, lift=0.34, width=-0.015,
                hs_pitch=4, to_pitch=50, swing_pitch=65, center=0.1, hip_twist=9, hip_sway=0.01,
-               upper=swing_arms(46, 12, 88, 18, 13, 9), lift_peak=0.33)
+               upper=swing_arms(52, 10, 78, 12, 17, 10), lift_peak=0.33)
     an.clip('Run', 20, run, speed=run.speed, stride=run.stride)
 
     def drb_upper(t, c1):
@@ -530,10 +548,10 @@ def build(rig):
     SNAP = merge(SNAP, {'fingers_L': {'X': 12}, 'fingers_R': {'X': 12}})
     an.clip('Pass', 20, keyposes([
         (0.0, R0),
-        (0.2, stance(width=0.1, crouch=0.1, yaw=10, spec=merge(LOAD, {'spine': {'X': 8}, 'neck': {'X': -10}, 'chest': {'X': -3}}))),             # ball to the chest
-        (0.42, stance(width=0.1, crouch=0.13, yaw=10, stagger=0.26, fwd=-0.07, spec=merge(PUSH, {'spine': {'X': 16}, 'neck': {'X': -14}}))),      # step + push
-        (0.55, stance(width=0.1, crouch=0.13, yaw=10, stagger=0.36, fwd=-0.12, spec=merge(SNAP, {'spine': {'X': 19}, 'neck': {'X': -15}}))),      # release, follow through
-        (0.75, stance(width=0.1, crouch=0.11, yaw=10, stagger=0.34, fwd=-0.1, spec=merge(SNAP, {'spine': {'X': 16}, 'neck': {'X': -13}}))),       # hold it
+        (0.2, stance(width=0.11, crouch=0.14, yaw=10, fwd=0.02, spec=merge(LOAD, {'spine': {'X': 12}, 'neck': {'X': -12}, 'chest': {'X': -5}, 'head': {'X': -4}}))),   # sit, ball to the chest, elbows out
+        (0.4, stance(width=0.1, crouch=0.15, yaw=10, stagger=0.3, fwd=-0.09, spec=merge(PUSH, {'spine': {'X': 18}, 'chest': {'X': 4}, 'neck': {'X': -16}}))),            # step + push
+        (0.54, stance(width=0.1, crouch=0.14, yaw=10, stagger=0.42, fwd=-0.16, spec=merge(SNAP, {'spine': {'X': 24}, 'chest': {'X': 6}, 'neck': {'X': -20}, 'shoulder_L': {'Z': 6}, 'shoulder_R': {'Z': -6}}))),   # release: weight over the front foot
+        (0.74, stance(width=0.1, crouch=0.12, yaw=10, stagger=0.4, fwd=-0.14, spec=merge(SNAP, {'spine': {'X': 20}, 'neck': {'X': -17}, 'hand_L': {'X': 48}, 'hand_R': {'X': 48}}))),   # hold the follow-through
         (1.0, stance(width=0.1, crouch=0.08, yaw=10, stagger=0.16, fwd=-0.04, spec=merge(READY, {'spine': {'X': 12}, 'neck': {'X': -10}}))),
     ], False), loop=False)
 
@@ -634,25 +652,40 @@ def build(rig):
                     {'upper_arm_R': {'X': -40, 'Y': 26}, 'forearm_R': {'X': -128}, 'hand_R': {'X': -10}})
     PUMP_DN = merge(PUMP_DN, {'fingers_R': {'X': -70}, 'fingers_L': {'X': -40}})
     STAND = stance(width=0.08, crouch=0.03, yaw=10, spec=merge(IDLE_ARMS, {'spine': {'X': 4}}))
+    FISTS = {'fingers_L': {'X': -72}, 'fingers_R': {'X': -72}}
+    BOTH_UP = merge(both({'upper_arm_L': {'X': -164, 'Y': -22}, 'forearm_L': {'X': -26}, 'hand_L': {'X': -8}}), FISTS)
+    FLEX = merge(both({'upper_arm_L': {'X': -58, 'Y': -52}, 'forearm_L': {'X': -124}, 'hand_L': {'X': -14}}), FISTS)
     an.clip('Celebrate', 46, keyposes([
         (0.0, R0),
-        (0.16, stance(width=0.09, crouch=0.13, yaw=10, spec=merge(PUMP_DN, {'spine': {'X': 18}, 'neck': {'X': -8}}))),                  # load
-        (0.32, with_spec(air(0.12, 20, crouch=-0.1), merge(PUMP_UP, {'spine': {'X': -6}, 'chest': {'X': -6}, 'neck': {'X': -14}}))),   # little hop, fist up
-        (0.5, stance(width=0.1, crouch=0.12, yaw=10, spec=merge(PUMP_DN, {'spine': {'X': 16}, 'chest': {'Z': 8}, 'neck': {'X': 4}}))),  # pull it down
-        (0.68, stance(width=0.09, crouch=0.08, yaw=10, spec=merge(PUMP_DN, {'spine': {'X': 10}, 'chest': {'Z': -4}}))),
+        (0.13, stance(width=0.1, crouch=0.19, yaw=10, spec=merge(PUMP_DN, {'spine': {'X': 22}, 'neck': {'X': -10}}))),                                # load
+        (0.28, with_spec(air(0.2, 34, crouch=-0.26), merge(BOTH_UP, {'spine': {'X': -10}, 'chest': {'X': -10}, 'neck': {'X': -16}, 'head': {'X': -8}}))),   # up, both fists to the roof
+        (0.4, with_spec(air(0.07, 24, crouch=-0.1), merge(BOTH_UP, {'spine': {'X': -4}, 'chest': {'X': -6}, 'neck': {'X': -10}}))),
+        (0.54, stance(width=0.14, crouch=0.2, yaw=12, spec=merge(FLEX, {'spine': {'X': 20}, 'chest': {'X': 6, 'Z': 8}, 'neck': {'X': -6}, 'head': {'X': -4}}))),   # land and flex
+        (0.7, stance(width=0.14, crouch=0.1, yaw=12, spec=merge(FLEX, {'spine': {'X': -4}, 'chest': {'X': -10, 'Z': -6}, 'neck': {'X': -14}, 'head': {'X': -10},
+                                                                        'upper_arm_L': {'X': -50, 'Y': -62}, 'upper_arm_R': {'X': -50, 'Y': 62}}))),               # chest out, let it out
+        (0.86, stance(width=0.1, crouch=0.06, yaw=10, spec=merge(PUMP_DN, {'spine': {'X': 8}, 'chest': {'Z': -4}}))),
         (1.0, STAND),
     ], False), loop=False)
 
     LIMP = both({'upper_arm_L': {'X': 6, 'Y': -5}, 'forearm_L': {'X': -10}, 'hand_L': {'X': 6}})   # arms hanging, a little behind
     LIMP = merge(LIMP, {'fingers_L': {'X': -8}, 'fingers_R': {'X': -8}})
 
-    def dejected(t, f):
-        sh = math.sin(TAU * t)
-        shake = math.sin(TAU * 3 * t) * max(0.0, math.sin(TAU * t * 0.5)) ** 4    # now and then shakes his head
-        return stance(width=0.08, crouch=0.025 + 0.01 * abs(sh), yaw=12, hip_x=0.035 * sh, stagger=0.06,
-                      spec=merge(LIMP, {'spine': {'X': 12 + 3 * abs(sh)}, 'chest': {'X': 8}, 'neck': {'X': 22}, 'head': {'X': 14, 'Z': 16 * shake, 'Y': -4 * sh},
-                                        'hips': {'Y': 3 * sh}}))
-    an.clip('Dejected', 96, dejected)
+    KNEES = merge(both({'upper_arm_L': {'X': -52, 'Y': -10}, 'forearm_L': {'X': -10}, 'hand_L': {'X': -38}}), {'fingers_L': {'X': -22}, 'fingers_R': {'X': -22}})
+    def slump(sh, drop, shake):
+        return stance(width=0.09, crouch=0.03 + 0.012 * abs(sh), yaw=13, hip_x=0.045 * sh, stagger=0.06,
+                      spec=merge(LIMP, {'spine': {'X': 12 + drop}, 'chest': {'X': 9 + drop * 0.6, 'Y': -2 * sh}, 'neck': {'X': 22}, 'head': {'X': 16, 'Z': shake, 'Y': -4 * sh},
+                                        'shoulder_L': {'Z': 5}, 'shoulder_R': {'Z': -5}, 'hips': {'Y': 3.5 * sh}}))
+    BENT = stance(width=0.13, crouch=0.13, yaw=14, fwd=0.06, pole=0.2,
+                  spec=merge(KNEES, {'spine': {'X': 38}, 'chest': {'X': 20}, 'neck': {'X': 12}, 'head': {'X': 12}}))
+    BENT2 = stance(width=0.13, crouch=0.145, yaw=14, fwd=0.065, pole=0.2,
+                   spec=merge(KNEES, {'spine': {'X': 40}, 'chest': {'X': 22}, 'neck': {'X': 16}, 'head': {'X': 16, 'Z': 10}}))
+    an.clip('Dejected', 150, keyposes([
+        (0.0, slump(0, 0, 0)),
+        (0.1, slump(0.8, 3, 14)), (0.17, slump(0.9, 4, -16)), (0.24, slump(0.6, 4, 12)), (0.32, slump(0, 2, 0)),   # shakes his head
+        (0.46, BENT), (0.56, BENT2), (0.66, BENT), (0.74, BENT2),                                                    # hands on his knees, breathing
+        (0.88, slump(-0.7, 3, 0)),
+        (1.0, slump(0, 0, 0)),
+    ], True))
 
     # -------- more basketball: holding it, asking for it, contesting, boxing out, the bench clap --------
     def triple(t, f):                                            # triple threat: ball on the hip, eyes up, little jabs
