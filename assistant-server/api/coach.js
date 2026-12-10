@@ -27,7 +27,7 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
 
-  const { idToken, devKey, text, state, history } = req.body || {};
+  const { idToken, devKey, text, state, history, fast } = req.body || {};
   let uid = null;
   if (devKey && process.env.PLAYIQ_DEV_KEY && devKey === process.env.PLAYIQ_DEV_KEY) uid = 'dev';
   else if (typeof idToken === 'string') uid = await coachUid(idToken).catch(() => null);
@@ -46,14 +46,25 @@ export default async function handler(req, res) {
 
   try {
     client = client || new Anthropic();
-    const response = await client.beta.messages.create({
+    const system = [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }];
+    const messages = [...past, { role: 'user', content: `APP STATE:\n${stateStr}\n\nCOACH SAID:\n${text.trim()}` }];
+    const format = { type: 'json_schema', schema: ACTION_SCHEMA };
+    let response = null;
+    if (fast === true) {   // a short spoken command: answer with the quickest model, fall through to the big one if it can't
+      try {
+        const quick = await client.messages.create({ model: 'claude-haiku-5-5', max_tokens: 3000, system, messages, output_config: { format } });
+        const t = quick.content.find(b => b.type === 'text');
+        if (quick.stop_reason === 'end_turn' && t) { JSON.parse(t.text); response = quick; }
+      } catch (e) { response = null; }
+    }
+    response = response || await client.beta.messages.create({
       model: 'claude-opus-5-5',
       max_tokens: 8000,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
-      system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
-      output_config: { effort: 'low', format: { type: 'json_schema', schema: ACTION_SCHEMA } },
-      messages: [...past, { role: 'user', content: `APP STATE:\n${stateStr}\n\nCOACH SAID:\n${text.trim()}` }],
+      system,
+      output_config: { effort: 'low', format },
+      messages,
     });
     if (response.stop_reason === 'refusal') return res.status(200).json({ say: 'I can’t help with that one.', actions: [] });
     const out = response.content.find(b => b.type === 'text');

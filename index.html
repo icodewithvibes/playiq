@@ -823,7 +823,7 @@
   <div id="aiLog"></div>
   <div id="aiViz"></div>
   <div id="aiHear"></div>
-  <div class="aiRow"><button id="aiMic" title="Tap and talk"><i data-ic="mic"></i></button><input type="text" id="aiText" placeholder="Say it or type it…" maxlength="2000"><button class="btn pri" id="aiSend" title="Send"><i data-ic="up"></i></button></div>
+  <div class="aiRow"><button id="aiMic" title="Mic on / off – it stays on and listens until you turn it off"><i data-ic="mic"></i></button><input type="text" id="aiText" placeholder="Say it or type it…" maxlength="2000"><button class="btn pri" id="aiSend" title="Send"><i data-ic="up"></i></button></div>
   <div class="aiTry" id="aiTry"></div>
 </div>
 <div id="toast"></div>
@@ -3740,11 +3740,12 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-10d';
+const NOTES_V = '2026-12-10e';
 const PATCH_NOTES = [
   { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
     ['🧊', '<b>New glass look.</b> Frosted, see-through panels, floating buttons, moving light in the background and cleaner line icons.'],
     ['↔️', '<b>More room for the court.</b> The side panel is narrower, and the round button at the top-left of the court tucks it away completely.'],
+    ['🎙️', '<b>Live mic.</b> Tap the mic once and it stays on. Say a change and IQ does it as soon as you pause – no tapping between commands. “Undo”, “play it”, “pause”, “slow it down” happen instantly. Say “mic off” to stop.'],
     ['💬', '<b>IQ is smaller and quicker to read.</b> It sits in a small corner dock, answers in one short line, and hides the details unless you open them.'],
   ] },
   { v: '2026-12-10', title: 'No more sign-in for players', items: [
@@ -3782,7 +3783,7 @@ const PATCH_NOTES = [
 // checks the caller is the signed-in coach. Everything Claude can do in the app is one of the ops below.
 // ---------------------------------------------------------------------------
 const ASSIST_URL = localStorage.getItem('piq_assist_url') || 'https://playiq-assistant.vercel.app/api/coach';   // our relay on Vercel – it holds the Anthropic key
-const ai = { busy: false, history: [], rec: null };
+const ai = { busy: false, history: [], rec: null, live: false, mute: false, q: [] };
 const aiSpot = name => { const q = SPOTS.find(z => z[0] === name); return q ? [q[1], q[2]] : null; };
 const aiPt = a => (a.spot && aiSpot(a.spot)) || (a.x != null && a.y != null ? r05(clampCourt([+a.x, +a.y])) : null);
 function aiEditor() {   // make sure the drawing board is open on a play
@@ -3858,17 +3859,34 @@ function aiRun(actions) {   // run a list; returns { done:[...], failed:[...], u
   return { done, failed, undo: before && touched ? () => { ed = JSON.parse(before.ed); edSel = Math.min(before.sel, ed.phases.length - 1); edLast = JSON.stringify(ed); aiEditor(); edRender(); edPreview(); toast('Put it back the way it was'); } : null };
 }
 function aiMsg(cls, html) { const d = document.createElement('div'); d.className = 'm ' + cls; d.innerHTML = html; $('#aiLog').appendChild(d); $('#aiLog').scrollTop = 1e9; return d; }
-function aiSay(t) { if (!$('#aiSpeak').checked || !window.speechSynthesis || !t) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 1.05; speechSynthesis.speak(u); } catch (e) {} }
+function aiSay(t) { if (!$('#aiSpeak').checked || !window.speechSynthesis || !t) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 1.15; if (ai.live) { ai.mute = true; const un = () => setTimeout(() => { ai.mute = false; }, 250); u.onend = un; u.onerror = un; setTimeout(() => { ai.mute = false; }, 6000); } speechSynthesis.speak(u); } catch (e) {} }
+const AI_QUICK = [   // said often, answered on the spot without asking the server
+  [/^(undo|undo (that|it)|take that back|scratch that)$/, [{ op: 'undo' }], 'Undone.'],
+  [/^(play|play it|run it|run that|watch|watch it|go|show me)$/, [{ op: 'watch' }], 'Playing.'],
+  [/^(pause|pause it|stop|stop it|hold up|hold on|freeze|wait)$/, [{ op: 'pause' }], 'Paused.'],
+  [/^(restart|start over|from the top|run it back|again|one more time)$/, [{ op: 'restart' }, { op: 'watch' }], 'From the top.'],
+  [/^(next|next step|new step)$/, [{ op: 'next_step' }], 'Next step.'],
+  [/^(walk|half|practice|game) speed$/, m => [{ op: 'speed', text: m[1] }], 'Speed set.'],
+  [/^(2d|two d|3d|three d)( view)?$/, m => [{ op: 'view', text: /2|two/.test(m[1]) ? '2d' : '3d' }], 'View changed.'],
+];
+function aiQuick(text) {
+  const t = text.toLowerCase().replace(/[.,!?]/g, '').replace(/\s+/g, ' ').trim();
+  if (/^(stop listening|mic off|turn off the mic|that's all|thats all)$/.test(t)) { if (ai.live) aiListen(); aiMsg('a', 'Mic off.'); return true; }
+  for (const [re, acts, say] of AI_QUICK) { const m = t.match(re); if (!m) continue; const res = aiRun(typeof acts === 'function' ? acts(m) : acts); aiMsg('a', res.failed.length ? `<span class="bad">⚠️ ${escapeHtml(res.failed[0])}</span>` : say); return true; }
+  return false;
+}
+function aiQueue(text) { if (ai.busy) { if (ai.q.length < 4) ai.q.push(text); } else aiAsk(text); }
 async function aiAsk(text) {
   text = (text || '').trim(); if (!text || ai.busy) return;
   $('#aiText').value = ''; $('#aiHear').textContent = ''; $('#aiLog .hint')?.remove();
   aiMsg('u', escapeHtml(text));
   if (/^(slow (it |that |this )?(way )?down|slow ?mo(tion)?|slower)\b/i.test(text)) { setSlow(true); aiMsg('a', 'Slow motion is on. Say “normal speed” to go back.'); return; }
   if (/^(normal speed|full speed|regular speed|speed (it )?(back )?up|back to normal)\b/i.test(text)) { setSlow(false); aiMsg('a', 'Back to normal speed.'); return; }
+  if (aiQuick(text)) return;
   if (!ASSIST_URL) { aiMsg('a', 'The assistant isn’t connected yet – its server still needs to be set up.'); return; }
   ai.busy = true; [...$('#aiLog').children].slice(0, -5).forEach(x => x.remove()); const wait = aiMsg('a', '<span class="think">Working on it…</span>');
   try {
-    const body = { text, state: { ...aiState(), replyRules: 'IMPORTANT for "say": answer like a terse assistant. One sentence, 10 words or fewer. No greeting, no filler, do not repeat the request back. Example: "Done. 2 curls to the left wing."' }, history: ai.history.slice(-8) }, dev = me?.dev && localStorage.getItem('piq_dev_key');
+    const body = { text, fast: text.length <= 140, state: { ...aiState(), replyRules: 'IMPORTANT for "say": answer like a terse assistant. One sentence, 10 words or fewer. No greeting, no filler, do not repeat the request back. Example: "Done. 2 curls to the left wing."' }, history: ai.history.slice(-8) }, dev = me?.dev && localStorage.getItem('piq_dev_key');
     if (me?.dev && !dev) throw new Error('IQ needs your dev code. Sign out, open Developer login again and type it in.');
     if (dev) body.devKey = dev; else if (cloud.auth?.currentUser) body.idToken = await cloud.auth.currentUser.getIdToken();
     const r = await fetch(ASSIST_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -3882,23 +3900,39 @@ async function aiAsk(text) {
     aiSay(res.failed.length && !res.done.length ? res.failed[0] : j.say);
   } catch (e) { wait.innerHTML = `<span class="bad">⚠️ ${escapeHtml(e.message || 'Something went wrong')}</span>`; }
   ai.busy = false; $('#aiLog').scrollTop = 1e9;
+  if (ai.q.length) aiAsk(ai.q.shift());
 }
-function aiListen() {
+function aiListen() {   // live mic: stays on, and every phrase is carried out as soon as you stop talking
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { aiMsg('a', 'This browser can’t do voice. Use Chrome, Edge or Safari – or just type.'); return; }
-  if (ai.rec) { ai.rec.stop(); return; }
-  try { speechSynthesis.cancel(); } catch (e) {}
-  const rec = ai.rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = false; let fin = '';
-  rec.onresult = e => { let t = ''; for (const r of e.results) t += r[0].transcript; fin = t; $('#aiHear').textContent = '“' + t + '”'; };
-  rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') aiMsg('a', 'I need permission to use the microphone – allow it in the browser’s address bar, then tap the mic again.'); };
-  rec.onend = () => { ai.rec = null; $('#aiMic').classList.remove('on'); $('#aiViz').classList.remove('on'); if (fin.trim()) aiAsk(fin); else $('#aiHear').textContent = ''; };
-  $('#aiMic').classList.add('on'); $('#aiViz').classList.add('on'); $('#aiHear').textContent = 'Listening…'; rec.start();
+  const off = () => { ai.live = false; clearTimeout(ai.t); try { ai.rec?.stop(); } catch (e) {} ai.rec = null; $('#aiMic').classList.remove('on'); $('#aiViz').classList.remove('on'); $('#aiHear').textContent = ''; };
+  if (ai.live) return off();
+  ai.live = true; try { speechSynthesis.cancel(); } catch (e) {}
+  $('#aiMic').classList.add('on'); $('#aiViz').classList.add('on'); $('#aiHear').textContent = 'Listening – just talk';
+  const start = () => {
+    if (!ai.live) return;
+    const rec = ai.rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = true;
+    let sent = 0, pend = '';
+    const flush = () => { const t = pend.trim(); pend = ''; $('#aiHear').textContent = ai.live ? 'Listening – just talk' : ''; if (t) aiQueue(t); };
+    rec.onresult = e => {
+      if (ai.mute) { sent = e.results.length; pend = ''; return; }   // that was the app talking, not Coach
+      let interim = '';
+      for (let i = Math.max(sent, e.resultIndex); i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) { pend += ' ' + r[0].transcript; sent = i + 1; } else interim += r[0].transcript; }
+      $('#aiHear').textContent = '“' + (pend + ' ' + interim).trim() + '”';
+      clearTimeout(ai.t);
+      if (pend.trim()) ai.t = setTimeout(flush, interim ? 1400 : 380);   // act as soon as there's a short pause
+    };
+    rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { off(); aiMsg('a', 'I need permission to use the microphone – allow it in the browser’s address bar, then tap the mic again.'); } };
+    rec.onend = () => { if (pend.trim()) { clearTimeout(ai.t); flush(); } if (ai.live) setTimeout(start, 120); };   // the browser stops now and then – start again
+    try { rec.start(); } catch (e) { setTimeout(start, 400); }
+  };
+  start();
 }
 const AI_TRY = ['4 sets a pin-down for 2, 2 curls to the right elbow', 'Run a pick and roll with 1 and 5', 'New play called Navigator – horns set', 'Play it at half speed'];
 $('#aiTry').innerHTML = AI_TRY.map(t => `<button>${escapeHtml(t)}</button>`).join('');
 $$('#aiTry button').forEach(b => b.onclick = () => aiAsk(b.textContent));
-$('#aiFab').onclick = () => { document.body.classList.add('aiOpen'); if (!$('#aiLog').children.length) { const h = document.createElement('div'); h.className = 'hint'; h.innerHTML = 'Try: “2 curls off 5 to the left wing” · “undo that” · “slow it down”'; $('#aiLog').appendChild(h); } $('#aiText').focus(); };
-$('#aiClose').onclick = () => { document.body.classList.remove('aiOpen'); if (ai.rec) ai.rec.stop(); try { speechSynthesis.cancel(); } catch (e) {} };
+$('#aiFab').onclick = () => { document.body.classList.add('aiOpen'); if (!$('#aiLog').children.length) { const h = document.createElement('div'); h.className = 'hint'; h.innerHTML = 'Tap the mic once and just talk – it stays on. “2 curls off 5 to the left wing” · “undo” · “slow it down”'; $('#aiLog').appendChild(h); } $('#aiText').focus(); };
+$('#aiClose').onclick = () => { document.body.classList.remove('aiOpen'); if (ai.live) aiListen(); try { speechSynthesis.cancel(); } catch (e) {} };
 $('#aiMic').onclick = aiListen;
 $('#aiSend').onclick = () => aiAsk($('#aiText').value);
 $('#aiText').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') aiAsk($('#aiText').value); };
