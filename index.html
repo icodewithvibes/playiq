@@ -996,6 +996,10 @@
   #edMenu .rowm button{min-width:34px;height:32px;padding:0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:inherit;font:inherit;font-weight:700;cursor:pointer}
   #edMenu button:hover,#edMenu .rowm button.on{background:#1c9c7a;border-color:#37c79f;color:#fff}
   @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#intro{display:none}}
+  #scenBox{margin:10px 0 6px}#scenBox .seg{display:flex;width:100%;flex-wrap:wrap}#scenBox .seg button{flex:1 1 auto;white-space:nowrap}
+  .filmcard{display:block;width:100%;text-align:left;margin:6px 0 0;padding:9px 11px}.filmcard b{display:block;font-size:13px}.filmcard small{display:block;margin:2px 0 0;line-height:1.35}.filmcard.on{outline:2px solid var(--acc2)}
+  .filmcard .pts{float:right;font-weight:800;color:var(--acc2)}
+  #filmChip{position:absolute;left:50%;top:58px;transform:translateX(-50%);z-index:6;padding:7px 14px;border-radius:999px;background:rgba(12,18,16,.74);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.16);color:#eef3f0;font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.2px;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Graduate&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1029,7 +1033,9 @@
     <div class="pbTop"><h2>Playbook</h2><button class="btn sm" id="pbOpen"><i data-ic="grid"></i> All plays</button></div>
     <p class="sub">Pick a play and press ▶. The camera follows the action and explains each step on the court.</p>
     <div id="playList"></div>
+    <div id="scenBox"></div>
     <button class="btn sm coachOnly" id="tweakBtn" style="margin-top:4px">✏️ Change this play</button>
+    <button class="btn sm coachOnly" id="renameBtn" style="margin-top:4px">Aa Rename</button>
     <details class="stepsbox"><summary>All steps in words</summary><div class="steps" id="stepList"></div></details>
     <div class="tip"><b>Learn it slow, then speed up.</b> Every speed runs the same spots in the same order – only the clock changes. Start at <b>Walk</b>, finish at <b>Game</b>.</div>
   </section>
@@ -1177,6 +1183,7 @@
 <main>
   <button id="sideTog" title="Hide or show the side panel"></button>
   <canvas id="c"></canvas>
+  <div id="filmChip" hidden></div>
   <svg id="narrSvg"><line id="narrLine" stroke="rgba(127,227,196,.8)" stroke-width="1.5"/><circle id="narrDot" r="3.5" fill="#7fe3c4"/></svg>
   <svg id="b2d" xmlns="http://www.w3.org/2000/svg"></svg>
   <div id="b2top"><div id="b2chips"></div><div id="b2lbl"><b id="b2k"></b><span id="b2t"></span></div><div id="b2talk"></div></div>
@@ -1374,6 +1381,110 @@ const DEFAULT_PLAYS = [
       { note: '4 lays it in.', short: '4 lays it in', dur: 1.1, ball: 4, shot: true, pos: P({ 1: [-17, 16], 2: [7, 19], 4: [1.5, 6], 5: [-8, 12] }) },
     ] });
 }
+// Plays seen on game film (Hudl, Dec 2026). The names are plain placeholders until Coach P gives the real ones:
+// rename from the playbook, the Rename button, or by voice ("rename this play to ..."). Board spots: 1 = the handler, 5 = the big.
+DEFAULT_PLAYS.push(
+  { id: 'film-pnr', v: 1, film: true, name: 'High ball screen and roll', desc: 'From film – the big sets a high ball screen, the guard turns the corner and hits him rolling',
+    phases: [
+      { note: 'Setup – 1 has it up top. 5 starts on the right block, 2 in the right corner, 3 on the left wing, 4 in the left corner.', short: '1 up top · 5 on the block', ball: 1, pos: { 1: [0, 31], 2: [21, 3], 3: [-18, 20], 4: [-21, 3], 5: [7, 9] } },
+      { note: '5 runs up and sets a high ball screen on 1’s man.', short: '5 comes up to screen', dur: 1.5, ball: 1, pos: { 1: [0, 30], 2: [21, 3], 3: [-18, 20], 4: [-21, 3], 5: [3.5, 27] } },
+      { note: '1 dribbles hard off 5’s shoulder and turns the corner toward the right elbow.', short: '1 comes off the screen', dur: 1.6, ball: 1, pos: { 1: [8.5, 19.5], 2: [21, 3], 3: [-18, 21], 4: [-21, 3], 5: [3.5, 27] }, screens: [[5, 1]] },
+      { note: '5 rolls straight to the rim. 1 keeps his dribble and draws the help.', short: '5 rolls to the rim', dur: 1.4, ball: 1, pos: { 1: [9, 16.5], 2: [21, 3], 3: [-17, 22], 4: [-21, 3], 5: [2.5, 9] } },
+      { note: '1 bounce-passes to 5 on the roll.', short: '1 hits 5 rolling', dur: 1, ball: 5, pos: { 1: [9, 16.5], 2: [21, 3], 3: [-17, 22], 4: [-21, 3], 5: [1.5, 6.5] } },
+      { note: '5 lays it in.', short: '5 lays it in', dur: 1.1, ball: 5, shot: true, pos: { 1: [9, 17], 2: [21, 3], 3: [-17, 22], 4: [-21, 3], 5: [1, 5.5] } },
+    ] },
+  { id: 'film-kick', v: 1, film: true, name: 'Drive and kick – corner three', desc: 'From film – the guard beats his man into the lane, the help comes, kick to the shooter in the corner',
+    phases: [
+      { note: 'Setup – 4 out, 1 in. 1 has it up top on the left, 2 in the right corner, 4 on the right wing, 3 on the left wing, 5 on the left block.', short: '4 out · 1 has it', ball: 1, pos: { 1: [-6, 30], 2: [21, 3], 3: [-18, 20], 4: [17, 21], 5: [-7, 9] } },
+      { note: '1 changes direction and drives the right side of the lane. 5 slides to the left short corner to take his man away.', short: '1 drives the lane', dur: 1.8, ball: 1, pos: { 1: [6, 14], 2: [21, 3], 3: [-18, 20], 4: [17, 22], 5: [-9.5, 6] } },
+      { note: 'The help steps up. 1 kicks it to 2 in the right corner.', short: '1 kicks to 2', dur: 1, ball: 2, pos: { 1: [6, 13], 2: [21, 3.5], 3: [-18, 20], 4: [17, 22], 5: [-9.5, 6] } },
+      { note: '2 catches and shoots the corner three. 5 and 4 go to the glass.', short: '2 shoots the three', dur: 1.2, ball: 2, shot: true, finish: 'jumper', pos: { 1: [7, 15], 2: [21, 3.5], 3: [-18, 21], 4: [11, 13], 5: [-5, 7] } },
+    ] },
+  { id: 'film-blob', v: 1, film: true, kind: 'BLOB', name: 'Baseline inbound – swing to the corner three', desc: 'From film – inbound to the shooter popping out, swing it, ball screen, find the shooter relocated in the corner',
+    phases: [
+      { note: 'Setup – box under our basket: 2 & 5 on the blocks, 1 & 4 at the elbows. 3 takes it out on the baseline.', short: 'Box set · 3 takes it out', ball: 3, pos: { 1: [6.5, 19], 2: [6.5, 7.5], 3: [6, -2], 4: [-6.5, 19], 5: [-6.5, 7.5] } },
+      { note: '2 pops out to the right wing. 1 backs out to the top as the safety.', short: '2 pops out · 1 to the top', dur: 1.4, ball: 3, pos: { 1: [3, 27], 2: [18, 14], 3: [6, -2], 4: [-6.5, 19], 5: [-6.5, 7.5] } },
+      { note: '3 inbounds to 2 and steps in.', short: '3 passes in to 2', dur: 1, ball: 2, pos: { 1: [3, 27], 2: [18, 14], 3: [8, 3], 4: [-6.5, 19], 5: [-6.5, 7.5] } },
+      { note: '2 swings it to 1 at the top.', short: '2 passes to 1', dur: 1.1, ball: 1, pos: { 1: [3, 27], 2: [18, 14], 3: [8, 3], 4: [-6.5, 19], 5: [-6.5, 7.5] } },
+      { note: '2 screens for 3, who comes up to the right wing. 2 keeps going through the lane to the left corner. 4 drops to the left block.', short: '2 screens for 3 · 2 to the corner', dur: 2, ball: 1, pos: { 1: [3, 27], 2: [-21, 3], 3: [17, 20], 4: [-7, 9], 5: [-7, 15] }, screens: [[2, 3]] },
+      { note: '1 passes to 3 on the wing.', short: '1 passes to 3', dur: 1, ball: 3, pos: { 1: [3, 27], 2: [-21, 3], 3: [17, 20], 4: [-7, 9], 5: [-7, 15] } },
+      { note: '1 follows his pass and sets a ball screen. 3 drives off it to the right elbow and draws two.', short: '1 screens · 3 drives', dur: 1.6, ball: 3, pos: { 1: [13, 23], 2: [-21, 3], 3: [7, 18], 4: [-7, 9], 5: [-7, 15] }, screens: [[1, 3]] },
+      { note: '3 finds 2 in the left corner.', short: '3 skips it to 2', dur: 1.1, ball: 2, pos: { 1: [13, 23], 2: [-21, 3], 3: [7, 18], 4: [-7, 9], 5: [-7, 15] } },
+      { note: '2 shoots the corner three.', short: '2 shoots the three', dur: 1.2, ball: 2, shot: true, finish: 'jumper', pos: { 1: [13, 23], 2: [-21, 3], 3: [7, 17], 4: [-5, 8], 5: [-5, 12] } },
+    ] },
+  { id: 'film-press', v: 1, film: true, name: 'Press break – through the middle', desc: 'From film – trapped on the sideline, flash a man to the middle, catch, turn and attack before they recover (the backcourt part is off this half-court board)',
+    phases: [
+      { note: 'Setup – 1 is trapped on the left sideline at half court. 3 is the outlet behind on the right, 2 starts on the right side, 5 runs ahead, 4 fills the left corner.', short: '1 is trapped at half court', ball: 1, pos: { 1: [-17, 44.5], 2: [12, 41], 3: [19, 45], 4: [-21, 22], 5: [7, 22] } },
+      { note: '2 flashes hard to the middle of the floor and shows his hands.', short: '2 flashes to the middle', dur: 1.2, ball: 1, pos: { 1: [-17, 44], 2: [0, 37.5], 3: [19, 42], 4: [-21, 20], 5: [7, 20] } },
+      { note: '1 passes out of the trap to 2 in the middle.', short: '1 passes to 2', dur: .9, ball: 2, pos: { 1: [-17, 44], 2: [0, 37.5], 3: [19, 40], 4: [-21, 20], 5: [7, 20] } },
+      { note: '2 turns and attacks straight down the middle. 3 runs the right lane, 4 goes to the left corner, 5 gets to the left block.', short: '2 attacks the middle', dur: 1.8, ball: 2, pos: { 1: [-12, 38], 2: [0, 21], 3: [17, 16], 4: [-21, 3], 5: [-6, 7.5] } },
+      { note: 'The defense stops the ball. 2 kicks ahead to 3 on the right.', short: '2 passes ahead to 3', dur: .9, ball: 3, pos: { 1: [-8, 33], 2: [0, 21], 3: [17, 16], 4: [-21, 3], 5: [-6, 7.5] } },
+      { note: '3 attacks the rim before the zone gets set.', short: '3 drives to the rim', dur: 1.3, ball: 3, pos: { 1: [-4, 30], 2: [-2, 22], 3: [4, 7.5], 4: [-21, 3], 5: [-7, 8] } },
+      { note: '3 finishes inside.', short: '3 scores', dur: 1.1, ball: 3, shot: true, pos: { 1: [-4, 30], 2: [-2, 22], 3: [2, 5.5], 4: [-21, 3], 5: [-6, 8] } },
+    ] },
+  { id: 'film-early', v: 1, film: true, name: 'Early attack – before the zone sets', desc: 'From film – push it up the floor and throw ahead to the big running behind the retreating zone',
+    phases: [
+      { note: 'Setup – we just got the rebound. 3 pushes it up the left side, 5 is already running ahead, 2 fills the right lane, 1 and 4 trail.', short: '3 pushes · 5 runs ahead', ball: 3, pos: { 1: [2, 46], 2: [20, 36], 3: [-14, 44], 4: [-22, 40], 5: [9, 32] } },
+      { note: '3 keeps pushing. 5 runs behind the retreating defense to the rim. 2 spots up on the right wing.', short: '5 runs to the rim', dur: 1.7, ball: 3, pos: { 1: [0, 38], 2: [19, 19], 3: [-10, 30], 4: [-21, 26], 5: [4, 11] } },
+      { note: '3 throws ahead to 5 at the rim.', short: '3 passes ahead to 5', dur: 1, ball: 5, pos: { 1: [0, 34], 2: [19, 19], 3: [-10, 29], 4: [-21, 22], 5: [2.5, 7.5] } },
+      { note: '5 catches and finishes through the contact.', short: '5 finishes', dur: 1.1, ball: 5, shot: true, pos: { 1: [0, 32], 2: [19, 19], 3: [-10, 28], 4: [-21, 20], 5: [1, 5.5] } },
+    ] },
+  { id: 'film-zone', v: 1, film: true, name: 'High post screen and reversal', desc: 'From film – against the 2-3: in to the high post, reverse it, the big steps out to screen, back to him at the elbow',
+    phases: [
+      { note: 'Setup – against the 2-3 zone. 1 up top, 2 on the right wing, 3 on the left wing, 5 at the high post, 4 low on the right baseline.', short: '1-3-1 look · 5 at the high post', ball: 1, pos: { 1: [0, 31], 2: [18, 20], 3: [-18, 20], 4: [8, 5], 5: [0, 18.5] } },
+      { note: '1 passes to 2 on the right wing. The zone shifts.', short: '1 passes to 2', dur: 1.1, ball: 2, pos: { 1: [0, 31], 2: [18, 20], 3: [-18, 20], 4: [8, 5], 5: [1, 18.5] } },
+      { note: '2 hits 5 at the high post.', short: '2 passes to 5', dur: 1, ball: 5, pos: { 1: [-2, 31], 2: [18, 20], 3: [-18, 20], 4: [8, 5], 5: [1, 18.5] } },
+      { note: '5 reverses it to 3 on the left wing. 4 runs the baseline to the left short corner.', short: '5 reverses to 3 · 4 crosses', dur: 1.3, ball: 3, pos: { 1: [-2, 31], 2: [18, 20], 3: [-18, 20], 4: [-9.5, 5], 5: [1, 18.5] } },
+      { note: '5 steps out and screens the top of the zone. 3 drives off it to the middle.', short: '5 screens · 3 drives middle', dur: 1.7, ball: 3, pos: { 1: [4, 31], 2: [18, 20], 3: [-4, 17.5], 4: [-9.5, 5], 5: [-11, 21] }, screens: [[5, 3]] },
+      { note: '5 slips to the right elbow. 3 passes it back to him.', short: '3 passes back to 5', dur: 1.2, ball: 5, pos: { 1: [4, 31], 2: [19, 19], 3: [-4, 17.5], 4: [-9.5, 5], 5: [6, 17.5] } },
+      { note: '5 shoots the elbow jumper. 4 and 3 go to the glass.', short: '5 shoots at the elbow', dur: 1.2, ball: 5, shot: true, finish: 'jumper', pos: { 1: [4, 31], 2: [19, 19], 3: [-3, 13], 4: [-6, 6], 5: [6, 17.5] } },
+    ] });
+// The real possessions each film play came from. Kept apart from the plays so a renamed play keeps its film.
+// def = the defense it faced: 'man' | '23' | '32' | 'press'. clock null = not readable on film. Jersey numbers only, read from the film.
+const DEFS = { man: 'Man-to-man', '23': '2-3 zone', '32': '3-2 zone', press: 'Press into a 2-3' };
+const FILM = {
+  'film-pnr': { def: 'man', poss: [
+    { g: 'Danvers', d: 'Dec 12', t: '0:19:33', q: 1, clock: '6:48', us: 0, them: 3, def: 'man', pts: 2, who: '#10 handles · #15 screens', res: '#15 lays it in off the roll' },
+    { g: 'Danvers', d: 'Dec 12', t: '0:21:53', q: 1, clock: '4:56', us: 8, them: 3, def: 'man', pts: 2, who: '#10 handles · #15 screens', res: '#10 throws over the help, #15 scores on the roll' },
+    { g: 'Danvers', d: 'Dec 12', t: '0:23:58', q: 1, clock: null, us: 10, them: 8, def: 'man', pts: 2, who: '#10 handles · #15 screens', res: 'Handoff version after a sideline inbound – #15 rolls and scores' }] },
+  'film-kick': { def: 'man', poss: [
+    { g: 'Danvers', d: 'Dec 12', t: '0:20:28', q: 1, clock: '5:58', us: 2, them: 3, def: 'man', pts: 3, who: '#23 drives · shooter unconfirmed', res: 'Pull-back pass to the trailer – catch-and-shoot three' },
+    { g: 'Danvers', d: 'Dec 12', t: '0:20:53', q: 1, clock: '5:33', us: 5, them: 3, def: 'man', pts: 3, who: '#10 drives · #11 shoots', res: 'Kick to the corner – three' },
+    { g: 'Danvers', d: 'Dec 12', t: '0:28:15', q: 1, clock: '1:38', us: 14, them: 11, def: 'man', pts: 3, who: '#23 drives · #11 shoots', res: 'Draws two at the elbow, finds the far wing – three' }] },
+  'film-blob': { def: 'man', poss: [
+    { g: 'Danvers', d: 'Dec 12', t: '0:28:00', q: 1, clock: '1:38', us: 14, them: 11, def: 'man', pts: 3, who: '#23 inbounds · #11 shoots', res: 'Inbound to #11 popping out, swing, ball screen, #11 relocates – three' },
+    { g: 'Danvers', d: 'Dec 12', t: '0:31:49', q: 1, clock: null, us: 18, them: 14, def: 'man', pts: 3, who: 'inbounder unconfirmed · #23 shoots', res: '#30 curls to the post and hands back to #23 – corner three' },
+    { g: 'Danvers', d: 'Dec 12', t: '0:32:41', q: 1, clock: '0:26', us: 21, them: 14, def: '23', pts: 3, who: 'shooter unconfirmed (#11 by continuity)', res: 'Lane cutters split, shooter comes to the corner – three' }] },
+  'film-press': { def: 'press', poss: [
+    { g: 'Danvers', d: 'Dec 12', t: '0:37:10', q: 2, clock: '7:39', us: 24, them: 17, def: 'press', pts: 0, who: '#10 handles', res: 'Middle catch beats the press; the half-court set ends in a bad pass' },
+    { g: 'Danvers', d: 'Dec 12', t: '0:40:44', q: 2, clock: '5:58', us: 24, them: 21, def: 'press', pts: 0, who: '#2 in the middle · #10 safety', res: 'Through the middle, drive and kick, missed three – no points' },
+    { g: 'Danvers', d: 'Dec 12', t: '0:48:42', q: 2, clock: '1:38', us: 35, them: 24, def: 'press', pts: 2, who: '#11 in the middle · #23 finishes', res: '#11 catches at the center circle and attacks, #23 scores inside' }] },
+  'film-early': { def: '23', late: 1, poss: [
+    { g: 'Danvers', d: 'Dec 12', t: '0:44:17', q: 2, clock: '4:20', us: 26, them: 21, def: '23', pts: 3, who: 'shooter unconfirmed', res: 'Up the sideline to the open wing before the zone gets back – three' },
+    { g: 'Danvers', d: 'Dec 12', t: '0:44:42', q: 2, clock: '3:55', us: 29, them: 21, def: '23', pts: 3, who: '#23 pushes · #15 finishes', res: 'Early pass behind the defense – basket and the foul' },
+    { g: 'Danvers', d: 'Dec 12', t: '0:48:44', q: 2, clock: '1:38', us: 35, them: 24, def: 'press', pts: 2, who: '#11 · #23 finishes', res: 'Press beaten in the middle, scores before the zone sets' }] },
+  'film-zone': { def: '23', poss: [
+    { g: 'Danvers', d: 'Dec 12', t: '0:37:17', q: 2, clock: '7:32', us: 24, them: 17, def: '23', pts: 0, who: '#10 · #15 · #11', res: 'Reversal through #15, baseline drive, cross-court pass thrown away' },
+    { g: 'Danvers', d: 'Dec 12', t: '0:38:53', q: 2, clock: '6:20', us: 24, them: 19, def: '23', pts: 0, who: '#15 screens for #10', res: '#15 gets it back at the elbow – missed jumper' },
+    { g: 'Danvers', d: 'Dec 12', t: '0:42:05', q: 2, clock: '5:09', us: 24, them: 21, def: '23', pts: 2, who: '#2 creates', res: 'Screens and a right-side exchange open a middle drive – 2 free throws made' },
+    { g: 'Danvers', d: 'Dec 12', t: '0:50:13', q: 2, clock: '0:07', us: 37, them: 24, def: '23', pts: 0, who: '#23 off #15 · #11 shoots', res: 'Kick-out three at the horn – missed' }] },
+};
+let defPick = 'auto', filmSel = null;   // the defense Coach picked to run a play against, and the film possession being replayed
+const filmOf = p => (p && FILM[p.id]) || null;
+function curDef() { try { return filmSel ? filmSel.def : defPick !== 'auto' ? defPick : (filmOf(play) || {}).def || 'man'; } catch (e) { return 'man'; } }
+// Zone and press: five spots that slide with the ball; the nearest man takes the ball. In a press the two nearest trap it past 31 ft.
+function zoneTargets(scheme, ball, lateY) {
+  const press = scheme === 'press' && ball[1] > 31;
+  const S = scheme === '32' ? [[-14, 21], [0, 24.5], [14, 21], [-7, 8.5], [7, 8.5]] : [[-7.5, 21], [7.5, 21], [-12, 8.5], [12, 8.5], [0, 7.5]];
+  const T = S.map(s => s[1] > 15 ? [s[0] + ball[0] * .38, clamp(s[1] + (ball[1] - 22) * (press ? .55 : .25), 14, 40) + lateY] : [s[0] + ball[0] * .3, s[1] + clamp((ball[1] - 12) * .06, -1, 1.5) + lateY * .8]);
+  if (lateY < 4) {
+    const order = T.map((t, i) => [dist(t, ball), i]).sort((a, b) => a[0] - b[0]);
+    const bx = BASKET[0] - ball[0], by = BASKET[1] - ball[1], bd = Math.hypot(bx, by) || 1, g = press ? 2.6 : 3.4;
+    T[order[0][1]] = [ball[0] + bx / bd * g, ball[1] + by / bd * g];
+    if (press) T[order[1][1]] = [ball[0] + (ball[0] > 0 ? -2.8 : 2.8), ball[1] - 1.2];
+  }
+  return T;
+}
 function normalizePlay(p) {
   p.phases = p.phases && p.phases.length ? p.phases : [{ pos: {} }];
   p.phases.forEach((ph, k) => {
@@ -1404,7 +1515,7 @@ function loadPlays() {
 const cpush = (fn, ...a) => { try { fn(...a); } catch (e) {} };
 const savePlays = () => { let dev = false; try { dev = !!me?.dev; } catch (e) {} localStorage.setItem(dev ? 'piq_dev_plays' : 'bps_plays', JSON.stringify(plays)); cpush(cloudPushTeam); };
 let plays = loadPlays();
-const isSample = p => DEFAULT_PLAYS.some(d => d.id === p.id) && !p.edited;   // a starter play nobody on our staff has corrected yet
+const isSample = p => DEFAULT_PLAYS.some(d => d.id === p.id) && !p.edited && !FILM[p.id];   // a starter play nobody on our staff has corrected yet
 const loadAttempts = () => { try { return JSON.parse(localStorage.getItem('bps_attempts')) || []; } catch (e) { return []; } };
 const saveAttempts = a => { localStorage.setItem('bps_attempts', JSON.stringify(a)); cpush(cloudPushAttempts, a); };
 
@@ -2224,7 +2335,7 @@ function setPlay(p, keepTime = false) {
   total = t; routeKey = '';
   if (!keepTime) { playTime = 0; playing = false; }
   playTime = clamp(playTime, 0, total);
-  resetFigures(); renderSteps(); renderTicks(); renderPaces(); renderPractice(); updatePlayBtn();
+  resetFigures(); renderSteps(); renderTicks(); renderPaces(); renderPractice(); updatePlayBtn(); renderScen();
 }
 // a player can use only part of a step: ph.tm[n] = [start, end] as shares of the step ("goes first" / "goes after")
 function tmU(ph, n, u) { const t = ph && ph.tm && ph.tm[n]; return t ? clamp((u - t[0]) / Math.max(.05, t[1] - t[0]), 0, 1) : u; }
@@ -2550,6 +2661,7 @@ function frame() {
 
   // defense: man-to-man, between man and basket, sag off the ball
   const showDef = mode === 'watch' ? $('#showDef').checked : true;
+  const scheme = curDef(), zT = scheme === 'man' ? null : zoneTargets(scheme, ballCourt, ((filmOf(play) || {}).late || 0) * 13 * Math.max(0, 1 - playTime / Math.max(.1, total * .75)));
   for (let n = 1; n <= 5; n++) {
     const o = offP[n], bx = BASKET[0] - o[0], by = BASKET[1] - o[1], bd = Math.hypot(bx, by) || 1;
     let tgt;
@@ -2559,11 +2671,12 @@ function frame() {
     if (fx === 'deny' && n !== holder) { const qx = ballCourt[0] - o[0], qy = ballCourt[1] - o[1], ql = Math.hypot(qx, qy) || 1; tgt = [o[0] + qx / ql * 2.6 + bx / bd * .8, o[1] + qy / ql * 2.6 + by / bd * .8]; }
     else if (fx === 'help' && n !== holder && holder > 0 && u > .22) { const hp = offP[holder]; tgt = [hp[0] + (BASKET[0] - hp[0]) * .3, hp[1] + (BASKET[1] - hp[1]) * .3]; }
     else if (fx === 'late' || fx === 'sag') { const g = Math.min(fx === 'late' ? 9 : 11, bd * .75); tgt = [o[0] + bx / bd * g, o[1] + by / bd * g]; }
+    if (zT) tgt = zT[n - 1];
     const DF = defF[n], held = playing && elapsed < (DF.heldUntil || 0);
     if (!defP[n] || !playing) defP[n] = tgt;
     else { const dx = tgt[0] - defP[n][0], dy = tgt[1] - defP[n][1], d = Math.hypot(dx, dy), max = (held ? 1.5 : 15) * pace * dt; defP[n] = d > max ? [defP[n][0] + dx / d * max, defP[n][1] + dy / d * max] : tgt; }
     // a real (non-ghost) screen on my man: I run into the screener's chest
-    if (k >= 1 && playing) for (const sc of ph.screens) {
+    if (k >= 1 && playing && !zT) for (const sc of ph.screens) {
       const [by, fr] = sc;
       if (isGhost(ph, sc)) { if (fr === n && u > .25 && u < .55) { const sp = offP[by]; defP[n] = [defP[n][0] + (defP[n][0] - sp[0]) * dt * 1.5, defP[n][1] + (defP[n][1] - sp[1]) * dt * 1.5]; } continue; }   // ghost: his man flinches for a screen that never comes
       if (fr !== n || u < .18 || u > .9) continue;
@@ -2577,7 +2690,7 @@ function frame() {
       } else if (d < R && elapsed - (DF.bumpT || -9) < 1) defP[n] = [sp[0] + ddx / d * R, sp[1] + ddy / d * R];
     }
     DF.g.visible = showDef;
-    updateFigure(defF[n], defP[n], dt, toW(o[0], o[1]), afterMake && defF[n].actions?.dejected ? 'dejected' : bs.shot != null && defF[n].actions?.boxout && dist(defP[n], BASKET) < 15 && !(defF[n].over) ? 'boxout' : 'defense', true);
+    updateFigure(defF[n], defP[n], dt, zT ? toW(ballCourt[0], ballCourt[1]) : toW(o[0], o[1]), afterMake && defF[n].actions?.dejected ? 'dejected' : bs.shot != null && defF[n].actions?.boxout && dist(defP[n], BASKET) < 15 && !(defF[n].over) ? 'boxout' : 'defense', true);
     bumpPose(defF[n], 1);
   }
   for (let n = 1; n <= 5; n++) bumpPose(offF[n], -.35);
@@ -3175,7 +3288,7 @@ function lockControls(l) { ['#bPrev', '#bPlay', '#bNext', '#tl', '#paceSl'].forE
 // ---------------------------------------------------------------------------
 // UI
 // ---------------------------------------------------------------------------
-let curPlayId = (plays.find(p => !isSample(p)) || plays[0]).id;
+let curPlayId = (plays.find(p => !isSample(p) && !FILM[p.id]) || plays[0]).id;
 function resetHold() { hold.k = -1; hold.left = 0; }
 
 // ---------------------------------------------------------------------------
@@ -3335,6 +3448,67 @@ function renderPlayList() {
     if (e.target.dataset.fix) return pbEdit(b.dataset.id);
     if (b.dataset.id === 'free') { if (curPlayId !== 'free' || e.target.id === 'freeNew') { startFree(); if (e.target.id === 'freeNew') { playing = true; updatePlayBtn(); } } return; }
     curPlayId = b.dataset.id; setPlay(clone(plays.find(p => p.id === curPlayId))); applySpotForPlay(); renderPlayList(); renderYou(); });
+}
+// Scenarios: run any play against a chosen defense, or replay one of the real possessions it came from on film.
+function filmLine(f) { return `${f.g} · Q${f.q}${f.clock ? ' ' + f.clock : ' (clock unconfirmed)'} · SACS ${f.us}–${f.them}`; }
+function renderScen() {
+  const box = $('#scenBox'); if (!box || !play) return;
+  if (filmSel && filmSel.pid !== play.id) filmSel = null;
+  const F = filmOf(play), d = curDef(), auto = F ? `On film: ${DEFS[F.def]}` : 'Man-to-man';
+  let h = `<div class="help" style="font-weight:700;margin:0 0 4px">Run it against</div><div class="seg" id="defSeg">${[['auto', F ? 'As on film' : 'Auto'], ['man', 'Man'], ['23', '2-3 zone'], ['32', '3-2 zone'], ['press', 'Press']].map(([id, nm]) => `<button data-d="${id}" class="${!filmSel && defPick === id ? 'on' : ''}" title="${id === 'auto' ? auto : DEFS[id]}">${nm}</button>`).join('')}</div>`;
+  if (F) h += `<div class="help" style="font-weight:700;margin:10px 0 0">Real possessions from film</div>` + F.poss.map((f, i) => `<button class="card filmcard ${filmSel === f ? 'on' : ''}" data-i="${i}"><b><span class="pts">${f.pts ? '+' + f.pts : '0'}</span>${escapeHtml(filmLine(f))}</b><small>vs ${DEFS[f.def]} · ${escapeHtml(f.who)}</small><small>${escapeHtml(f.res)}</small><small style="opacity:.7">${f.d} · Hudl video time ${f.t}</small></button>`).join('') + `<div class="smpNote">Replays run the play as drawn against that defense. They are not the game video.</div>`;
+  box.innerHTML = h;
+  $$('#defSeg button').forEach(b => b.onclick = () => { filmSel = null; defPick = b.dataset.d; scenGo(); });
+  $$('#scenBox .filmcard').forEach(b => b.onclick = () => { const f = F.poss[+b.dataset.i]; f.pid = play.id; filmSel = f; scenGo(); });
+  const chip = $('#filmChip'); if (chip) { const t = filmSel ? `FILM · ${filmLine(filmSel)} · vs ${DEFS[filmSel.def]}` : (defPick !== 'auto' || d !== 'man') ? `vs ${DEFS[d]}` : ''; chip.hidden = !t || uiMode !== 'watch'; chip.textContent = t; }
+}
+function scenGo() { renderScen(); if (mode !== 'watch' || game) return; for (let n = 1; n <= 5; n++) delete defP[n]; playTime = 0; resetHold(); resetFigures(); playing = true; updatePlayBtn(); }
+// Rename a play in one step. The name is saved with the playbook, so it sticks after a reload and IQ opens the play by its new name.
+function renamePlay(id, name) {
+  const p = plays.find(q => q.id === id); name = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+  if (!p || !name) return false;
+  if (plays.some(q => q.id !== id && String(q.name).toLowerCase() === name.toLowerCase())) { toast(`There is already a play called “${name}”`); return false; }
+  p.name = name; p.edited = true; delete p.placeholder; savePlays();
+  if (play && play.id === id) play.name = name; if (ed && ed.id === id) { ed.name = name; const i = $('#edName'); if (i) i.value = name; }
+  renderPlayList(); return true;
+}
+function renameAsk(id) {
+  const p = plays.find(q => q.id === id); if (!p) return toast('Pick a play first');
+  openModal(`<h3 style="margin:0 0 6px">Rename this play</h3><p class="sub" style="margin:0 0 10px">What do we really call “${escapeHtml(p.name)}”?</p><input type="text" id="rnIn" maxlength="40" value="${escapeHtml(p.name)}" style="width:100%"><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn sm" id="rnNo">Cancel</button><button class="btn sm pri" id="rnOk">Save name</button></div>`);
+  const i = $('#rnIn'); i.focus(); i.select();
+  const ok = () => { const v = i.value; if (renamePlay(id, v)) { closeModal(); toast(`Renamed. Say “run ${v.trim()}” to open it.`); } };
+  $('#rnOk').onclick = ok; $('#rnNo').onclick = closeModal;
+  i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') ok(); if (e.key === 'Escape') closeModal(); }; i.onkeyup = e => e.stopPropagation();
+}
+$('#renameBtn').onclick = () => renameAsk(curPlayId);
+// By voice, outside the drawing board: "rename this play to Fist", "call it Fist", "rename high ball screen and roll to Fist"
+function aiRenameLocal(text) {
+  if (inEd() || me?.role !== 'coach' || game) return false;
+  const c = text.trim().replace(/[.!?]+$/, '').replace(/^(?:(?:ok|okay|hey iq|iq|please|now|alright)[\s,]+)*/i, '');
+  const m = c.match(/^(?:rename|re-name|call|name)\s+(this play|that play|the play|this one|it|this|that)\s+(?:to\s+|as\s+)?(.+)$/i) || c.match(/^(?:rename|re-name)\s+(.+?)\s+(?:to|as)\s+(.+)$/i);
+  if (!m) return false;
+  const p = /^(this play|that play|the play|this one|it|this|that)$/i.test(m[1]) ? plays.find(q => q.id === curPlayId) : playNamed(m[1]);
+  if (!p) return false;
+  const name = m[2].trim().replace(/^["“'‘]+|["”'’]+$/g, '').replace(/\b[a-z]/g, ch => ch.toUpperCase()), old = p.name;
+  if (!renamePlay(p.id, name)) return false;
+  const say = `Done. ${old} is now called ${p.name}.`; orb.flash('done', 700); aiMsg('a', escapeHtml(say)); aiSay(say); return true;
+}
+// "run it against the 2-3 zone", "show the drive and kick versus the press", "show the film" / "the second possession from the film"
+function aiScenLocal(text) {
+  if (inEd() || game) return false;
+  const t = ' ' + text.toLowerCase().replace(/[^a-z0-9 -]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const vs = t.match(/ (?:against|versus|vs|verse|verses) (?:a |the |their |that )?(.+)$/), fm = / (film|real possession|from the game|game possession) /.test(t);
+  if (!vs && !fm) return false;
+  let d = null;
+  if (vs) { const w = ' ' + vs[1]; d = / press/.test(w) ? 'press' : / (3 2|3-2|three two|32) /.test(w + ' ') ? '32' : / (2 3|2-3|two three|23) /.test(w + ' ') || / zone/.test(w) ? '23' : / man/.test(w) ? 'man' : null; if (!d) return false; }
+  const q = playNamed(vs ? t.slice(0, vs.index) : t);
+  if (uiMode !== 'watch') setUiMode('watch');
+  if (q && q.id !== curPlayId) { curPlayId = q.id; ed = null; setPlay(clone(q)); applySpotForPlay(); renderPlayList(); renderYou(); }
+  let say;
+  if (fm) { const F = filmOf(play); if (!F) { say = `${play.name} has no film possessions yet.`; aiMsg('a', escapeHtml(say)); aiSay(say); return true; }
+    const i = / (second|2nd|two) /.test(t) ? 1 : / (third|3rd|three) /.test(t) ? 2 : / (fourth|4th|last) /.test(t) ? F.poss.length - 1 : 0, f = F.poss[Math.min(i, F.poss.length - 1)]; f.pid = play.id; filmSel = f; say = `${play.name}, ${f.g}, quarter ${f.q}. ${f.res}.`; }
+  else { filmSel = null; defPick = d; say = `Here’s ${play.name} against the ${DEFS[d].toLowerCase()}.`; }
+  scenGo(); orb.flash('done', 700); aiMsg('a', escapeHtml(say)); aiSay(say); return true;
 }
 function renderSteps() {
   $('#stepList').innerHTML = play.phases.map((ph, k) => `<div class="card" data-k="${k}"><span class="k">${k === 0 ? '▶' : k}</span><span>${escapeHtml(ph.note)}</span></div>`).join('');
@@ -4441,7 +4615,7 @@ function enterDev(code) {   // test coach: every coach tool, cut off from the te
   if (cloud.on) { cloud.unsub.forEach(f => f()); cloud.unsub = []; if (cloud.auth?.currentUser) F().signOut(cloud.auth); cloud.on = false; }
   me = { id: 'dev', name: 'Dev Coach', user: 'dev', role: 'coach', dev: true, toured: true };
   localStorage.setItem('piq_session', 'dev'); $('#auth').style.display = 'none'; applyUser(); renderTeamCode();
-  try { const dp = JSON.parse(localStorage.getItem('piq_dev_plays') || 'null'); if (Array.isArray(dp) && dp.length) { plays = dp.map(normalizePlay); if (curPlayId !== 'free' && !plays.some(q => q.id === curPlayId)) curPlayId = plays[0].id; setPlay(clone(curPlayObj())); renderPlayList(); } } catch (e) { console.warn(e); }
+  try { const dp = JSON.parse(localStorage.getItem('piq_dev_plays') || 'null'); if (Array.isArray(dp) && dp.length) { plays = dp.map(normalizePlay); for (const d of DEFAULT_PLAYS) if (FILM[d.id] && !plays.some(q => q.id === d.id) && !localStorage.getItem('piq_dev_film_' + d.id)) { plays.push(normalizePlay(clone(d))); localStorage.setItem('piq_dev_film_' + d.id, '1'); localStorage.setItem('piq_dev_plays', JSON.stringify(plays)); } if (curPlayId !== 'free' && !plays.some(q => q.id === curPlayId)) curPlayId = plays[0].id; setPlay(clone(curPlayObj())); renderPlayList(); } } catch (e) { console.warn(e); }
   toast('Test coach – your plays are saved on this device. Use the menu to export them.');
 }
 function signIn(acc) {
@@ -5692,7 +5866,7 @@ async function aiAsk(text, voiced) {
   const withImg = !!ai.images;
   const noPlay = inEd() && !edPlayOK(text);   // building a play: get the step right first, play only when asked
   if (noPlay && !answering && /^\W*(go|again|continue|keep going|carry on|resume|unpause|keep playing|go ahead|ok|okay|yes|yeah|yep|good|perfect|nice|that's it|that's right|right|there you go|alright)\W*$/i.test(text)) { const lu = [...$$('#aiLog .u')].pop(); if (lu) lu.hidden = true; if (/^\W*(go|again|continue|keep going|carry on|resume|unpause|keep playing)\W*$/i.test(text)) $('#aiHear').textContent = 'Say “play it” to watch it run'; return; }
-  if (!withImg) if ((!answering && aiEdCmd(text)) || (!answering && !noPlay && aiPlayCmd(text)) || (!(noPlay && /^\W*(go|again|continue|keep going|carry on|resume|unpause|keep playing|run it back|restart|start over)\W*$/i.test(text)) && aiQuick(text)) || (!answering && (aiEditLocal(text) || aiOpenLocal(text) || (!noPlay && aiLocal(text)) || aiTeach(text)))) { aiNote(text, [...$$('#aiLog .a')].pop()?.textContent, 'app', !!(ai.editAt && Date.now() - ai.editAt < 900)); return; }
+  if (!withImg) if ((!answering && aiEdCmd(text)) || (!answering && !noPlay && aiPlayCmd(text)) || (!(noPlay && /^\W*(go|again|continue|keep going|carry on|resume|unpause|keep playing|run it back|restart|start over)\W*$/i.test(text)) && aiQuick(text)) || (!answering && (aiRenameLocal(text) || aiScenLocal(text) || aiEditLocal(text) || aiOpenLocal(text) || (!noPlay && aiLocal(text)) || aiTeach(text)))) { aiNote(text, [...$$('#aiLog .a')].pop()?.textContent, 'app', !!(ai.editAt && Date.now() - ai.editAt < 900)); return; }
   if (voiced && !answering && !inEd() && !aiWants(text)) { const lastU = [...$$('#aiLog .u')].pop(); if (lastU) lastU.hidden = true; $('#aiHear').textContent = 'Heard you – say “IQ, …” if that was for me'; clearTimeout(ai.hintT); ai.hintT = setTimeout(() => { if (/^Heard you/.test($('#aiHear').textContent)) $('#aiHear').textContent = ''; }, 3500); return; }   // not for IQ: let it go by, nothing sent, nothing spent
   if (!ASSIST_URL) { aiMsg('a', 'The assistant isn’t connected yet – its server still needs to be set up.'); return; }
   ai.busy = true; orb.set('thinking'); [...$('#aiLog').children].slice(0, -3).forEach(x => x.remove()); const wait = aiMsg('a', '<span class="think">Thinking…</span>');
@@ -5880,7 +6054,7 @@ $('#aiText').onkeyup = e => e.stopPropagation();
 // PLAYBOOK – every play as a card with a live mini-court. Hover a card and the play runs in the thumbnail.
 // ---------------------------------------------------------------------------
 const pbKind = p => p.kind ? 'inb' : /^counter/i.test(p.desc || '') ? 'ctr' : 'set';
-const pbTags = p => (p.kind ? `<span class="tag kind">${p.kind === 'BLOB' ? 'BASELINE INBOUND' : 'SIDELINE INBOUND'}</span>` : '') + (pbKind(p) === 'ctr' ? '<span class="tag">COUNTER</span>' : '') + (p.placeholder ? '<span class="tag" style="background:#26302c;color:#9db">SAMPLE</span>' : '');
+const pbTags = p => (FILM[p.id] ? '<span class="tag">FROM FILM</span>' : '') + (p.kind ? `<span class="tag kind">${p.kind === 'BLOB' ? 'BASELINE INBOUND' : 'SIDELINE INBOUND'}</span>` : '') + (pbKind(p) === 'ctr' ? '<span class="tag">COUNTER</span>' : '') + (p.placeholder ? '<span class="tag" style="background:#26302c;color:#9db">SAMPLE</span>' : '');
 const pbProg = pr => `<div class="prog"><span class="${pr.watched ? 'done' : ''}">${pr.watched ? '✓' : '○'} Watched</span><span class="${pr.best != null ? 'done' : ''}">${pr.best != null ? '✓' : '○'} Practiced${pr.best != null ? ' ' + pr.best : ''}</span><span class="${(pr.bestGame ?? 0) >= 80 ? 'done' : ''}">${(pr.bestGame ?? 0) >= 80 ? '✓' : '○'} Game speed</span></div>`;
 function pbAt(pl, k, u, n) {
   if (k === 0) return pl.phases[0].pos[n];
@@ -5937,7 +6111,8 @@ function pbPlayThumb(cv, pl) {
   pbAnim.raf = requestAnimationFrame(tick);
 }
 const pb = { q: '', f: 'all', free: null };
-const PB_FILTERS = [['all', 'All'], ['set', 'Sets'], ['inb', 'Inbounds'], ['ctr', 'Counters']];
+const PB_FILTERS = [['all', 'All'], ['film', 'From film'], ['set', 'Sets'], ['inb', 'Inbounds'], ['ctr', 'Counters']];
+const pbIs = (p, f) => f === 'film' ? !!FILM[p.id] : pbKind(p) === f;
 function pbPick(id) {   // load a play on the court and start it
   if (game) { toast('Finish the game first'); return; }
   closePlaybook(); if (uiMode !== 'watch') setUiMode('watch');
@@ -5947,14 +6122,14 @@ function pbPick(id) {   // load a play on the court and start it
 function pbEdit(id) { closePlaybook(); const q = plays.find(p => p.id === id); curPlayId = id; setPlay(clone(q)); renderPlayList(); setUiMode('coach'); setCoachTab('draw'); edLoad(q); }
 function renderPlaybook() {
   const coach = me?.role === 'coach', showProg = me && !coach, q = pb.q.trim().toLowerCase();
-  $('#pbChips').innerHTML = PB_FILTERS.map(([id, name]) => { const c = id === 'all' ? plays.length : plays.filter(p => pbKind(p) === id).length; return c || id === 'all' ? `<button data-f="${id}" class="${pb.f === id ? 'on' : ''}">${name} <span style="opacity:.6">${c}</span></button>` : ''; }).join('');
+  $('#pbChips').innerHTML = PB_FILTERS.map(([id, name]) => { const c = id === 'all' ? plays.length : plays.filter(p => pbIs(p, id)).length; return c || id === 'all' ? `<button data-f="${id}" class="${pb.f === id ? 'on' : ''}">${name} <span style="opacity:.6">${c}</span></button>` : ''; }).join('');
   $$('#pbChips button').forEach(b => b.onclick = () => { pb.f = b.dataset.f; renderPlaybook(); });
-  const list = plays.filter(p => (pb.f === 'all' || pbKind(p) === pb.f) && (!q || (p.name + ' ' + (p.desc || '')).toLowerCase().includes(q)));
+  const list = plays.filter(p => (pb.f === 'all' || pbIs(p, pb.f)) && (!q || (p.name + ' ' + (p.desc || '')).toLowerCase().includes(q)));
   let i = 0; const card = (id, cls, inner, acts = '') => `<div class="pbcard ${cls}" role="button" tabindex="0" data-id="${escapeHtml(id)}" style="--i:${i++}">${inner}${acts}</div>`;
   let html = '';
   if (pb.f === 'all' && !q) html += card('free', curPlayId === 'free' ? 'on' : '', `<canvas></canvas>${curPlayId === 'free' ? '<span class="now">NOW PLAYING</span>' : ''}<div class="inf"><b>🎲 Free play</b><span class="tag kind">READ &amp; REACT</span><small>No set play – the players read the defense and react. Different every possession.</small></div>`);
   const pcard = p => card(p.id, p.id === curPlayId ? 'on' : '', `<canvas></canvas>${p.id === curPlayId ? '<span class="now">NOW PLAYING</span>' : ''}<div class="inf"><b>${escapeHtml(p.name)}</b>${pbTags(p)}${isSample(p) && !p.placeholder ? '<span class="tag" style="background:rgba(240,180,60,.16);color:#f0c25a">SAMPLE</span>' : ''}<span class="tag" style="background:none;border:1px solid var(--line2);color:var(--mute)">${p.phases.length - 1} STEPS</span><small>${escapeHtml(p.desc || '')}</small>${coach && isSample(p) ? '<small style="color:#f0c25a">✏️ Not right? Tap the pencil to fix it.</small>' : ''}${showProg ? pbProg(playProgress(p)) : ''}</div>`,
-    coach ? `<div class="acts"><button data-a="edit" title="Change this play">${ic('pencil')}</button><button data-a="copy" title="Make a copy">${ic('copy')}</button><button data-a="del" title="Delete">${ic('trash')}</button></div>` : '');
+    coach ? `<div class="acts"><button data-a="name" title="Rename" style="font-weight:800">Aa</button><button data-a="edit" title="Change this play">${ic('pencil')}</button><button data-a="copy" title="Make a copy">${ic('copy')}</button><button data-a="del" title="Delete">${ic('trash')}</button></div>` : '');
   const own = list.filter(p => !isSample(p)), smp = list.filter(isSample), smpOpen = !!q || localStorage.getItem('piq_smp_open') === '1';
   html += own.map(pcard).join('');
   if (coach && !q) html += `<div class="pbcard pbnew" role="button" tabindex="0" data-id="+new" style="--i:${i++}"><i>＋</i>New play<small style="font-weight:500;color:var(--mute)">Draw it, or tell IQ</small></div>`;
@@ -5969,6 +6144,7 @@ function renderPlaybook() {
     const go = e => {
       const a = e.target.closest('[data-a]')?.dataset.a;
       if (id === '+new') { closePlaybook(); setUiMode('coach'); setCoachTab('draw'); $('#edNew').click(); return; }
+      if (a === 'name') return renameAsk(id);
       if (a === 'edit') return pbEdit(id);
       if (a === 'copy') { const n = clone(pl); n.id = 'p' + Date.now(); n.name = (pl.name + ' copy').slice(0, 40); delete n.placeholder; plays.splice(plays.indexOf(pl) + 1, 0, n); savePlays(); renderPlayList(); toast(`Copied – “${n.name}”`); return; }
       if (a === 'del') { if (plays.length === 1) return toast('Keep at least one play.'); if (!confirm(`Delete “${pl.name}” from the playbook? Players will stop seeing it.`)) return; plays.splice(plays.indexOf(pl), 1); if (curPlayId === id) { curPlayId = plays[0].id; setPlay(clone(plays[0])); } if (ed && ed.id === id) ed = null; savePlays(); renderPlayList(); renderPlaybook(); return; }
@@ -6297,7 +6473,7 @@ setTimeout(maybeDimHint, 1500);
 setQualMode(qualMode);
 try { renderer.compile(scene, camera); } catch (e) {}
 frame();
-window.__piq = { spokenFix, aiEdCmd, aiEditLocal, edClause, cutVia, aiDo, shrinkImg, fbLoad, fbOpen, fbSend, get ai() { return ai; }, get edSel() { return edSel; }, set playing(v) { playing = !!v; }, edMenu, edWhen, tmU, get plays() { return plays; }, aiPlayCmd, explainStep, get pace() { return pace; }, get slow() { return slowMo; }, get playing() { return playing; }, playNamed, aiOpenLocal, sayTone, aiSay, voice, speakable, speakChunks, teachParse, teachFind, aiIntent, aiWants, get play() { return play; }, renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
+window.__piq = { aiRenameLocal, aiScenLocal, renamePlay, playNamed, spokenFix, aiEdCmd, aiEditLocal, edClause, cutVia, aiDo, shrinkImg, fbLoad, fbOpen, fbSend, get ai() { return ai; }, get edSel() { return edSel; }, set playing(v) { playing = !!v; }, edMenu, edWhen, tmU, get plays() { return plays; }, aiPlayCmd, explainStep, get pace() { return pace; }, get slow() { return slowMo; }, get playing() { return playing; }, playNamed, aiOpenLocal, sayTone, aiSay, voice, speakable, speakChunks, teachParse, teachFind, aiIntent, aiWants, get play() { return play; }, renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
 </script>
 </body>
 </html>
