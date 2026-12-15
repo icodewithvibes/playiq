@@ -1182,6 +1182,25 @@
   #filmRoom{background:#0a0a0b;backdrop-filter:none;-webkit-backdrop-filter:none}
   #filmRoom .frGlass,#filmRoom .frChip{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(17,17,20,.9)}
   .frStage .frGlass::after{display:none}
+
+  /* Keep the film and its annotations on separate layers. */
+  #filmRoom .frStage {contain:layout paint;}
+  #filmRoom #frC {pointer-events:none;transform:translateZ(0)}
+  #filmRoom .frStage:not(.hold) .frLabel {animation:none;will-change:translate,opacity}
+  #filmRoom .frStage:not(.hold) .frLabel::before {animation:none}
+  #filmRoom .frStage:not(.hold) .frLabel::after {display:none}
+  #filmRoom .frStage:not(.hold) .frLt.frCue {animation:frCueIn .23s var(--ez) both}
+  #filmRoom .frStage:not(.hold) .frCue .wd {animation:none}
+  #filmRoom .frStage:not(.hold) .frCue::before {animation:none}
+  @keyframes frCueIn {from{opacity:0;transform:translate3d(0,3px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+  @media(prefers-reduced-motion:reduce){#filmRoom .frStage:not(.hold) .frLt.frCue{animation:none}}
+
+  #filmRoom .frStage:not(.hold) .frLabel::before,#filmRoom .frStage:not(.hold) .frCue::before {display:none}
+  #filmRoom .frStage:not(.hold) .frLabel,#filmRoom .frStage:not(.hold) .frCue {box-shadow:inset 0 0 0 1px #bfc2cd99}
+  #filmRoom .frIntro>* {animation:none}
+  #filmRoom .frIntro {animation:frSideIn .32s var(--ez) both}
+  @keyframes frSideIn {from{opacity:0;transform:translate3d(9px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+  @media(prefers-reduced-motion:reduce){#filmRoom .frIntro{animation:none}}
   /* Slow devices: same look, none of the costly effects */
   .frLite #filmRoom *,.frLite #filmRoom *::before,.frLite #filmRoom *::after{animation:none!important;backdrop-filter:none!important;filter:none!important;mix-blend-mode:normal!important;box-shadow:none!important}
   .frLite #filmRoom .frGlass::after,.frLite #filmRoom .frChip::after{display:none}
@@ -1556,6 +1575,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   @media(prefers-reduced-motion:reduce){#filmRoom *,#filmRoom *::before{animation:none!important;transition:none!important}}
   #filmChip{position:absolute;left:50%;top:58px;transform:translateX(-50%);z-index:6;padding:7px 14px;border-radius:999px;background:rgba(12,18,16,.74);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.16);color:#eef3f0;font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.2px;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 </style>
+<link rel="preconnect" href="https://playiq-film.vercel.app" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Graduate&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script type="importmap">
@@ -4096,7 +4117,8 @@ const LITE_KEY='playiq.film.lite';
 let frLite=(()=>{
   try{const s=JSON.parse(localStorage.getItem(LITE_KEY));if(s&&Date.now()-s.at<21*864e5)return true;}catch{}
   const cores=navigator.hardwareConcurrency||8,mem=navigator.deviceMemory||8;
-  return cores<=2||/\bCrOS\b/.test(navigator.userAgent)&&(cores<=4||mem<=4);
+  const net=navigator.connection;
+  return net?.saveData||/^(slow-)?2g$/.test(net?.effectiveType)||cores<=2||/\bCrOS\b/.test(navigator.userAgent)&&(cores<=4||mem<=4);
 })();
 document.documentElement.classList.toggle('frLite',frLite);
 const frSrc=(id,full)=>FILM_BASE+(frLite&&!full?'film/light/'+id+'.mp4':'film/clips/'+id+'.mp4?v=60');
@@ -4709,6 +4731,15 @@ async function openFilm(id,series=-1,options={}) {
     const a=frFocused(frData.get(c.id),fr.focus??fr.player);
     fr.ann=a;fr.freeze=a?.marks.find(m=>m.type==='freeze');
     frInfo();
+    // Calculate tracking paths before the first live overlay needs them.
+    for(const ring of a?.marks||[])if(ring.type==='ring'&&a.boxes)frBodies(a,ring);
+    const dpr=Math.min(frLite?1:1.5,devicePixelRatio||1);
+    if(view.W&&view.H){
+      view.cv.width=Math.round(view.W*dpr);view.cv.height=Math.round(view.H*dpr);
+      view.g=view.cv.getContext('2d',{willReadFrequently:true});
+      view.g.fillStyle='rgba(255,255,255,.01)';view.g.fillRect(0,0,1,1);
+      view.g.clearRect(0,0,1,1);
+    }
 
     const tick=()=>{
       if(!active()||!fr.freeze||!v.duration)return;
@@ -4724,7 +4755,16 @@ async function openFilm(id,series=-1,options={}) {
         frControls();
       };
       if(v.readyState)jump();else v.addEventListener('loadedmetadata',jump,{once:true});
-    }else if(!profileHome)frResume();
+    }else if(!profileHome){
+      // Let the first frame paint while the room appears. A new pick cancels this start.
+      if(fresh && !old && v.requestVideoFrameCallback){
+        let pending=true;
+        const start=()=>{if(!pending)return;pending=false;if(active()&&v.paused&&!fr.hold&&!fr.answer&&v.isConnected)frResume();};
+        v.addEventListener('play',()=>{pending=false},{once:true});
+        v.requestVideoFrameCallback(()=>requestAnimationFrame(()=>requestAnimationFrame(start)));
+        setTimeout(start,420);
+      }else frResume();
+    }
   }
   $('#frX').onclick=closeFilm;
   $('.frDock').onclick=frLearningButton;
@@ -4797,8 +4837,13 @@ function frLayout(a,r,t,W,H,cam,decision,cover=false,prior=null){
   const obstacles=frObstacles(a,t).map(([x,y,X,Y])=>[...project([x,y]),...project([X,Y])]);
   const result={},gap=decision?Math.max(4,W/200):Math.max(3,W/250);
   if(!decision&&fr.view?.card?.isConnected){
-    const el=fr.view.card;
-    obstacles.push([el.offsetLeft,el.offsetTop,el.offsetLeft+el.offsetWidth,el.offsetTop+el.offsetHeight]);
+    const v=fr.view,el=v.card;
+    if(v.cardBoxKey!==fr.caption||v.cardW!==W||v.cardH!==H||!v.cardBox){
+      const l=el.offsetLeft,u=el.offsetTop;
+      v.cardBox=[l,u,l+el.offsetWidth,u+el.offsetHeight];
+      v.cardBoxKey=fr.caption;v.cardW=W;v.cardH=H;
+    }
+    obstacles.push(v.cardBox);
   }
   const block=(pt,w,h)=>obstacles.push([pt[0]-w,pt[1]-h,pt[0]+w,pt[1]+h]);
   // Reserve the tracked body even if the detector merges two crossing players.
@@ -4885,7 +4930,7 @@ function frLayout(a,r,t,W,H,cam,decision,cover=false,prior=null){
   }
   return result;
 }
-const frMeasure=document.createElement('canvas').getContext('2d');
+const frMeasure=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
 // Work in the detector's 480 x 270 space. Build once per ring, so seeks,
 // reverse scrubs and both cameras sample the same track without playback lag.
 const frBodyCache=new WeakMap();
@@ -5022,8 +5067,8 @@ function frTeach(g,a,r,t,W,H,cam,decision,now){
   const marks=!fresh&&decision&&v.layout?v.layout:
     frLayout(a,tracked,time,W,H,cam,decision,fr.focus==='cover',!fresh&&!decision?v.layout:null);
   v.layout=marks;
-  v.tag.hidden=!marks.name;
-  for(const [key,el] of Object.entries(v.parts))el.hidden=!marks[key];
+  if(v.tag.hidden===!!marks.name)v.tag.hidden=!marks.name;
+  for(const [key,el] of Object.entries(v.parts))if(el.hidden===!!marks[key])el.hidden=!marks[key];
   const pt=([x,y])=>[W*(cam.x+x*cam.z/480),H*(cam.y+y*cam.z/270)];
   const foot=frTrack(tracked.keys,time),center=pt([foot.x*480,foot.y*270]);
   const [x,y]=center;
@@ -5086,8 +5131,11 @@ function frTeach(g,a,r,t,W,H,cam,decision,now){
         {duration:400,easing:'cubic-bezier(.16,1,.3,1)'});
     }
     el._left=l;el._top=b;
-    el.hidden=false;
-    Object.assign(el.style,{left:l+'px',top:b+'px',width:R-l+'px',height:B-b+'px',fontSize:size+'px',opacity});
+    if(el.hidden)el.hidden=false;
+    const dim=[(R-l).toFixed(2),(B-b).toFixed(2),size].join('/');
+    if(el._dim!==dim){el._dim=dim;Object.assign(el.style,{left:'0',top:'0',width:(R-l)+'px',height:(B-b)+'px',fontSize:size+'px'});}
+    el.style.translate=l.toFixed(2)+'px '+b.toFixed(2)+'px';
+    el.style.opacity=opacity;
     const dx=frClamp(ax,l,R)-ax,dy=frClamp(ay,b,B)-ay;
     const f=key==='line'||key==='actual'?0:Math.min(1,1/Math.hypot(dx/rx,dy/ry));
     g.save();g.globalAlpha*=key==='now'?.45:.7;g.lineWidth=Math.max(.7,W/1200);
@@ -5148,21 +5196,25 @@ function frCaption(note,t,W,now){
     card.innerHTML=(label?'<small>'+label+'</small>':'')+
       '<b>'+text.split(' ').map((w,i)=>'<span class="wd" style="--i:'+Math.min(i,6)+'">'+escapeHtml(w)+'</span>').join(' ')+'</b>'+
       (fr.waiting?'<button id="frShow" class="frBtn frPrimary">Show answer</button>':big?'<span>'+escapeHtml(a.fix)+'</span>':'');
-    fr.view.card=card;
+    fr.view.card=card;fr.view.cardBox=null;
   }
-  if(text)fr.view.card.style.fontSize=Math.max(big?12:11.5,W/1280*(big?22:20))+'px';
+  if(text){
+    const fs=Math.max(big?12:11.5,W/1280*(big?22:20))+'px';
+    if(fr.view.card.style.fontSize!==fs)fr.view.card.style.fontSize=fs;
+  }
 }
 function frDraw(now){
   fr.raf=requestAnimationFrame(frDraw);
   wtTick(now);
   const {v,cv,stage,tag,rail,timer}=fr.view;
   frHealth(v,now);
-  const dpr=Math.min(frLite?1:2,devicePixelRatio||1),{W,H}=fr.view;
+  const dpr=Math.min(frLite?1:1.5,devicePixelRatio||1),{W,H}=fr.view;
   if(!W||!H||v.seeking||v.readyState<2||$('#frUpdate'))return;
   if(frLite&&!v.paused&&now-(fr.drawn||0)<30)return;
   fr.drawn=now;
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
-  const g=fr.view.g||=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const g=fr.view.g||=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  if(fr.view.ink){g.clearRect(0,0,W,H);fr.view.ink=false;}
   let t=v.currentTime||0;
   const D=v.duration||0,f=fr.freeze;
   if(D&&now-(fr.railed||0)>90){fr.railed=now;rail.value=Math.round(t/D*1000);}
@@ -5171,7 +5223,7 @@ function frDraw(now){
   if(!f)return;
   if(frPair){
     const r=fr.ann.marks.find(m=>m.type==='ring'&&t>=m.keys[0].t&&t<=m.keys.at(-1).t);
-    if(r)frBodyWash(g,fr.ann,r,t,W,H,{x:0,y:0,z:1},frRingAlpha(r,t));
+    if(r){fr.view.ink=true;frBodyWash(g,fr.ann,r,t,W,H,{x:0,y:0,z:1},frRingAlpha(r,t));}
     return;
   }
   if(fr.answer){frAnswerTime(now,t);if(!fr.answer)return;}
@@ -5200,13 +5252,14 @@ function frDraw(now){
   const marks=ans?.slow?(scene.steps[Math.min(ans.step,scene.steps.length-1)]?.marks||[]):(fr.notes||ans?scene.marks:[]);
   const note=marks.find(m=>m.type==='note'&&t>=m.t0&&t<m.t1);
   const decision=!ans&&fr.notes&&!fr.waiting&&!!fr.ann.teach&&(!!fr.hold||Math.abs(t-f.t)<.035);
-  if(!decision)for(const el of Object.values(fr.view.parts))if(!el.hidden)el.hidden=true;
+  if(!decision&&fr.view.decided)for(const el of Object.values(fr.view.parts))if(!el.hidden)el.hidden=true;
+  fr.view.decided=decision;
   if(decision){stage.querySelector('.frLt')?.remove();fr.caption=null;}
   else frCaption(note,t,W,now);
   const r=marks.find(m=>m.type==='ring'&&t>=m.keys[0].t&&t<=m.keys.at(-1).t);
-  if(r&&!fr.waiting)frTeach(g,fr.ann,r,t,W,H,cam,decision,now);
+  if(r&&!fr.waiting){fr.view.ink=true;frTeach(g,fr.ann,r,t,W,H,cam,decision,now);}
   else {if(!tag.hidden)tag.hidden=true;fr.view.layout=null;fr.view.reveal=0;}
-  if(!decision)for(const m of marks)if(['zone','spot','arrow','path','line'].includes(m.type))frInk(g,m,t,W,H,cam);
+  if(!decision)for(const m of marks)if(['zone','spot','arrow','path','line'].includes(m.type)){fr.view.ink=true;frInk(g,m,t,W,H,cam);}
 }
 addEventListener('keydown',e=>{
   if(frPair&&e.key===' '&&e.target.closest?.('button'))return;
@@ -6612,7 +6665,7 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Auto-update: version.txt holds the newest build. A page left open on an older one reloads itself – at once if nobody is in
 // the middle of something, otherwise as soon as they finish (or come back to the tab).
-const BUILD = '2026-12-15f';
+const BUILD = '2026-12-15g';
 { let newer = false;
   const busyNow = () => !!game || mode === 'run' || mode === 'countdown' || ai.busy || ai.live || (ed && uiMode === 'coach' && coachTab === 'draw') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || !!document.querySelector('.modal.show,.modal[open]');
   const go = () => { if (!newer || busyNow()) return; try { sessionStorage.setItem('piq_updated', '1'); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
