@@ -1574,6 +1574,146 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   @media(prefers-reduced-motion:reduce){#filmRoom *,#filmRoom *::before{animation:none!important;transition:none!important}}
   #filmChip{position:absolute;left:50%;top:58px;transform:translateX(-50%);z-index:6;padding:7px 14px;border-radius:999px;background:rgba(12,18,16,.74);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.16);color:#eef3f0;font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.2px;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+
+  /* Guided film review */
+  #filmRoom .lsHub{--stroke:#ffffff15;width:min(1190px,100%);max-height:100%;display:flex;flex-direction:column;min-height:0;background:#101114;border:1px solid var(--stroke);border-radius:22px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;text-align:left}
+  .lsHead,.lsHeading,.lsTopics,.lsPatterns,.lsPlayback,.lsSection,.lsTools,.lsFoot,.lsIntroBar,.lsSteps,.lsGames,.lsFinish>div,.lsWatch{display:flex;align-items:center;gap:8px}
+  .lsHead,.lsHeading,.lsSection,.lsIntroBar,.lsSteps,.lsWatch{justify-content:space-between}
+  .lsHead{padding:12px 20px;background:#15171a;border-bottom:1px solid var(--stroke)}
+  #lsPlayer{font:600 14px frGeist,system-ui,sans-serif;border-radius:10px;background:#202328;color:#f3f4f6;border:1px solid #ffffff20;padding:8px 12px;max-width:45%;text-overflow:ellipsis}
+  .lsGames{margin-left:auto;margin-right:10px;background:#0b0c0e;padding:3px;border-radius:99px;gap:1px}
+  .lsColumns{display:grid;grid-template-columns:minmax(325px,36%) minmax(0,1fr);min-height:0;flex:1}
+  .lsSide,.lsDetail{padding:21px;overflow:auto;min-width:0;scrollbar-width:thin;scrollbar-color:#42454a transparent}
+  .lsSide{border-right:1px solid var(--stroke);background:linear-gradient(148deg,#191b20,#111215 60%)}
+  .lsDetail{align-self:stretch;background:#0c0d0f}
+  .lsKicker,.lsPatterns small,.lsTopic em{font-size:10.5px;font-weight:650;letter-spacing:.105em;text-transform:uppercase;color:#aabdd3}
+  .lsHub h2,.lsHub h3,.lsQueueHead h3,#filmRoom .lsTitle h2,#filmRoom .lsFinish h2{margin:4px 0;font-weight:650;line-height:1.08;letter-spacing:-.036em;color:#fafafa;font-family:frGeist,system-ui,sans-serif}
+  .lsHub h2,.lsHub h3{font-size:clamp(23px,2.2vw,32px)}
+  .lsHeading h2 span{color:#9da4af;font-size:.72em;letter-spacing:-.02em}
+  .lsHub p,.lsQueueHead p{font-size:14px;line-height:1.45;color:#b7bec9;margin:6px 0 15px}
+  .lsHub strong{color:#eef1f6;font-weight:550}
+  #filmRoom .lsSolid,#filmRoom .lsSolid:hover{background:linear-gradient(#fff,#ced6e1);color:#0d1219;font-weight:680;border-radius:12px;min-height:40px;padding:0 16px;white-space:nowrap}
+  #filmRoom .lsHub button[aria-pressed=true],#filmRoom .lsRows .lsRow[aria-current=true],#filmRoom #lsOne:not(.lsSolid){color:white;background:#ffffff14}
+  #filmRoom .lsTools{margin:14px 0;justify-content:space-between;gap:1px;border-block:1px solid var(--stroke);padding:5px 0}
+  #filmRoom .lsTools button,#filmRoom .lsFoot button,#filmRoom .lsSection button{font-weight:550;padding:0 6px;color:#c5cbd4;font-size:12px}
+  #filmRoom .lsTopics{align-items:stretch;flex-direction:column;gap:7px}
+  #filmRoom .lsTopics button,#filmRoom .lsPatterns button{display:flex;justify-content:space-between;align-items:stretch;gap:4px;border-radius:13px;border:1px solid var(--stroke);background:#ffffff04;color:#fafafa;text-align:left;padding:12px 14px;line-height:1.35;min-height:0;white-space:normal}
+  #filmRoom .lsTopics button{flex-direction:column}
+  #filmRoom .lsTopics button span{display:flex;align-items:center;justify-content:space-between}
+  .lsTopics b,.lsSection b,.lsPatterns b{font-size:14px;font-weight:580}
+  .lsTopics small,.lsTip,.lsHub em,.lsRow small{font:480 12px/1.45 frGeist,system-ui,sans-serif;color:#b8bec8}
+  .lsHub em{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .lsSection{margin:12px 0 5px}
+  .lsPatterns{flex-direction:column;align-items:stretch}
+  #filmRoom .lsPatterns button{align-items:center}
+  .lsPatterns small{display:block;margin-bottom:2px;font-size:9px}
+  #filmRoom .lsPatterns button[aria-pressed=true],#filmRoom .lsTopics button[aria-pressed=true]{background:linear-gradient(110deg,#304053,#20262e);border-color:#acbfda70}
+  #filmRoom .lsPatterns button:hover,#filmRoom .lsTopics button:hover,#filmRoom .lsRow:hover{background-color:#ffffff12}
+  #filmRoom .lsHub button:disabled,#filmRoom button.frStep:disabled{opacity:.45;cursor:default}
+  .lsFoot{margin-top:9px;flex-wrap:wrap;gap:0 5px}
+  .lsScreen{position:relative;margin:auto;background:#060708;overflow:hidden;border-radius:13px;width:min(100%,max(340px,calc((100dvh - 350px)*var(--ratio))));aspect-ratio:var(--ratio)}
+  .lsScreen video{display:block;width:100%;height:100%;object-fit:contain}
+  .lsCells{position:absolute;inset:0;display:grid}
+  #filmRoom .lsCells button{display:block;width:100%;height:100%;min-height:0;border-radius:2px;padding:0}
+  #filmRoom .lsCells button:hover{box-shadow:inset 0 0 0 2px #d0dfef;cursor:zoom-in}
+  .lsSyncError{position:absolute;inset:0;display:grid;place-items:center;background:#17191d}
+  .lsPlayback{margin-top:10px;gap:12px}
+  .lsPlayback input{min-width:36px;flex:1;accent-color:#d5dce4;height:35px;cursor:pointer}
+  #filmRoom .lsExpand{color:#e6eaf1;border:1px solid #ffffff21;white-space:nowrap;flex-shrink:0}
+  .lsSteps{margin:8px 0}
+  .lsTip{font-size:11.5px}
+  .lsWatch{display:grid;grid-template-columns:1fr auto;margin-bottom:15px}
+  .lsWatch .lsSolid{grid-column:2;grid-row:1/3}
+  .lsRows{display:grid;gap:4px}
+  #filmRoom .lsRows .lsRow{display:grid;grid-template-columns:23px 1fr auto;text-align:left;padding:12px;border-radius:11px;white-space:normal;border:1px solid #ffffff0d;gap:8px;color:#acb4c1;font-variant-numeric:tabular-nums}
+  .lsRow b,.lsRow small{display:block}
+  .lsRow b{color:#eff0f4;font-size:13px;line-height:1.28;font-weight:550}
+  .lsRow small{font-size:11px;margin-top:4px}
+  .lsRow i{font-style:normal;font-size:11px}
+  .lsQueueHead{margin:8px 6px 16px}
+  .lsQueueHead h3{font-size:23px}
+  #filmRoom .lsQueueHead button{width:100%;min-height:34px;margin-top:5px}
+  #filmRoom .lsGuided #frNext{width:auto;padding:0 12px;font-size:13px;background:#ffffff12;color:white}
+  .lsGuideTop b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:8px}
+  .lsTitle,.lsFinish{position:absolute;z-index:40;inset:0;background:radial-gradient(ellipse at 20% 110%,#283545 0,transparent 60%),linear-gradient(130deg,#181b20,#0b0d0f 88%);display:flex;flex-direction:column;align-items:start;justify-content:center;padding:6.5%;text-align:left}
+  #filmRoom .lsTitle h2,#filmRoom .lsFinish h2{font-size:clamp(21px,5.2cqw,58px);margin:1.6cqw 0}
+  .lsTitle p,.lsFinish p{font-size:clamp(13px,2.4cqw,27px);letter-spacing:-.015em;line-height:1.35;margin:0 0 2.5cqw;color:#d0d7e0;max-width:44em}
+  .lsTitle .lsKicker,.lsFinish .lsKicker,.lsIntroBar b{font-size:clamp(9px,1.6cqw,18px)}
+  .lsIntroBar{width:100%;color:#b2bece}
+  #filmRoom #lsNow{background:#ffffff13;color:white;padding:0 16px;font-size:clamp(11px,1.6cqw,18px)}
+  .lsTitle i{position:absolute;bottom:0;left:0;height:3px;right:0;background:#cedff6;transform-origin:left;animation:lsClock var(--time) linear both}
+  @keyframes lsClock{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @media(prefers-reduced-motion:reduce){.lsTitle i{display:none}}
+  @media(max-width:1060px){#filmRoom .lsExpand span{display:none}.lsSide,.lsDetail{padding:15px}.lsColumns{grid-template-columns:315px minmax(0,1fr)}}
+  @media(max-width:780px){
+    #filmRoom .lsHub{border-radius:16px;display:block;height:100%}
+    .lsColumns{display:block}
+    .lsSide,.lsDetail{overflow:visible;padding:13px;border:0}
+    .lsHead{position:sticky;top:0;z-index:4;padding:8px 12px;display:grid;grid-template-columns:1fr auto;gap:6px}
+    #lsPlayer{max-width:100%;width:100%}
+    .lsGames{width:100%;margin:0;grid-column:1/-1;grid-row:2}
+    #filmRoom .lsGames button{min-height:32px;flex:1}
+    .lsHead #frX{grid-row:1;grid-column:2}
+    #filmRoom .lsTools{margin:9px 0;padding:1px 0}
+    #filmRoom .lsTopics{flex-direction:row;align-items:stretch}
+    #filmRoom .lsTopics button{flex:1 1 0;min-width:0;padding:10px;justify-content:start}
+    .lsTopics b,.lsSection b,.lsPatterns b{font-size:13px}
+    .lsTopics small{font-size:11.5px}
+    #filmRoom .lsPatterns{display:flex;flex-direction:row;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}
+    #filmRoom .lsPatterns button{min-width:min(100%,220px);padding:9px 11px;scroll-snap-align:start}
+    .lsPatterns button:only-child{width:100%}
+    .lsSection,.lsFoot{margin-top:6px}
+    .lsDetail h3{font-size:21px}
+    .lsHub p{font-size:13px;margin-bottom:10px}
+    .lsPlayback{gap:3px}.lsPlayback input{width:20%}
+    #filmRoom .lsPlayback .lsSolid{padding:0 11px}
+    .lsScreen{width:100%}
+    #filmRoom .lsExpand{width:38px;padding:0}
+    .lsIntroBar{gap:3px}
+    #filmRoom #lsNow{min-height:33px;padding:0 10px}
+    .lsTitle,.lsFinish{padding:5%}
+    .lsGuideTop b{flex:1}
+    .lsGuideTop .frChip{font-size:11px}
+    #filmRoom .lsTitle h2,#filmRoom .lsFinish h2{font-size:clamp(18px,5.3cqw,36px)}
+    .lsTitle .lsKicker,.lsFinish .lsKicker{font-size:clamp(8px,2.35cqw,12px);letter-spacing:.06em}
+  }
+  /* Keep the film room itself in fullscreen between clips. */
+  #filmRoom.lsFull{padding:0;background:#050506;backdrop-filter:none}
+  #filmRoom.lsFull .frWrap:not(.gmSolo):not(.qzPage){display:block;width:100%;height:100%;max-height:none;border:0}
+  #filmRoom.lsFull .frWrap:not(.gmSolo):not(.qzPage) .frMain{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;width:100%;height:100%;padding:4px 8px;overflow:hidden}
+  #filmRoom.lsFull .frWrap:not(.qzPage):not(.gmSolo) :is(.frList,.frInfo,.gmNow,.frDock,.frChip,.frMore,.gmTabs,.frGames){display:none}
+  #filmRoom.lsFull .frWrap:not(.qzPage):not(.gmSolo) .frStage{flex:none;position:relative;top:auto;order:0;width:min(100%,calc((100dvh - 102px)*16/9));height:auto;border-radius:4px}
+  #filmRoom.lsFull .frWrap.gmPage .frStage{width:min(100%,calc((100dvh - 145px)*16/9))}
+  #filmRoom.lsFull :is(.frTop,.frBar,.gmLine){flex:none;width:100%;max-width:1550px;order:0}
+  #filmRoom.lsFull .frTop{flex-wrap:nowrap}
+  #filmRoom.lsFull .frBar{display:flex;flex-wrap:nowrap;gap:8px;justify-content:center}
+  #filmRoom.lsFull .frBar .frRail{flex:1}
+  #filmRoom.lsFull .lsHub:has(.lsCompare){display:block;background:#050506;width:100%;height:100%;border:0;border-radius:0}
+  #filmRoom.lsFull .lsHub:has(.lsCompare) :is(.lsHead,.lsSide,.lsCompareTitle,.lsTip,.lsCompare>p){display:none}
+  #filmRoom.lsFull .lsHub:has(.lsCompare) :is(.lsColumns,.lsDetail){display:block;padding:0;height:100%;overflow:hidden}
+  #filmRoom.lsFull .lsCompare{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  #filmRoom.lsFull .lsScreen{width:min(100%,calc((100dvh - 105px)*var(--ratio)));margin:0;border-radius:0;flex:none}
+  #filmRoom.lsFull :is(.lsPlayback,.lsSteps){width:min(96%,1150px);margin:0}
+  @media(max-height:510px) and (orientation:landscape){
+    #filmRoom.lsFull .frWrap:not(.qzPage):not(.gmSolo) .frStage{width:min(100%,calc((100dvh - 55px)*16/9))}
+    #filmRoom.lsFull .frWrap.gmPage .frStage{width:min(100%,calc((100dvh - 96px)*16/9))}
+    #filmRoom.lsFull .frWrap:not(.qzPage):not(.gmSolo) .frTop{position:absolute;z-index:10;top:4px;right:6px;width:auto}
+    #filmRoom.lsFull .frTop :is(.frBtn,b){display:none}
+    #filmRoom.lsFull .lsExpand{background:#0a0a0ae0}
+    #filmRoom.lsFull .lsSteps{display:none}
+    #filmRoom.lsFull .lsScreen{width:min(100%,calc((100dvh - 54px)*var(--ratio)))}
+  }
+
+
+  #syncSlow{color:#e3e8f1;border:1px solid #ffffff26;background:#191b20;font:600 13px frGeist,system-ui,sans-serif;padding:8px 7px;border-radius:10px;min-height:36px}
+  .lsHub h2,.lsTitle h2,.lsFinish h2{text-transform:none}
+  @media(max-width:680px){
+    #filmRoom .lsGuideTop .frChip{display:none}
+    #filmRoom .lsGuideTop b{font-size:13px}
+    #filmRoom .lsGuideTop{flex-wrap:nowrap}
+    #syncSlow{padding:6px 3px}
+  }
+
 </style>
 <link rel="preconnect" href="https://playiq-film.vercel.app" crossorigin>
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
@@ -4191,9 +4331,277 @@ function frMatches(c,filter) {
   return filter==='All'||(filter==='Our best'?c.good:
     filter==='Patterns'?['corner','two'].includes(c.grp):!c.good&&!['corner','two'].includes(c.grp));
 }
+
+// Guided review. A clip can be a good read and a mistake for different players.
+const lessonGroups = [{"key":"late","player":null,"kind":"fix","title":"Late to the shooter","why":"The corner opens while we watch the ball.","cue":"Move as the pass leaves, then slow down with a hand up.","ids":["f07","f09","f15","f01","f02","d13","d05","d06","d07"]},{"key":"trap","player":null,"kind":"fix","title":"Dribbling into two","why":"The second defender closes the gap before the next bounce.","cue":"Look up for the outlet or back out before the gap closes.","ids":["f20","d08","d09","d10"]},{"key":"screen","player":null,"kind":"good","title":"Using the high screen","why":"Waiting for the screen opens a shot or a pass to the roller.","cue":"Turn tight once the screen is set. Read the second defender.","ids":["f12","f16","d01"]},{"key":"run","player":null,"kind":"good","title":"Beating the help","why":"The next runner has space before the defense turns.","cue":"Look ahead early and keep the outside lane wide.","ids":["f08","d03","d04"]},{"key":"hand","player":null,"kind":"good","title":"Hands on the ball","why":"A defender stays in position and disrupts the next touch.","cue":"Stay square, then reach when the ball crosses in front.","ids":["f11","f21"]},{"key":"handle","player":2,"kind":"fix","title":"Crossing in traffic","why":"The defender can reach your next bounce when you switch hands.","cue":"Back out or pass before the defender crowds the ball.","ids":["f19","d10"]},{"key":"space","player":2,"kind":"good","title":"Clearing the lane","why":"Your cut or trail takes you out of the driving lane.","cue":"Keep moving away from the ball to leave a path inside.","ids":["f08","f12"]},{"key":"loose","player":2,"kind":"good","title":"Backing up the tip","why":"You move toward the loose ball while a teammate contests it.","cue":"Step toward the deflection and be ready for the next touch.","ids":["f11","f22"]},{"key":"double","player":10,"kind":"fix","title":"Dribbling into two","why":"You take another bounce while two defenders close in.","cue":"Find the open teammate as the second defender commits.","ids":["d08","d09"]},{"key":"pass","player":10,"kind":"good","title":"Drawing the help","why":"Two defenders turn to you. Your teammate is free.","cue":"Read the second defender and deliver the pass early.","ids":["d01","d02","d04"]},{"key":"recover","player":11,"kind":"fix","title":"Late to the shooter","why":"You are still inside as the pass travels out.","cue":"Take one help step, then recover as the ball leaves.","ids":["f07","f09","d07"]},{"key":"arc","player":11,"kind":"good","title":"Finding space outside","why":"You give the driver a target away from help.","cue":"Stay wide as the defense turns. Get your feet ready.","ids":["f05","d02"]},{"key":"escape","player":23,"kind":"good","title":"Giving the guard an outlet","why":"You show in space when the ball handler draws pressure.","cue":"Face the ball and show both hands before the trap closes.","ids":["d08","d09","d10"]},{"key":"corner","player":33,"kind":"change","title":"Two reads at the corner","why":"Compare the late start with the high hand on arrival.","cue":"Move while the pass is in the air. Arrive under control.","ids":["d13","d14"]}];
+const lessonState = { page:null, run:null, intro:0, speed:1 };
+const lessonNames = { all:'All clips', good:'What went well', fix:'What to fix', three:'Three key plays' };
+const lessonClock = c => c.t.split(':').reduce((a,s)=>60*a+Number(s),0);
+const lessonOrder = (a,b) => (a.g==='Danvers')-(b.g==='Danvers') || a.q-b.q || lessonClock(a)-lessonClock(b);
+const lessonAt = c => c.g+' · Q'+c.q+' · '+c.clock;
+const lessonLabel = g => g.kind==='good'?'Strength':g.kind==='fix'?'To fix':'Before & after';
+const lessonGood = (c,n) => frData.get(c.id)?.coaching?.[n]?.good??c.good;
+const lessonName = n => n==null?'Team film':frShort(n)+' · #'+n;
+function lessonRead(c,n) {
+  const a=frData.get(c.id), r=a?.coaching?.[n];
+  const good=lessonGood(c,n);
+  return {good,title:r?.keys?r.line.replace(/[.]$/,''):c.title,point:r?.point||a?.headline||c.title,
+    cue:r?.work||a?.fix||'',watch:r?.keys?r.line:a?.pattern||r?.line||c.title};
+}
+function lessonPage(n,game,topic='patterns',key) {
+  const clips=CLIPS.filter(c=>(game==='Both'||game===c.g)&&(n==null||frData.get(c.id)?.coaching?.[n])).sort(lessonOrder);
+  const sets={all:clips,good:clips.filter(c=>lessonGood(c,n)),fix:clips.filter(c=>!lessonGood(c,n)),three:clips.filter(c=>FR_THREE[game]?.includes(c.id))};
+  const groups=lessonGroups.filter(g=>g.player===n).map(g=>{
+    const list=clips.filter(c=>g.ids.includes(c.id));
+    return {...g,list,file:g.key+(list.length===g.ids.length?'':'-'+game.toLowerCase())};
+  }).filter(g=>g.list.length>1);
+  const group=groups.find(g=>g.key===key)||groups[0];
+  if(topic==='patterns'&&!group||topic!=='patterns'&&!sets[topic]?.length)topic='all';
+  return {n,game,topic,sets,clips,groups,group,list:topic==='patterns'?group.list:sets[topic]};
+}
+function lessonStop(){
+  clearTimeout(lessonState.intro);lessonState.intro=0;
+  const v=$('#syncFilm');
+  if(v){v.pause();v.onerror=null;v.removeAttribute('src');v.load();}
+  lessonState.run=null;
+}
+function lessonRows(list,n,index=-1) {
+  return list.map((c,i)=>{
+    const r=lessonRead(c,n);
+    return `<button class="lsRow" data-lesson-row="${i}" aria-current="${index===i}"><span>${String(i+1).padStart(2,'0')}</span><span><b>${escapeHtml(r.title)}</b><small>${r.good?'Did well':'To fix'} · ${lessonAt(c)}</small></span><i>${index===i?'Playing':'›'}</i></button>`;
+  }).join('');
+}
+const lessonFullButton = () => `<button class="lsExpand" type="button" aria-label="Fullscreen" title="Fullscreen (F)"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 8V2h6M12 2h6v6M18 12v6h-6M8 18H2v-6"/></svg><span>Fullscreen</span></button>`;
+async function lessonHub({who:n,game,topic='patterns',key,run,at=0,compare=false}={}){
+  n=n!==undefined?n:fr.open?fr.player:frViewer();
+  game=game||(fr.open?fr.game:'Both');
+  const el=await frTake(); if(!el)return;
+  Object.assign(fr,{player:n,game,filter:'All',order:null,ask:false,pending:null});
+  const page=lessonState.page=lessonPage(n,game,run||topic,key);
+  const {sets,clips,groups,group,list}=page;
+  topic=page.topic;
+  if(run&&list.length)return lessonBegin(page,at);
+  const personal=n!=null, own=personal&&me?.pick===n, has=clips.length>0;
+  const playerOptions=[null,...frNumbers].map(x=>`<option value="${x??''}" ${x===n?'selected':''}>${escapeHtml(lessonName(x))}</option>`).join('');
+  const choices=['Both',...frOpponents].map(g=>`<button data-lgame="${g}" aria-pressed="${g===game}">${g==='Both'?'Both games':g}</button>`).join('');
+  const topicButton=(id,label,count,line)=>`<button data-topic="${id}" aria-pressed="${topic===id}" ${count?'':'disabled'}><span><b>${label}</b><em>${count}</em></span><small>${escapeHtml(line)}</small></button>`;
+  const takeaway=id=>{
+    const repeat=groups.find(g=>g.kind===id),first=sets[id][0];
+    return repeat?repeat.why:first?(id==='good'?lessonRead(first,n).point:lessonRead(first,n).cue):'No examples in this selection.';
+  };
+  const isGroup=topic==='patterns', heading=isGroup?group.title:lessonNames[topic], g=group;
+  const playerTitle=personal?escapeHtml(frShort(n)):'Team film';
+  const tool=(id,title)=>`<button id="${id}">${title}</button>`;
+  const media=has?isGroup?`<div class="lsCompare">
+    <div class="lsCompareTitle"><span class="lsKicker">${lessonLabel(g)} · ${list.length} clips in sync</span><h3>${escapeHtml(heading)}</h3></div>
+    <p>${escapeHtml(g.why)} <strong>${escapeHtml(g.cue)}</strong></p>
+    <div class="lsScreen"><video id="syncFilm" playsinline muted preload="auto" aria-label="${escapeHtml(heading)}, synchronized comparison"></video>
+    <div class="lsCells" aria-label="Open one clip">${list.map((c,i)=>`<button data-lesson-row="${i}" title="Open ${lessonAt(c)}" aria-label="Open clip ${i+1}, ${lessonAt(c)}"></button>`).join('')}</div>
+    <div class="lsSyncError" hidden>Comparison unavailable. Watch the clips one by one.</div></div>
+    <div class="lsPlayback"><button class="lsSolid" id="syncToggle">▶ ${list.length===2?'Compare both':'Compare all '+list.length}</button><input id="syncSeek" aria-label="Comparison position" type="range" min="0" max="192" step="1" value="0"><select id="syncSlow" aria-label="Comparison speed" title="Playback speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select>${lessonFullButton()}</div>
+    <div class="lsSteps"><button id="lsOne">▶ Watch one by one</button><button id="lsNextGroup">${groups.length>1?'Next pattern ›':'All clips ›'}</button></div>
+    <small class="lsTip">Tap a tile to open that play. ${list.some(x=>x.g==='Fenwick')?'Black vs Fenwick. ':''}${list.some(x=>x.g==='Danvers')?'White vs Danvers.':''}</small></div>`:
+    `<div class="lsWatch"><span class="lsKicker">${list.length} ${list.length===1?'clip':'clips'} · Game order</span><h3>${heading}</h3>
+    <button class="lsSolid" id="lsOne">▶ Play in order</button></div><div class="lsRows">${lessonRows(list,n)}</div>`:
+    `<div class="lsEmpty"><h3>${personal?'No tagged clips here yet':'No clips available'}</h3>
+      <p>${game==='Both'?'Explore the team’s patterns or open the full game.':'Try both games or switch to the team view.'}</p>
+      ${game!=='Both'?'<button data-lgame="Both">Both games</button>':''}<button class="lsSolid" id="lsTeam">Team patterns</button></div>`;
+  el.innerHTML=`<section class="lsHub" aria-label="Film review">
+    <div class="lsHead"><select id="lsPlayer" aria-label="Film profile">${playerOptions}</select>
+    <div class="lsGames" role="group" aria-label="Game">${choices}</div><button class="frX frBtn" id="frX" aria-label="Close film room">×</button></div>
+    <div class="lsColumns"><div class="lsSide"><div class="lsHeading"><div><div class="lsKicker">${own?'My film':personal?'Player film':'Film room'} · ${clips.length} ${clips.length===1?'clip':'clips'}</div>
+    <h2>${playerTitle} ${personal?'<span>#'+n+'</span>':''}</h2></div>
+    ${has?`<button class="lsSolid" id="lsAll">▶ ${own?'Play my film':'Play all'}</button>`:''}</div>
+    <div class="lsTools">${tool('frFull','Full game')}${tool('frAsk','Quiz me')}${tool('frStats','Stats')}${tool('frScout','Scouting')}</div>
+    ${has?`<div class="lsTopics">${topicButton('good','What went well',sets.good.length,takeaway('good'))}${topicButton('fix','What to fix',sets.fix.length,takeaway('fix'))}</div>
+    <div class="lsSection"><b>${personal?'Player comparisons':'Team patterns'}</b><button data-topic="all" aria-pressed="${topic==='all'}">All ${clips.length} clips ›</button></div>
+    <div class="lsPatterns">${groups.map(x=>`<button data-group="${x.key}" aria-pressed="${isGroup&&x===group}"><span><small>${lessonLabel(x)}</small><b>${escapeHtml(x.title)}</b></span><em>${x.list.length} clips</em></button>`).join('')||'<p>There aren’t two tagged examples of the same habit here yet.</p>'}</div>`:''}
+    <div class="lsFoot">${personal&&has?'<button id="lsTeam">Team patterns ›</button>':''}${has?'<button id="lsLibrary">Library &amp; game notes ›</button>':''}
+    ${personal&&gmCount(n)?'<button id="lsMoments">My game moments ›</button>':''}</div></div>
+    <div class="lsDetail" aria-live="polite">${media}</div></div></section>`;
+  const refresh=opt=>lessonHub({who:n,game,topic,key:group?.key,...opt});
+  $('#lsPlayer').onchange=e=>refresh({who:e.target.value===''?null:Number(e.target.value),topic:'patterns'});
+  el.onclick=e=>{
+    if(e.target===el)return closeFilm();
+    const b=e.target.closest('button');if(!b)return;
+    const d=b.dataset;
+    if(b.id==='frX')return closeFilm();
+    if(d.lgame)return refresh({game:d.lgame,topic:topic==='all'&&!has?'patterns':topic});
+    if(d.topic)return refresh({topic:d.topic});
+    if(d.group)return refresh({topic:'patterns',key:d.group,compare:true});
+    if(d.lessonRow!=null)return lessonBegin(page,Number(d.lessonRow));
+    if(b.id==='lsOne')return lessonBegin(page);
+    if(b.id==='lsAll')return lessonBegin(lessonPage(n,game,'all'));
+    if(b.id==='lsTeam')return refresh({who:null,topic:'patterns',key:null});
+    if(b.id==='lsLibrary')return openFilm(clips[0].id,-1,{library:true,who:n,moment:true,browse:true});
+    if(b.id==='lsNextGroup')return groups.length>1?refresh({key:groups[(groups.indexOf(group)+1)%groups.length].key,compare:true}):refresh({topic:'all'});
+    if(b.id==='frAsk')return qzOpen();
+    if(b.id==='lsMoments')return gmOpen((game==='Both'?frOpponents:[game]).find(x=>gm.data[x]?.events.some(ev=>gmHas(ev,n))),{who:n,play:true});
+    if(['frStats','frScout','frFull'].includes(b.id))return gmOpen(game==='Both'?null:game,{who:null,tab:{frScout:'scout',frStats:'stats',frFull:'watch'}[b.id]});
+  };
+  if(!isGroup&&lessonRoom.classList.contains('lsFull'))lessonExit();
+  if(isGroup){
+    const v=$('#syncFilm'),toggle=$('#syncToggle'),slider=$('#syncSeek'),slow=$('#syncSlow');
+    const screen=v.parentElement,grid=$('.lsCells'),cols=list.length>4?3:2;
+    grid.style.gridTemplateColumns='repeat('+cols+',1fr)';grid.style.gridTemplateRows='repeat('+Math.ceil(list.length/cols)+',1fr)';
+    const h=(cols===3?252:360)*Math.ceil(list.length/cols);
+    screen.style.setProperty('--ratio',(cols===3?1344:1280)/(h+100));
+    grid.style.bottom=10000/(h+100)+'%';
+    let touched=compare;
+    const start=()=>v.play().catch(()=>{if(v.isConnected)toggle.textContent='▶ Play comparison';});
+    v.onloadedmetadata=()=>{if(!touched)v.currentTime=3.08;};
+    v.ontimeupdate=()=>slider.value=Math.round(v.currentTime*30);
+    v.onplay=v.onpause=()=>{toggle.textContent=v.paused?'▶ '+(list.length===2?'Compare both':'Compare all '+list.length):'Ⅱ Pause';};
+    v.onerror=()=>{screen.querySelector('.lsSyncError').hidden=false;toggle.disabled=slider.disabled=slow.disabled=true;};
+    toggle.onclick=()=>{if(!touched)v.currentTime=0;touched=true;v.paused?start():v.pause();};
+    slider.oninput=()=>{touched=true;v.currentTime=slider.value/30;};
+    slow.value=String(lessonState.speed);slow.onchange=()=>{lessonState.speed=v.defaultPlaybackRate=v.playbackRate=Number(slow.value);};slow.onchange();
+    v.src=FILM_BASE+'film/compare/'+g.file+'.mp4';v.loop=true;if(compare)start();
+  }
+  const activeGroup=el.querySelector('[data-group][aria-pressed=true]');if(activeGroup)activeGroup.parentElement.scrollLeft=activeGroup.offsetLeft-activeGroup.parentElement.offsetLeft;
+  if(matchMedia('(max-width:780px)').matches&&(compare||topic==='good'||topic==='fix'||topic==='all'&&has&&groups.length)){
+    $('.lsDetail').scrollIntoView({block:'nearest',behavior:frReduced.matches?'instant':'smooth'});
+  }
+  lessonDisplay();
+}
+
+
+
+function lessonBegin(page,index=0) {
+  if(!page.list.length)return;
+  fr.notes=true;
+  lessonState.page=page;
+  const run=lessonState.run={...page,index};
+  lessonPlay(run,index);
+}
+function lessonPlay(run,index){
+  if(lessonState.run!==run||index<0)return;
+  if(index>=run.list.length)return lessonFinish(run);
+  run.index=index;fr.game=run.game;fr.player=run.n;fr.filter='All';fr.ask=false;
+  openFilm(run.list[index].id,-1,{guide:true,who:run.n,focus:run.n,mine:run.n!=null});
+}
+function lessonBack(run=lessonState.page,compare=false){
+  if(!run)return lessonHub();
+  if(!compare&&lessonRoom.classList.contains('lsFull'))lessonExit();
+  return lessonHub({who:run.n,game:run.game,topic:compare?'patterns':run.topic,key:run.group?.key,compare});
+}
+function lessonTitle(run){
+  return run.topic==='patterns'?run.group.title:run.topic==='all'?lessonName(run.n):lessonNames[run.topic];
+}
+function lessonQueue(){
+  const r=lessonState.run,el=$('.frList'),g=r.topic==='patterns'?r.group:null;
+  const here=r.list[r.index],next=r.list[r.index+1];
+  const related=g||r.groups.find(x=>x.list.includes(here));
+  el.innerHTML=`<div class="lsQueueHead"><span class="lsKicker">${r.index+1} of ${r.list.length} · ${r.game==='Both'?'Both games':r.game}</span>
+    <h3>${escapeHtml(lessonTitle(r))}</h3>
+    ${g?'<p>'+escapeHtml(g.cue)+'</p>':''}
+    ${related?`<button id="lsCompare" class="lsSolid">Compare ${related.list.length===2?'both plays':related.list.length+' plays'}</button>`:''}</div>
+    <div class="lsRows">${lessonRows(r.list,r.n,r.index)}</div>
+    <button id="lsBrowse">Browse film ›</button>`;
+  el.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.id==='lsCompare')return lessonBack({...r,group:related},true);
+    if(b.id==='lsBrowse')return lessonBack(r);
+    if(b.dataset.lessonRow!=null)return lessonPlay(r,Number(b.dataset.lessonRow));
+  };
+  $('#frPrev').disabled=!r.index;
+  $('#frNext').textContent=next?'Next ›':'Finish';
+  $('#frNext').ariaLabel=next?'Next clip':'Finish review';
+  $('#frNext').title=next?lessonRead(next,r.n).title:'Finish review';
+  if(r.index&&matchMedia('(min-width:861px)').matches){
+    const row=el.querySelector('[aria-current=true]');
+    el.scrollTop=Math.max(0,row.offsetTop-el.offsetTop-el.clientHeight*.38);
+  }
+  frControls();
+}
+function lessonCancel(){
+  clearTimeout(lessonState.intro);lessonState.intro=0;
+  $('.lsTitle')?.remove();$('.lsFinish')?.remove();
+}
+function lessonIntro(v,stage) {
+  const r=lessonState.run,c=r.list[r.index],info=lessonRead(c,r.n);
+  const group=r.groups.find(x=>x.ids.includes(c.id)),seq=r.topic==='patterns'?r.group:group;
+  const seconds=frReduced.matches?3:Math.min(4,Math.max(2.45,1.6+info.watch.length/44));
+  const tag=seq&&seq.kind!=='change'?' · '+seq.title:'';
+  stage.insertAdjacentHTML('beforeend',`<div class="lsTitle" role="status" style="--time:${seconds}s"><div class="lsKicker">${r.index+1} / ${r.list.length} &nbsp; · &nbsp; ${info.good?'What went well':'What to fix'}${escapeHtml(tag)}</div>
+    <h2>${escapeHtml(info.title)}</h2><p>${escapeHtml(info.watch)}</p>
+    <div class="lsIntroBar"><b>${lessonAt(c)} · ${c.g==='Fenwick'?'Black':'White'} jerseys</b><button id="lsNow">Play now ›</button></div><i></i></div>`);
+  const start=()=>{if(lessonState.run!==r||v!==$('#frV')||!v.isConnected)return;lessonCancel();frResume();};
+  $('#lsNow').onclick=start;
+  lessonState.intro=setTimeout(start,seconds*1000);
+  $('#frPlay').textContent='Play now';
+}
+function lessonFinish(run){
+  lessonCancel();
+  const v=$('#frV');if(!v||run!==lessonState.run)return;
+  v.pause();fr.hold=0;
+  const {group,groups,topic,n,game}=run;
+  const nextGroup=topic==='patterns'?groups[groups.indexOf(group)+1]:null;
+  const topicNext=topic==='good'&&run.sets.fix.length?'fix':topic==='fix'&&run.sets.good.length?'good':null;
+  const next=nextGroup?lessonPage(n,game,'patterns',nextGroup.key):topicNext?lessonPage(n,game,topicNext):null;
+  const cue=topic==='patterns'?group.cue:lessonRead(run.list[run.index],n).cue;
+  $('.frStage').insertAdjacentHTML('beforeend',`<div class="lsFinish"><span class="lsKicker">End of review · ${run.list.length} ${run.list.length===1?'clip':'clips'}</span><h2>${escapeHtml(lessonTitle(run))}</h2>
+    <p>${escapeHtml(cue)}</p><div><button id="lsContinue" class="lsSolid">${next?'Next · '+escapeHtml(lessonTitle(next)):groups.length&&topic!=='patterns'?'Compare patterns':'Back to film'}</button>
+    <button id="lsRepeat">Replay</button></div></div>`);
+  $('#lsContinue').onclick=()=>next?lessonBegin(next):lessonBack(run,groups.length>0&&topic!=='patterns');
+  $('#lsRepeat').onclick=()=>lessonPlay(run,0);
+  $('#frNext').textContent=next?'Next ›':'Done';
+  frControls();
+}
+function lessonStep(d){
+  const r=lessonState.run;
+  if(!r)return;
+  if(d>0&&$('.lsFinish'))return $('#lsContinue').click();
+  lessonPlay(r,r.index+d);
+}
+// Use one stable fullscreen root so titles, canvas annotations and controls survive Next.
+const lessonRoom=$('#filmRoom');
+function lessonNative(){return (document.fullscreenElement||document.webkitFullscreenElement)===lessonRoom;}
+function lessonDisplay(){
+  const wide=lessonRoom.classList.contains('lsFull');
+  lessonRoom.querySelectorAll('.lsExpand').forEach(b=>{
+    const name=wide?'Exit fullscreen':'Fullscreen';
+    b.setAttribute('aria-label',name);b.title=name+' (F)';b.querySelector('span').textContent=name;
+    b.querySelector('path').setAttribute('d',wide?'M8 2v6H2M18 8h-6V2M12 18v-6h6M2 12h6v6':'M2 8V2h6M12 2h6v6M18 12v6h-6M8 18H2v-6');
+  });
+}
+function lessonExit(){
+  lessonRoom.classList.remove('lsFull');
+  if(lessonNative())try{(document.exitFullscreen||document.webkitExitFullscreen)?.call(document)?.catch?.(()=>{});}catch{}
+  lessonDisplay();
+}
+function lessonExpand(){
+  if(lessonRoom.classList.contains('lsFull'))return lessonExit();
+  lessonRoom.classList.add('lsFull');lessonDisplay();
+  // Mobile browsers without element fullscreen keep a viewport-sized player.
+  try{(lessonRoom.requestFullscreen||lessonRoom.webkitRequestFullscreen)?.call(lessonRoom)?.catch?.(()=>{});}catch{}
+}
+for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,()=>{
+  lessonRoom.classList.toggle('lsFull',lessonNative()&&fr.open);
+  if(!fr.open&&lessonNative())lessonExit();else lessonDisplay();
+});
+lessonRoom.addEventListener('click',e=>{
+  if(e.target.closest('.lsExpand')){e.preventDefault();e.stopImmediatePropagation();lessonExpand();}
+},true);
+lessonRoom.addEventListener('dblclick',e=>{
+  if(e.target.closest('.frStage')&&!e.target.closest('button,.lsTitle,.lsFinish,.frLabel')&&!frPair)lessonExpand();
+});
+function lessonKey(e){
+  if(!fr.open||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('textarea,select,input:not([type=range])'))return false;
+  const k=e.key.toLowerCase();
+  if(k==='escape'&&lessonRoom.classList.contains('lsFull'))lessonExit();
+  else if(k==='f'&&$('.lsExpand')&&!e.repeat)lessonExpand();
+  else if(lessonState.run&&(k==='n'||k==='p')&&!e.repeat)lessonStep(k==='n'?1:-1);
+  else if(k===' '&&$('#syncToggle')&&!e.target.closest?.('button,input'))$('#syncToggle').click();
+  else return false;
+  e.preventDefault();e.stopImmediatePropagation();return true;
+}
+
+
 function frReport(c){return frData.get(c.id)?.coaching?.[fr.player];}
 function frGood(c){return frReport(c)?.good??c.good;}
 function frSelection(){
+  if(lessonState.run)return lessonState.run.list;
   const clips=CLIPS.filter(c=>frMatches(c,fr.filter));
   if(fr.player!==null){
     if(fr.order?.n!==fr.player)fr.order={n:fr.player,ids:frOrder(fr.player)};
@@ -4333,6 +4741,7 @@ function frOpenPlay(){
 }
 
 function frList() {
+  if(lessonState.run)return lessonQueue();
   const el=$('.frList'),c=fr.clip,clips=frSelection(),personal=fr.player!==null,coach=me?.role==='coach',n=fr.player;
   const row=x=>`<button data-id="${x.id}" class="frItem${x===c?' on':''}" aria-current="${x===c}">${frMark(x.good?'good':'bad')}${escapeHtml(x.title)}</button>`;
   const all=personal?CLIPS.filter(x=>fr.game==='Both'||x.g===fr.game):clips;
@@ -4354,7 +4763,7 @@ function frList() {
     ${personal?'<button id="frTeamAll">Team film ›</button>':''}${WHATS_NEW.ready?'<button id="frNews">What&#39;s new</button>':''}`;
   el.onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
-    if(b.id==='frMinePlay')return openFilm(clips[0].id,0,{mine:true});
+    if(b.id==='frMinePlay')return lessonHub({who:n,run:'all'});
     if(b.id==='frFull')return gmOpen(fr.game==='Both'?null:fr.game,{who:null});
     if(b.id==='frStats')return gmOpen(fr.game==='Both'?null:fr.game,{tab:'stats'});
     if(b.id==='frScout')return gmOpen(fr.game==='Both'?null:fr.game,{tab:'scout'});
@@ -4377,14 +4786,14 @@ function frList() {
     if(b.id==='frChange'){e.stopPropagation();return me?.pick!=null?whoOpen(()=>{fr.player=me.pick;fr.game='Both';fr.filter='All';openFilm(null,-1,{home:true});}):frChooseViewer($('#filmRoom'));}
     if(b.dataset.filter){
       if(fr.player===null&&fr.filter===b.dataset.filter&&fr.series<0)return;
-      fr.player=null;fr.filter=b.dataset.filter;return openFilm();
+      fr.player=null;fr.filter=b.dataset.filter;return lessonHub({who:null,topic:({All:'all','Our best':'good',Mistakes:'fix',Patterns:'patterns'})[fr.filter]});
     }
     if(b.id==='frNews')return frWhatsNew();
     if(b.classList.contains('frGroup')){
       const expanded=b.getAttribute('aria-expanded')==='true';
       b.setAttribute('aria-expanded',!expanded);b.nextElementSibling.inert=expanded;
     }
-    if(b.id==='frThree'){fr.filter='All';fr.player=null;fr.empty=false;return openFilm(FR_THREE[fr.game][0],0);}
+    if(b.id==='frThree'){fr.filter='All';fr.player=null;fr.empty=false;return lessonHub({who:null,run:'three'});}
   };
   frControls();
 }
@@ -4394,7 +4803,7 @@ function frControls() {
     const b=$('#'+id); if(!b)continue; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);
   }
   const v=$('#frV');
-  $('#frPlay').textContent=fr.waiting?'Answer':fr.hold?'Resume':v.ended?'Replay':v.paused?'Play':'Pause';
+  $('#frPlay').textContent=lessonState.intro?'Play now':fr.waiting?'Answer':fr.hold?'Resume':v.ended?'Replay':v.paused?'Play':'Pause';
   $('.frStage').classList.toggle('ask',!!fr.waiting);
   $('#frInfo').style.visibility=fr.summary||(!fr.answer&&fr.ask&&!fr.done)||fr.waiting?'hidden':'';
   $('#frInfo').classList.toggle('frConceal',fr.waiting||!!(fr.ask&&!fr.done));
@@ -4402,7 +4811,7 @@ function frControls() {
   dock.hidden=!fr.hold||fr.waiting||!fr.ann;
   if(!dock.hidden&&!dock.children.length){dock.innerHTML=frChips();frSyncQuestions();}
   $('#frSlow').disabled=!!fr.answer;$('#frWide').disabled=!!fr.answer?.slow;
-  $('#frSlow').textContent=fr.answer?.slow?'¼×':'½×';
+  $('#frSlow').textContent=fr.answer?.slow?'¼×':fr.rate===1?'½×':fr.rate===.5?'¼×':'1×';$('#frSlow').title='Speed '+fr.rate+'× · Change speed';
 }
 const FR_NOTES='playiq.film.notes';
 let frShared=[],frLoaded;
@@ -4522,9 +4931,9 @@ function frInfo(){
   const sound=(a.audio||[]).map(x=>'<small>From the audio · '+x.t.toFixed(1)+'s · '+escapeHtml(x.heard)+(x.confidence==='likely'?' (likely)':'')+'</small>').join('');
   const result=frResult(fr.clip);
   if(!gm.data[fr.clip.g]){const c=fr.clip;gmLoad(c.g).then(d=>{if(d&&fr.clip===c&&!$('#frEntry')?.contains(document.activeElement))frInfo();});}
-  $('#frInfo').innerHTML=`<div class="ln"><i>What</i><b>${escapeHtml(a.headline)}</b></div>
+  $('#frInfo').innerHTML=`<div class="ln"><i>${frGood(fr.clip)?'Did well':'To fix'}</i><b>${escapeHtml(lessonRead(fr.clip,fr.player).point)}</b></div>
     ${result?`<div class="ln"><i>Result</i><span>${escapeHtml(result)}</span></div>`:''}
-    <div class="ln"><i>Why</i><span>${escapeHtml(a.pattern)}${source}</span></div>
+    <div class="ln"><i>Why</i><span>${escapeHtml(a.personal?(lessonState.run?.groups?.find(x=>x.ids.includes(fr.clip.id))?.why||a.pattern):a.pattern)}${source}</span></div>
     <div class="ln"><i>${frGood(fr.clip)?'Do it again':'Next time'}</i><b>${escapeHtml(a.fix)}</b></div>
     ${frPlayLine(fr.clip)}${sound}${frChips()}<div id="frMine"></div>
     <div class="frLinks"><button id="frAdd">Add a note</button><button id="frExport">Export notes</button><button id="frImport">Import notes</button><input id="frFile" type="file" accept=".json,application/json" hidden></div>
@@ -4545,6 +4954,7 @@ function frReturn(ease=false){
   frSyncQuestions();frControls();
 }
 function frQuestion(i,slow=false){
+  lessonCancel();
   const v=fr.view.v,q=fr.ann?.qa?.[i],prev=fr.answer;
   if(!q||fr.summary||fr.waiting||fr.ask&&!fr.done||!v.duration)return;
   if(prev?.i===i&&(!slow||prev.slow))return frReturn();
@@ -4569,6 +4979,7 @@ function frAnswerTime(now,t){
 }
 
 function frResume() {
+  if(lessonState.intro)lessonCancel();
   const v=$('#frV');
   if(fr.hold)fr.resumed=performance.now();
   fr.waiting=false;fr.hold=0;
@@ -4580,6 +4991,7 @@ function frReveal() {
   frControls();
 }
 function frSeekTo(t,play) {
+  lessonCancel();
   if(fr.answer)frReturn();
   const v=$('#frV');
   if(!v.duration) return;
@@ -4591,6 +5003,7 @@ function frSeekTo(t,play) {
   if(play) frResume(); else frControls();
 }
 function frToggle() {
+  if(lessonState.intro){lessonCancel();return frResume();}
   const v=$('#frV');
   if(fr.answer?.until){fr.answer.until=1;return;}
   if(fr.waiting) return frReveal();
@@ -4621,6 +5034,16 @@ function frWhatsNew(){
 }
 async function openFilm(id,series=-1,options={}) {
   if(!CLIPS.length)return toast("Local film is unavailable.");
+  if(!id&&!options.library)return lessonHub({who:options.who,game:options.who!==undefined?'Both':undefined});
+  if(!options.guide&&options.mine&&id){
+    const n=options.who??(fr.open?fr.player:frViewer());
+    const rows=frOrder(n);
+    return lessonHub({who:n,run:'all',at:Math.max(0,rows.indexOf(id))});
+  }
+  if(!options.guide&&series===0&&!options.mine&&id)return lessonHub({who:null,run:'three'});
+  lessonCancel();
+  if(!options.guide)lessonStop();
+  else $('#syncFilm')?.pause();
   if(gm.on)gmStop();qzStop();
   frEndPair();
   Object.assign(fr,{row:options.row,focus:options.focus,browse:options.browse,mine:options.mine});
@@ -4671,9 +5094,11 @@ async function openFilm(id,series=-1,options={}) {
   Object.assign(fr,{clip:c,series,summary:false,ann:null,freeze:null,hold:0,done:false,waiting:false,caption:null});
   frSave();
   playing=false;try{updatePlayBtn();}catch{}
-  const top=`<div class="frTop"><div class="frGames" role="group" aria-label="Game">${Object.entries(frGames).map(([g,result])=>
+  const top=options.guide?`<div class="frTop lsGuideTop"><button id="lsBack" class="frBtn">‹ Film</button><b>${escapeHtml(lessonTitle(lessonState.run))}</b>
+    <div class="frChip">${escapeHtml(frClipLine(c))}</div>${lessonFullButton()}<button class="frX frBtn" id="frX" aria-label="Close film room">×</button></div>`:
+    `<div class="frTop"><div class="frGames" role="group" aria-label="Game">${Object.entries(frGames).map(([g,result])=>
     `<button data-game="${g}" aria-pressed="${fr.game===g}" class="${fr.game===g?'on':''}">${g}${g==='Both'?'':'<small>'+result+'</small>'}</button>`).join('')}</div>
-    ${c?'<div class="frChip">'+escapeHtml(frClipLine(c))+'</div>':''}<button class="frX frBtn" id="frX" aria-label="Close film room">×</button></div>`;
+    ${c?'<div class="frChip">'+escapeHtml(frClipLine(c))+'</div>':''}${c&&!options.pair?lessonFullButton():''}<button class="frX frBtn" id="frX" aria-label="Close film room">×</button></div>`;
   el.onclick=e=>{
     if(e.target===el)return closeFilm();
     const g=e.target.closest('[data-game]')?.dataset.game;
@@ -4684,7 +5109,7 @@ async function openFilm(id,series=-1,options={}) {
     $('#frX').onclick=closeFilm;frList();return;
   }
   const profileHome=home&&fr.player!==null;
-  el.innerHTML=`<div class="frWrap${profileHome?' frHome':''}"><div class="frMain">${top}
+  el.innerHTML=`<div class="frWrap${options.guide?' lsGuided':''}${profileHome?' frHome':''}"><div class="frMain">${top}
     <div class="frStage"><video id="frV" playsinline muted preload="auto" src="${frSrc(c.id)}"></video>
     <div class="frDim"></div><canvas id="frC"></canvas><span class="frGlass frTag frLabel" hidden></span></div>
     <div class="frDock" hidden></div><div class="frBar"><button class="frStep" id="frPrev" aria-label="Previous clip">‹</button><button class="frBtn frPrimary" id="frPlay">Play</button>
@@ -4713,6 +5138,7 @@ async function openFilm(id,series=-1,options={}) {
   v.onended=()=>{
     if(!active())return;
     if(fr.answer)return frReturn(true);
+    if(options.guide)return lessonStep(1);
     if(fr.mine){
       const list=frSelection(),i=list.indexOf(c)+1,next=list[i]&&{id:list[i].id,i};
       if(next&&frGood(c))return openFilm(next.id,i,{mine:true});
@@ -4747,7 +5173,8 @@ async function openFilm(id,series=-1,options={}) {
       el.hidden=false;el.style.left=`calc(${u*100}% + ${8-16*u}px)`;
     };
     v.onloadedmetadata=tick;tick();
-    if(options.pair)frShowPair(c);
+    if(options.guide)lessonIntro(v,stage);
+    else if(options.pair)frShowPair(c);
     else if(options.moment&&fr.freeze){
       const jump=()=>{
         if(!active())return;
@@ -4767,12 +5194,14 @@ async function openFilm(id,series=-1,options={}) {
     }
   }
   $('#frX').onclick=closeFilm;
+  lessonDisplay();
+  if(options.guide)$('#lsBack').onclick=()=>lessonBack();
   $('.frDock').onclick=frLearningButton;
   stage.onclick=()=>{if(fr.waiting)frReveal();};
   $('#frPlay').onclick=frToggle;
   $('#frReplay').onclick=frReplay;
   $('#frSeek').oninput=e=>frSeekTo(e.target.value/1000*v.duration,!v.paused);
-  $('#frSlow').onclick=()=>{fr.rate=fr.rate<1?1:.5;v.playbackRate=fr.rate;frControls();};
+  $('#frSlow').onclick=()=>{fr.rate=fr.rate===1?.5:fr.rate===.5?.25:1;v.playbackRate=fr.rate;frControls();};
   $('#frWide').onclick=()=>{fr.wide=!fr.wide;fr.startZoom=fr.zoom;fr.zoomAt=performance.now();frControls();};
   $('#frNotes').onclick=()=>{
     if(fr.answer)frReturn();
@@ -4781,13 +5210,15 @@ async function openFilm(id,series=-1,options={}) {
     frControls();
   };
   const step=d=>{
-    const clips=frSelection();
+    if(options.guide)return lessonStep(d);
+    const clips=frSelection().slice().sort(lessonOrder);
     openFilm(clips[(clips.indexOf(c)+d+clips.length)%clips.length].id);
   };
   $('#frPrev').onclick=()=>step(-1);$('#frNext').onclick=()=>step(1);
   fr.raf=requestAnimationFrame(frDraw);
 }
 function closeFilm() {
+  lessonStop();lessonExit();lessonState.page=null;
   wtStop();
   if(gm.on)gmStop();qzStop();
   frEndPair();
@@ -5205,6 +5636,7 @@ function frCaption(note,t,W,now){
 }
 function frDraw(now){
   fr.raf=requestAnimationFrame(frDraw);
+  if(lessonState.intro)return;
   wtTick(now);
   const {v,cv,stage,tag,rail,timer}=fr.view;
   frHealth(v,now);
@@ -5262,9 +5694,11 @@ function frDraw(now){
   if(!decision)for(const m of marks)if(['zone','spot','arrow','path','line'].includes(m.type)){fr.view.ink=true;frInk(g,m,t,W,H,cam);}
 }
 addEventListener('keydown',e=>{
+  if(lessonKey(e))return;
   if(frPair&&e.key===' '&&e.target.closest?.('button'))return;
   if(frPair&&e.key!=='Escape'&&e.key!==' '&&!e.key.startsWith('Arrow'))return;
   if(!$('#whoAre').hidden||$('#frUpdate')||e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.key===' '&&e.target.closest?.('button'))return;
   if(!fr.clip){if(e.key==='Escape'&&document.body.classList.contains('fr-open')){e.stopImmediatePropagation();closeFilm();}return;}
   if(e.target.closest?.('.frCompare, .frGames, .frList button, #frToPlay')&&[' ','Enter'].includes(e.key))return;
   if(e.target.closest?.('#frEntry')){if(e.key==='Escape')$('#frAdd').click();return;}
@@ -6665,7 +7099,7 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Auto-update: version.txt holds the newest build. A page left open on an older one reloads itself – at once if nobody is in
 // the middle of something, otherwise as soon as they finish (or come back to the tab).
-const BUILD = '2026-12-15g';
+const BUILD = '2026-12-15h';
 { let newer = false;
   const busyNow = () => !!game || mode === 'run' || mode === 'countdown' || ai.busy || ai.live || (ed && uiMode === 'coach' && coachTab === 'draw') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || !!document.querySelector('.modal.show,.modal[open]');
   const go = () => { if (!newer || busyNow()) return; try { sessionStorage.setItem('piq_updated', '1'); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
@@ -8415,9 +8849,7 @@ function frSaw(n, id) {
 }
 // New clips first, then what to clean up, then what keeps coming back in both games.
 function frOrder(n) {
-  const seen = frSeen(n), repeat = new Set(frPatterns.filter(p => p.kind !== 'good').flatMap(p => frOpponents.flatMap(g => p[g.toLowerCase()]?.clips || [])));
-  const rank = c => (seen[c.id] ? 0 : 8) + (frData.get(c.id)?.coaching?.[n]?.good ?? c.good ? 0 : 4) + (repeat.has(c.id) ? 2 : 0);
-  return CLIPS.filter(c => frData.get(c.id)?.players?.includes(n)).sort((a, b) => rank(b) - rank(a)).map(c => c.id);
+  return CLIPS.filter(c=>frData.get(c.id)?.coaching?.[n]).sort(lessonOrder).map(c=>c.id);
 }
 function frMine(n) { const ids = frOrder(n), seen = frSeen(n); return { ids, fresh: ids.filter(id => !seen[id]).length }; }
 function frBadge() { const b = $('#filmNav .fNew'); if (b) { const n = me?.pick != null && frData.size ? frMine(me.pick).fresh : 0; b.textContent = n || ''; } }
@@ -8432,15 +8864,15 @@ function frCard() {
   let h;
   if (me.role === 'coach') h = `<div class="fcHead"><b>Team film</b><small>${escapeHtml(me.name)}</small></div><p class="one">Tap a player to see their film.</p>
     <div class="fcTeam">${frNumbers.map(x => `<button data-n="${x}"><b>${x}</b><span>${escapeHtml(frShort(x))}</span></button>`).join('')}</div>
-    <div class="fcGo">${go('full', 'Full game', 1)}${go('scout', 'Scouting')}${go('time', 'Film time')}</div>`;
-  else if (n == null) h = `<div class="fcHead"><b>Team film</b><small>${CLIPS.length} clips</small></div><p class="one">Start with the three clips that matter most.</p><div class="fcGo">${go('three', '▶ Play 3 things', 1)}${go('full', 'Full game')}</div>`;
+    <div class="fcGo">${go('patterns','Patterns',1)}${go('full','Full game')}${go('scout','Scouting')}${go('time', 'Film time')}</div>`;
+  else if (n == null) h = `<div class="fcHead"><b>Team film</b><small>${CLIPS.length} clips</small></div><p class="one">Start with the three clips that matter most.</p><div class="fcGo">${go('three', '▶ Play 3 things', 1)}${go('patterns','Patterns')}${go('full', 'Full game')}</div>`;
   else if (!frData.size) h = `<div class="fcHead"><b>Your film</b></div><div class="fcGo">${go('page', 'Open my film', 1)}</div>`;
   else {
     const { ids, fresh } = frMine(n), rep = ids.map(id => frData.get(id)?.coaching?.[n]).filter(Boolean), good = rep.find(r => r.good), work = rep.find(r => !r.good);
     const mom = gmCount(n);
     h = ids.length ? `<div class="fcHead"><b>Your film</b><small>${ids.length} clip${ids.length > 1 ? 's' : ''}${fresh ? ` · ${fresh} new` : ' · all watched'}</small></div>
       ${good ? `<p><i>Going well</i><span>${escapeHtml(good.point || good.line)}</span></p>` : ''}${work ? `<p><i>Work on</i><span>${escapeHtml(work.work || work.point)}</span></p>` : ''}
-      <div class="fcGo">${go('mine', '▶ Play my clips', 1)}${go('page', 'My page')}</div>`
+      <div class="fcGo">${go('mine', '▶ Play my film', 1)}${go('page', 'My profile')}${go('patterns','Patterns')}</div>`
       : `<div class="fcHead"><b>Your film</b></div><p class="one">No clips of you yet. ${mom ? 'You do show up in the full game.' : 'Here’s what the team is working on.'}</p><div class="fcGo">${mom ? go('moments', `▶ My ${mom} moment${mom > 1 ? 's' : ''}`, 1) + go('three', 'Team clips') : go('three', '▶ Play team clips', 1) + go('page', 'My page')}</div>`;
   }
   box.innerHTML = `<div class="fcard">${h}</div>`;
@@ -8448,7 +8880,8 @@ function frCard() {
     const b = e.target.closest('button'); if (!b) return;
     if (game) return toast('Finish the game first');
     if (b.dataset.n) return openFilm(null, -1, { home: true, who: Number(b.dataset.n) });
-    ({ mine: () => openFilm(frMine(n).ids[0], 0, { mine: true }), page: () => openFilm(null, -1, { home: true }), three: () => openFilm(FR_THREE.Both[0], 0),
+    ({ mine: () => lessonHub({who:n,run:'all'}), page: () => lessonHub({who:n}), three: () => lessonHub({who:null,run:'three'}),
+      patterns: () => lessonHub({who:lessonGroups.some(g=>g.player===n)?n:null,compare:true}),
       full: () => gmOpen(), scout: () => gmOpen(null, { tab: 'scout' }), time: () => { setUiMode('coach'); setCoachTab('watch'); },
       moments: () => gmOpen(frOpponents.find(g => gm.data[g]?.events.some(x => gmHas(x, n))), { who: n, play: true }) })[b.dataset.go]?.();
   };
@@ -8460,6 +8893,7 @@ $('#filmNav').hidden = !CLIPS.length;
 
 // Take over the film room for a game or a quiz: whatever was on stops first.
 async function frTake() {
+  lessonStop();
   const el = $('#filmRoom'), req = ++frRequest;
   frEndPair(); gmStop(); qzStop(); cancelAnimationFrame(fr.raf); clearTimeout(fr.cleanup);
   $('#frV')?.pause(); wtPrev = 0; wtSave();
@@ -8529,7 +8963,7 @@ async function gmOpen(g, opt = {}) {
   if (gm.who != null && !d?.events.some(e => gmHas(e, gm.who)) && gm.tab === 'watch') { toast(`Nothing logged for ${frShort(gm.who)} in the full game yet. Showing everyone.`); gm.who = null; }
   gm.hop = gm.who != null || gm.kind !== 'all';
   const head = `<div class="frTop gmTop"><button class="frBtn" id="gmBack">‹ Clips</button><div class="frGames" role="group" aria-label="Game">${frOpponents.map(x => `<button data-g="${x}" aria-pressed="${x === g}" class="${x === g ? 'on' : ''}">${x}<small>${escapeHtml(frGames[x])}</small></button>`).join('')}</div>
-    <div class="gmTabs" role="group" aria-label="View">${[['watch', 'Full game'], ['stats', 'Stats'], ['scout', 'Scouting']].map(([t, l]) => `<button data-tab="${t}" aria-pressed="${t === gm.tab}" class="${t === gm.tab ? 'on' : ''}">${l}</button>`).join('')}</div><button class="frX frBtn" id="frX" aria-label="Close film room">×</button></div>`;
+    <div class="gmTabs" role="group" aria-label="View">${[['watch', 'Full game'], ['stats', 'Stats'], ['scout', 'Scouting']].map(([t, l]) => `<button data-tab="${t}" aria-pressed="${t === gm.tab}" class="${t === gm.tab ? 'on' : ''}">${l}</button>`).join('')}</div>${gm.tab==='watch'?lessonFullButton():''}<button class="frX frBtn" id="frX" aria-label="Close film room">×</button></div>`;
   const none = what => `<div class="gmBox"><h4>${what} for ${g} isn’t ready yet</h4><p class="gmNote">It’s being checked against the film. The clips are ready now.</p></div>`;
   const solo = body => `<div class="frWrap gmSolo"><div class="frMain">${head}${body}</div></div>`;
   if (gm.tab === 'stats') el.innerHTML = solo(d?.box ? gmStats(d) : none('The box score'));
@@ -8544,7 +8978,7 @@ async function gmOpen(g, opt = {}) {
     const b = e.target.closest('button,tr[data-n]'); if (!b) return;
     const s = b.dataset;
     if (b.id === 'frX') return closeFilm();
-    if (b.id === 'gmBack') return openFilm(null, -1, { home: true });
+    if (b.id === 'gmBack') {lessonExit();return openFilm(null, -1, { home: true });}
     if (s.g) return s.g !== gm.g && gmOpen(s.g, { tab: gm.tab, who: gm.who });
     if (s.tab) return s.tab !== gm.tab && gmOpen(gm.g, { tab: s.tab, who: gm.who });
     if (b.matches('tr')) return gmOpen(gm.g, { who: Number(s.n), play: true });
@@ -8557,7 +8991,7 @@ async function gmOpen(g, opt = {}) {
 }
 function gmBind(opt, at) {
   const v = gm.v = $('#frV'), stage = $('.frStage');
-  gm.part = -1; fr.view = null;
+  lessonDisplay();gm.part = -1; fr.view = null;
   v.onplay = v.onpause = () => { if (gm.v === v) gmPlayLabel(); };
   v.onended = () => { if (gm.v === v && gm.part < gm.d.parts.length - 1) gmSeek(gm.d.start[gm.part + 1], true); };
   stage.onclick = gmToggle; $('#frPlay').onclick = gmToggle;
@@ -8698,7 +9132,7 @@ async function qzOpen(opt = {}) {
   Object.assign(qz, { on: true, list, i: 0, res: [], after: opt.after || null, v: null });
   el.innerHTML = `<div class="frWrap qzPage"><div class="frMain"><div class="frTop"><button class="frBtn" id="qzBack">‹ Film</button><div class="qzPips">${list.map(() => '<i></i>').join('')}</div><button class="frX frBtn" id="frX" aria-label="Close film room">×</button></div>
     <div class="frStage"><video id="frV" playsinline muted preload="auto"></video></div><div class="qzDock" id="qzDock" aria-live="polite"></div></div></div>`;
-  qz.v = $('#frV');
+  qz.v = $('#frV');$('#frX').insertAdjacentHTML('beforebegin',lessonFullButton());lessonDisplay();
   el.onclick = e => {
     if (e.target === el) return closeFilm();
     const b = e.target.closest('button');
@@ -8781,10 +9215,12 @@ async function frOffer(c, next) {
   };
 }
 // What came of the play, from the game log: the last logged moment inside this clip.
+const filmResults = {"d01":"danvers-003","d02":"danvers-007","d03":"danvers-044","d04":"danvers-100","d05":"danvers-067","d06":"danvers-101","d07":"danvers-102","f01":"fenwick-198","f02":"fenwick-201","d08":"danvers-060","d10":"danvers-115","f03":"fenwick-211","f04":"fenwick-232","f05":"fenwick-022","f06":"fenwick-027","f07":"fenwick-034","f08":"fenwick-035","f09":"fenwick-044","f10":"fenwick-075","f11":"fenwick-080","f12":"fenwick-082","f13":"fenwick-105","f14":"fenwick-152","f15":"fenwick-183","f16":"fenwick-188","f17":"fenwick-199","f18":"fenwick-205","f19":"fenwick-212","f20":"fenwick-220","f21":"fenwick-223","f22":"fenwick-228","f23":"fenwick-231","f24":"fenwick-235","d14":"danvers-opp-022","d15":"danvers-034","d12":"danvers-037","d13":"danvers-opp-021"};
 function frResult(c) {
-  const d = gm.data[c.g], p = c.t.split(':').map(Number), s = p[0] * 3600 + p[1] * 60 + p[2]; if (!d) return '';
-  const e = d.events.filter(e => e.h >= s && e.h <= s + 14.5 && /make|miss|turnover|steal/.test(e.type)).pop();
-  return e ? `${gmWho(e, c.g)} ${gmLabel(e)} · ${gmScore(e)}` : '';
+  const id=filmResults[c.id],d=gm.data[c.g];
+  const e=id&&d?.events.find(ev=>ev.id===id);
+  if(!e)return '';
+  return gmWho(e,c.g)+' '+gmLabel(e)+' · '+gmScore(e);
 }
 
 // ---------------------------------------------------------------------------
@@ -8984,7 +9420,7 @@ setTimeout(maybeDimHint, 1500);
 setQualMode(qualMode);
 try { renderer.compile(scene, camera); } catch (e) {}
 frame();
-window.__piq = { gm, gmOpen, gmLoad, qz, qzOpen, frMine, frGoLite, frHealth, get lite() { return frLite; }, get draws() { return renderer.info.render.frame; }, get court() { return { t: playTime, play: play.id, cam: camera.position.toArray(), q: qualLvl, raf: courtRaf }; }, frLayout,frCamera,frFocused,frData,who,openFilm, closeFilm, get fr() { return fr; }, get me() { return me; }, wtAll, CLIPS, aiRenameLocal, aiScenLocal, renamePlay, playNamed, spokenFix, aiEdCmd, aiEditLocal, edClause, cutVia, aiDo, shrinkImg, fbLoad, fbOpen, fbSend, get ai() { return ai; }, get edSel() { return edSel; }, set playing(v) { playing = !!v; }, edMenu, edWhen, tmU, get plays() { return plays; }, aiPlayCmd, explainStep, get pace() { return pace; }, get slow() { return slowMo; }, get playing() { return playing; }, playNamed, aiOpenLocal, sayTone, aiSay, voice, speakable, speakChunks, teachParse, teachFind, aiIntent, aiWants, get play() { return play; }, renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
+window.__piq = { lessonState, lessonPage, lessonHub, gm, gmOpen, gmLoad, qz, qzOpen, frMine, frGoLite, frHealth, get lite() { return frLite; }, get draws() { return renderer.info.render.frame; }, get court() { return { t: playTime, play: play.id, cam: camera.position.toArray(), q: qualLvl, raf: courtRaf }; }, frLayout,frCamera,frFocused,frData,who,openFilm, closeFilm, get fr() { return fr; }, get me() { return me; }, wtAll, CLIPS, aiRenameLocal, aiScenLocal, renamePlay, playNamed, spokenFix, aiEdCmd, aiEditLocal, edClause, cutVia, aiDo, shrinkImg, fbLoad, fbOpen, fbSend, get ai() { return ai; }, get edSel() { return edSel; }, set playing(v) { playing = !!v; }, edMenu, edWhen, tmU, get plays() { return plays; }, aiPlayCmd, explainStep, get pace() { return pace; }, get slow() { return slowMo; }, get playing() { return playing; }, playNamed, aiOpenLocal, sayTone, aiSay, voice, speakable, speakChunks, teachParse, teachFind, aiIntent, aiWants, get play() { return play; }, renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
 </script>
 </body>
 </html>
