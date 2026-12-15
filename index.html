@@ -1714,6 +1714,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     #syncSlow{padding:6px 3px}
   }
 
+  .gmLoading{position:absolute;z-index:12;left:50%;bottom:9%;transform:translateX(-50%);border:1px solid #fff2;border-radius:22px;background:#101214ed;color:#f5f7fc;padding:8px 16px;font-size:13px;white-space:nowrap;pointer-events:none}
+
   .ovMode,.ovMode>div,.ovOptions,.ovOptions label span{display:flex;align-items:center;justify-content:space-between;gap:7px}
   .ovMode{margin:8px 0;flex:none}
   .ovMode>div{border-radius:12px;background:#1b1d22;padding:3px;gap:3px}
@@ -7283,7 +7285,7 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Auto-update: version.txt holds the newest build. A page left open on an older one reloads itself – at once if nobody is in
 // the middle of something, otherwise as soon as they finish (or come back to the tab).
-const BUILD = '2026-12-15i';
+const BUILD = '2026-12-15j';
 { let newer = false;
   const busyNow = () => !!game || mode === 'run' || mode === 'countdown' || ai.busy || ai.live || (ed && uiMode === 'coach' && coachTab === 'draw') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || !!document.querySelector('.modal.show,.modal[open]');
   const go = () => { if (!newer || busyNow()) return; try { sessionStorage.setItem('piq_updated', '1'); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
@@ -9136,6 +9138,7 @@ function gmMatch(e) {
   return e.rw === k;
 }
 function gmStop() {
+  gmCancelLoad();
   if (!gm.on) return; gm.on = false; cancelAnimationFrame(gm.raf); gm.v?.pause(); wtPrev = 0; wtSave(); gm.v = null; gm.cur = null;
 }
 async function gmOpen(g, opt = {}) {
@@ -9181,7 +9184,7 @@ function gmBind(opt, at) {
   stage.onclick = gmToggle; $('#frPlay').onclick = gmToggle;
   $('#gmSeek').oninput = e => { gm.drag = performance.now(); gmSeek(e.target.value / 10, !v.paused); };
   $('#gmPrev').onclick = () => gmStep(-1); $('#gmNext').onclick = () => gmStep(1);
-  $('#gmSlow').onclick = e => { gm.slow = !gm.slow; e.target.classList.toggle('on', gm.slow); e.target.setAttribute('aria-pressed', gm.slow); };
+  $('#gmSlow').onclick = e => { gm.slow = !gm.slow ? .5 : gm.slow===.5 ? .25 : false; e.target.classList.toggle('on',!!gm.slow); e.target.setAttribute('aria-pressed',!!gm.slow); e.target.textContent=gm.slow===.5?'¼×':gm.slow===.25?'1×':'½×'; e.target.title='Playing at '+(gm.slow||1)+'×'; };
   const p = $('#gmPick'); p.value = gm.who ?? '';
   p.onchange = () => { gm.who = p.value === '' ? null : Number(p.value); gmRefilter(); };
   gmRows(); gmShow(null);
@@ -9191,12 +9194,46 @@ function gmBind(opt, at) {
   gm.raf = requestAnimationFrame(gmFrame);
 }
 function gmPlayLabel() { const b = $('#frPlay'); if (b && gm.v) b.textContent = gm.v.paused ? 'Play' : 'Pause'; }
-function gmToggle() { const v = gm.v; if (!v) return; if (v.paused) v.play().catch(() => {}); else v.pause(); }
+function gmToggle() { const v = gm.v; if (!v) return;
+  if(gm.load)gm.load.play=v.paused; if (v.paused) v.play().catch(() => {}); else v.pause(); }
 const gmSrc = (i, full) => FILM_BASE + 'film/full/' + (frLite && gm.d.light && !full ? 'light/' : '') + gm.d.parts[i].src;
+// A slow first response on one full-game part should not strand a jump.
+// A new seek, a ready frame or leaving the game invalidates both timers.
+function gmCancelLoad() {
+  const job=gm.load;if(!job)return;
+  clearTimeout(job.hint);clearTimeout(job.retry);job.badge?.remove();
+  job.v.removeEventListener('canplay',job.ready);job.v.removeEventListener('seeked',job.ready);
+  gm.load=null;
+}
+function gmWatchLoad(v,part,at,play){
+  gmCancelLoad();
+  const job=gm.load={v,part,at,play};
+  const current=()=>gm.load===job&&v===gm.v&&v.isConnected&&gm.part===part;
+  const ready=job.ready=()=>{
+    if(!current()||v.seeking||v.readyState<3||v.currentTime<Math.min(at,v.duration-.03)-.4)return;
+    gmCancelLoad();
+  };
+  v.addEventListener('seeked',ready);v.addEventListener('canplay',ready);
+  job.hint=setTimeout(()=>{
+    ready();if(!current())return;
+    const b=job.badge=document.createElement('span');b.className='gmLoading';b.role='status';
+    b.textContent='Loading play…';v.parentElement.append(b);
+  },560);
+  job.retry=setTimeout(()=>{
+    ready();if(!current())return;
+    const full=gmSrc(part,true),small=FILM_BASE+'film/full/light/'+gm.d.parts[part].src;
+    const retry=gm.d.light&&!v.src.endsWith(small)?small:gmSrc(part)+'?resume=1';
+    if(job.badge)job.badge.textContent=retry===small?'Loading lighter video…':'Retrying play…';
+    delete v.dataset.full;
+    frPut(v,retry,at,job.play,retry===small?full:null);
+    job.retry=setTimeout(()=>{if(current())gmCancelLoad();},7500);
+  },2200);
+}
 function gmSeek(t, play) {
   const d = gm.d, v = gm.v; t = frClamp(t, 0, d.total - .2);
   let i = d.parts.length - 1; while (i > 0 && d.start[i] > t) i--;
   const at = t - d.start[i]; gm.last = t; gm.cur = null;
+  gmWatchLoad(v,i,at,play);
   if (i === gm.part) {
     const seek = () => { v.onloadedmetadata = null; if (v !== gm.v) return; v.currentTime = at; if (play) v.play().catch(() => {}); };
     if (v.readyState) seek(); else v.onloadedmetadata = seek;
@@ -9250,7 +9287,7 @@ function gmFrame(now) {
   }
   if (e) gmShow(e); else if (gm.cur && t > gm.cur.at + 2.6) { $('#gmCard').classList.remove('on'); }
   if (v.paused) return;
-  const rate = gm.slow || gm.hop && e && Math.abs(t - e.at) < .6 ? .5 : 1; if (v.playbackRate !== rate) v.playbackRate = rate;
+  const rate = gm.slow || (gm.hop && e && Math.abs(t - e.at) < .6 ? .5 : 1); if (v.playbackRate !== rate) v.playbackRate = rate;
   if (gm.hop && !e) { const nx = gm.list.find(x => x.at > t); if (!nx) { v.pause(); } else if (nx.at - 3.8 > t + .3) gmSeek(nx.at - 3.5, true); }
   if (gm.part < d.parts.length - 1 && v.duration - v.currentTime < 25) frPreload(gm.g + '-full-' + (gm.part + 1), gmSrc(gm.part + 1), v);
 }
