@@ -250,7 +250,7 @@
   .coachOnly{display:none!important}
   body.isCoach .coachOnly{display:flex!important}
   /* sign-in screen */
-  #auth{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:radial-gradient(1200px 600px at 50% 0%,#12382e,var(--bg) 70%)}
+  #auth{position:fixed;inset:0;z-index:99996;display:none;align-items:center;justify-content:center;background:radial-gradient(1200px 600px at 50% 0%,#12382e,var(--bg) 70%)}
   #auth:before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:var(--chev)}
   .authcard{width:min(440px,92vw);background:var(--panel);border:1px solid var(--line2);border-radius:20px;padding:26px 26px 20px;box-shadow:0 30px 90px rgba(0,0,0,.6);position:relative}
   .authcard .crest{width:64px;height:64px;margin:0 auto 10px}
@@ -365,6 +365,11 @@
   .pl .ctl{display:flex;gap:6px;align-items:center}
   .pl .spotchips,.pl .perplay{grid-column:1/-1}
   .pl select,.pl input{padding:4px 6px;font-size:12px}
+  body.tapCoach .acctOnly{display:none}
+  .pl.tm{display:flex;gap:10px;padding:6px 10px}
+  .spotPick{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .spotPick .help{flex:0 0 118px}
+  .spotPick select{flex:1;width:auto;min-width:0}
   .poscover{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0 4px}
   .poscover div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;font-size:11px}
   .poscover b{display:block;font-family:var(--jersey);font-weight:400;font-size:15px;color:var(--acc2)}
@@ -1012,6 +1017,7 @@
   .frStage{position:relative;isolation:isolate;overflow:hidden;border-radius:15px;aspect-ratio:16/9;background:#0a0a0b;container-type:inline-size}
   .frStage video,.frStage canvas,.frDim,.frMiss,.frEnd{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:0 0;pointer-events:none}
   .frStage video{will-change:transform}
+  .frStage .frMelt{z-index:1;opacity:1;transition:opacity .42s var(--ez),filter .42s var(--ez)}.frStage .frMelt.go{opacity:0;filter:blur(5px)}
   .frDim{background:#000;opacity:0;transition:opacity .4s var(--ez)}
   .frStage.hold .frDim{opacity:.19}
   .frStage.ask{cursor:pointer}
@@ -1136,6 +1142,186 @@
   }
   .frDock[hidden]+.frBar+.frInfo{grid-row:4/6}
 
+  /* Who are you + film time */
+  #whoAre{--ez:cubic-bezier(.22,1,.36,1);--ex:cubic-bezier(.16,1,.3,1);position:fixed;inset:0;z-index:99995;display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;padding:max(18px,env(safe-area-inset-top)) 14px 22px;background:radial-gradient(120% 70% at 50% 0,#26272c 0,#121214 55%,#0a0a0b);color:#ededef;font:500 14px/1.3 frGeist,system-ui,sans-serif;transition:opacity .42s var(--ez)}
+  #whoAre[hidden]{display:none}
+  #whoAre.out{opacity:0;pointer-events:none}
+  .waCard{width:min(100%,640px);animation:waIn .7s var(--ex) both;transition:transform .42s var(--ez),filter .42s var(--ez)}
+  #whoAre.out .waCard{transform:scale(1.03);filter:blur(5px)}
+  .waHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 14px}
+  .waHead h2{margin:0;font:650 clamp(25px,6vw,34px)/1.1 frGeist,system-ui,sans-serif;letter-spacing:-.045em;text-transform:none;background:linear-gradient(180deg,#fff 10%,#c9d1dc 52%,#8d949f 62%,#eef1f5);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .waGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:9px}
+  .waGrid+.waGrid{margin-top:16px;padding-top:16px;border-top:1px solid #ffffff14}
+  #whoAre .waOne{position:relative;display:flex;align-items:center;gap:11px;min-height:58px;padding:8px 13px 8px 9px;border:0;border-radius:16px;text-align:left;cursor:pointer;color:#ededef;font:600 15px/1.15 frGeist,system-ui,sans-serif;letter-spacing:-.02em;background:linear-gradient(#ffffff12,#ffffff07);box-shadow:inset 0 0 0 1px #ffffff1c,inset 0 1px 0 #ffffff26;transition:transform .3s var(--ez),background .3s var(--ez),box-shadow .3s var(--ez);animation:waUp .6s var(--ex) both;animation-delay:calc(var(--i)*26ms);overflow-wrap:anywhere}
+  #whoAre .waOne b{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;font:700 16px/1 frGeist,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#15161a;background:linear-gradient(160deg,#fff,#c9d1dc 45%,#8f96a1 60%,#e8ebf0)}
+  #whoAre .waOne:hover,#whoAre .waOne.on{background:linear-gradient(#ffffff22,#ffffff10);box-shadow:inset 0 0 0 1px #c9d1dc88;transform:translateY(-2px)}
+  #whoAre .waOne:active{transform:scale(.97)}
+  #whoAre .waOne:focus-visible,#whoAre .waLink:focus-visible{outline:2px solid #c9d1dc;outline-offset:2px}
+  .waFoot{display:flex;justify-content:center;gap:6px;margin-top:14px}
+  #whoAre .waLink{border:0;background:none;color:#a3a3ac;font:500 13px frGeist,system-ui,sans-serif;min-height:42px;padding:0 13px;cursor:pointer}
+  #whoAre .waLink:hover{color:#fff}
+  @keyframes waIn{from{opacity:0;transform:translateY(10px)}}
+  @keyframes waUp{from{opacity:0;transform:translateY(12px);filter:blur(4px)}}
+  @media(max-width:760px){body.wtOn #aiFab,body.wtOn #aiMute,body.wtOn #aiType,body.wtOn #navi,body.wtOn #naviP{display:none!important}}
+  .wtRow{border-radius:13px;background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff14;margin:6px 0}
+  .wtRow summary{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:50px;padding:6px 12px 6px 8px;cursor:pointer;list-style:none}
+  .wtRow summary::-webkit-details-marker{display:none}
+  .wtNum{display:grid;place-items:center;height:32px;border-radius:10px;background:#ffffff14;font-weight:700;font-variant-numeric:tabular-nums}
+  .wtRow small{display:block;opacity:.65;font-size:11.5px}
+  .wtRow summary>strong{font-variant-numeric:tabular-nums;font-size:15px}
+  .wtBar{display:block;height:3px;border-radius:3px;margin-top:5px;background:#ffffff14;overflow:hidden}
+  .wtBar i{display:block;height:100%;width:100%;border-radius:3px;background:linear-gradient(90deg,#8f96a1,#f4f6f9);transform-origin:0 50%;transform:scaleX(var(--w));transition:transform .8s cubic-bezier(.16,1,.3,1)}
+  .wtMore{padding:2px 12px 10px 52px;font-size:12.5px;line-height:1.7}
+  .wtMore div{display:flex;justify-content:space-between;gap:10px}
+  .wtMore p{margin:5px 0 0;opacity:.7;line-height:1.45}
+
+  /* Film has the whole device: the 3D court and everything behind it stops */
+  body.fr-off #shell{visibility:hidden;transition:visibility 0s .42s}
+  body.fr-off #filmRoom,body.fr-off #shell #toast{visibility:visible}
+  body.fr-open #shell :not(#filmRoom,#filmRoom *),body.fr-open #shell :not(#filmRoom,#filmRoom *)::before,body.fr-open #shell :not(#filmRoom,#filmRoom *)::after{animation-play-state:paused!important}
+  #filmRoom{background:#0a0a0b;backdrop-filter:none;-webkit-backdrop-filter:none}
+  #filmRoom .frGlass,#filmRoom .frChip{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(17,17,20,.9)}
+  .frStage .frGlass::after{display:none}
+  /* Slow devices: same look, none of the costly effects */
+  .frLite #filmRoom *,.frLite #filmRoom *::before,.frLite #filmRoom *::after{animation:none!important;backdrop-filter:none!important;filter:none!important;mix-blend-mode:normal!important;box-shadow:none!important}
+  .frLite #filmRoom .frGlass::after,.frLite #filmRoom .frChip::after{display:none}
+  .frLite #filmRoom .frMelt,.frLite #filmRoom .frDim,.frLite #filmRoom .frLt{transition:none}
+  .frLite #whoAre,.frLite .waCard{filter:none!important}
+  /* Film: first screen */
+  nav.modes button .fNew{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:linear-gradient(180deg,#fff,#b9c0cb);color:#0b0b0d;font:700 10.5px/1 frGeist,system-ui,sans-serif;font-style:normal}
+  nav.modes button .fNew:empty{display:none}
+  #filmCard:empty{display:none}
+  .fcard{position:relative;margin:0 0 12px;padding:14px;border-radius:18px;color:#ededef;font:500 13px/1.4 frGeist,system-ui,sans-serif;background:linear-gradient(165deg,#ffffff17,#ffffff07 55%);box-shadow:inset 0 0 0 1px #c9d1dc3d,inset 0 1px 0 #ffffff33,0 10px 30px #0006}
+  .fcHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .fcHead b{font-size:19px;letter-spacing:-.035em}
+  .fcHead small{color:#a3a3ac;font-size:12px}
+  .fcard p{margin:8px 0 0;display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px}
+  .fcard p i{font-style:normal;color:#a3a3ac;font-size:12px;line-height:1.5}
+  .fcard p.one{display:block;color:#c9d1dc}
+  .fcGo{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .fcard button{cursor:pointer;border:0;font:600 13.5px/1.2 frGeist,system-ui,sans-serif;min-height:44px;border-radius:99px;padding:0 16px;color:#ededef;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff1f;transition:transform .3s cubic-bezier(.22,1,.36,1),background .3s}
+  .fcard button:active{transform:scale(.97)}
+  .fcard button.main{flex:1 1 auto;color:#0b0b0d;background:linear-gradient(180deg,#fff 0%,#e6e9ef 45%,#b9c0cb 55%,#f1f3f7 100%)}
+  .fcard button:focus-visible{outline:2px solid #c9d1dc;outline-offset:2px}
+  .fcTeam{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin-top:11px}
+  .fcard .fcTeam button{display:flex;align-items:center;gap:8px;min-height:44px;border-radius:13px;padding:4px 9px 4px 5px;text-align:left;font-size:13px;min-width:0}
+  .fcTeam button b{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#ffffff1c;font-variant-numeric:tabular-nums}
+  .fcTeam button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @media(max-width:760px){#filmBtn{display:none!important}nav.modes button{padding:7px 8px;font-size:12.5px}}
+  /* Film room: one clear page per person */
+  .frWho{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .frWho h3 small{color:var(--mut);font-weight:500;font-size:13px}
+  #filmRoom .frBig{width:100%;min-height:44px;font-size:14px}
+  .frTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 4px}
+  #filmRoom .frTiles button{min-height:44px;border-radius:13px;background:#ffffff0d;color:#ededef;font-size:12.5px;padding:0 6px;white-space:nowrap}
+  #filmRoom .frTiles button:hover{background:#ffffff1c}
+  .frKids{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+  #filmRoom .frKids button{min-height:38px;background:#ffffff0d;color:#ededef;padding:0 11px}
+  .frNew{flex:none;width:7px;height:7px;border-radius:50%;background:#f4f6f9;margin-left:auto}
+  .frRow .frNew+span{margin-left:0}
+  .frOffer{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#0a0a0bb8;animation:waUp .5s var(--ex) both}
+  .frOffer>div{display:grid;gap:9px;justify-items:center;text-align:center;padding:12px;max-width:92%}
+  .frOffer b{font-size:clamp(15px,2.4cqw,24px);letter-spacing:-.03em}
+  .frOffer p{margin:0;color:var(--silver);font-size:clamp(12px,1.6cqw,16px)}
+  .frOffer nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  /* Full game, stats, scouting */
+  .gmTabs{display:flex;gap:3px;padding:3px;border-radius:99px;background:#ffffff0d}
+  #filmRoom .gmTabs button.on{color:#0b0b0d;background:linear-gradient(180deg,#fff,#c4cad4)}
+  .gmLine{position:relative;height:40px;display:flex;align-items:center}
+  .gmLine input{position:relative;z-index:2;margin:0;width:100%;height:40px;cursor:pointer;accent-color:var(--silver)}
+  .gmTicks{position:absolute;left:8px;right:8px;top:2px;height:9px;pointer-events:none}
+  .gmTicks i{position:absolute;bottom:0;width:2px;height:6px;margin-left:-1px;border-radius:2px;background:#c9d1dc88}
+  .gmTicks i.wrong{background:#d98c8c}
+  .gmTicks i.right{background:#f4f6f9}
+  .gmTicks b{position:absolute;z-index:1;bottom:-2px;background:#0a0a0c;padding-right:4px;font:600 10px/1 frGeist,system-ui,sans-serif;color:var(--mut);padding-left:4px;border-left:1px solid #ffffff44}
+  .gmCard{position:absolute;z-index:3;right:2%;bottom:3%;display:flex;align-items:center;gap:.6em;max-width:73%;padding:.5em .85em;border-radius:12px;background:rgba(14,14,16,.9);color:#ededef;font-size:clamp(12px,1.75cqw,20px);font-weight:600;letter-spacing:-.02em;opacity:0;transform:translateY(6px);transition:opacity .3s var(--ez),transform .3s var(--ez);pointer-events:none}
+  .gmCard.on{opacity:1;transform:none}
+  .gmCard small{color:var(--silver);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .gmNow{background:#121214;border-radius:16px;padding:10px 14px;display:grid;gap:4px;color:var(--silver);min-height:104px;align-content:start}
+  .gmNow .ln{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px}
+  .gmNow .ln i{font:500 11.5px/1.6 frGeist,system-ui,sans-serif;color:var(--mut)}
+  .gmNow .ln b{color:#ededef}
+  .gmChips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+  #filmRoom .gmChips button{min-height:34px;font-size:12px;padding:0 10px;background:#ffffff0d}
+  #filmRoom .gmChips button.on{color:#0b0b0d;background:linear-gradient(180deg,#fff,#c4cad4)}
+  .gmPick{width:100%;min-height:42px;border-radius:12px;background:#1b1b1f;color:#ededef;border:1px solid #ffffff22;padding:0 10px;font:600 13.5px frGeist,system-ui,sans-serif}
+  .gmQ{font-size:12px;color:var(--mut);margin:12px 0 3px;font-weight:600}
+  #filmRoom .gmEv{display:grid;grid-template-columns:16px minmax(0,1fr) auto;width:100%;text-align:left;gap:8px;border-radius:10px;min-height:44px;padding:5px 8px;white-space:normal;color:#c9d1dc;font-weight:500;justify-content:stretch}
+  #filmRoom .gmEv b{color:#ededef}
+  #filmRoom .gmEv small{color:var(--mut);font-variant-numeric:tabular-nums;font-size:11px;text-align:right}
+  #filmRoom .gmEv.on{background:linear-gradient(100deg,#c9d1dc2b,#ffffff0c)}
+  .gmSolo .frMain{height:auto!important;overflow:visible}
+  #filmRoom .gmSolo{display:block;width:min(100%,900px);max-height:100%;overflow:auto;align-self:flex-start}
+  .gmBox{background:#121214;border-radius:16px;padding:12px 14px;margin-top:8px;overflow-x:auto;scrollbar-width:thin}
+  .gmBox h4{margin:0 0 8px;font:650 16px/1.2 frGeist,system-ui,sans-serif;letter-spacing:-.03em;text-transform:none}
+  .gmBox h4::after{display:none}
+  .gmBox table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}
+  .gmBox th{color:var(--mut);font-weight:500;font-size:11.5px;padding:4px 7px;text-align:right}
+  .gmBox td{padding:0 7px;height:42px;text-align:right;border-top:1px solid #ffffff12;white-space:nowrap}
+  .gmBox th:first-child,.gmBox td:first-child{text-align:left;position:sticky;left:-14px;background:#121214;padding-left:14px}
+  .gmBox tr[data-n]{cursor:pointer}
+  .gmBox tr[data-n]:hover td{background:#1d1d21}
+  .gmBox tr.sum td{font-weight:700;color:#ededef}
+  .gmNote{color:var(--mut);font-size:12px;line-height:1.5;margin:8px 2px 0}
+  .scHero{font:650 clamp(20px,5vw,28px)/1.15 frGeist,system-ui,sans-serif;letter-spacing:-.04em;color:#fff;padding:14px 4px 4px}
+  .gmBox details{border-top:1px solid #ffffff12}
+  .gmBox details:first-of-type{border-top:0}
+  .gmBox summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:48px;cursor:pointer;list-style:none;color:#ededef;font-weight:600;font-size:14px;line-height:1.3}
+  .gmBox summary::-webkit-details-marker{display:none}
+  .gmBox summary small{color:var(--mut);font-weight:500;font-size:12px;white-space:nowrap}
+  .scNum{display:grid;place-items:center;min-width:34px;height:34px;border-radius:10px;background:#ffffff14;font-variant-numeric:tabular-nums}
+  .gmBox details p{margin:0 0 8px;color:var(--silver);font-size:13px;line-height:1.45}
+  .scGo{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px}
+  #filmRoom .scGo button{background:#ffffff12;color:#ededef;min-height:38px}
+  .scGo small{color:var(--mut);align-self:center}
+  /* Quiz me */
+  #filmRoom .qzPage{display:block;width:min(100%,1040px,max(560px,calc((100dvh - 330px)*1.7778)))}
+  .qzPage .frMain{height:auto!important;overflow:visible}
+  .qzPage .frStage{width:100%;position:relative}
+  .qzPips{display:flex;gap:4px;flex:1;max-width:260px}
+  .qzPips i{flex:1;height:4px;border-radius:4px;background:#ffffff22;transition:background .4s var(--ez)}
+  .qzPips i.now{background:#8f96a1}.qzPips i.ok{background:#f4f6f9}.qzPips i.no{background:#d98c8c}
+  .qzDock{background:#121214;border-radius:18px;padding:14px;min-height:230px}
+  .qzDock h3{margin:0 0 10px;font:650 clamp(17px,4.4vw,22px)/1.25 frGeist,system-ui,sans-serif;letter-spacing:-.03em;text-transform:none;color:#fff}
+  .qzDock h3 small{display:block;font:500 12px/1.5 frGeist,system-ui,sans-serif;color:var(--mut);letter-spacing:0}
+  .qzOpts{display:grid;gap:7px}
+  #filmRoom .qzOpt{justify-content:flex-start;text-align:left;white-space:normal;width:100%;min-height:50px;border-radius:14px;padding:8px 14px;font-size:14.5px;color:#ededef;background:#ffffff10;gap:11px;opacity:1;transition:opacity .35s var(--ez),background .35s var(--ez),transform .3s var(--ez)}
+  #filmRoom .qzOpt[disabled]{cursor:default}
+  #filmRoom .wait .qzOpt{opacity:.4}
+  #filmRoom .qzOpt.ok{color:#0b0b0d;background:linear-gradient(180deg,#fff,#c4cad4)}
+  #filmRoom .qzOpt.no{background:#d98c8c2e;box-shadow:inset 0 0 0 1px #d98c8c99}
+  #filmRoom .qzOpt.dim{opacity:.42}
+  .qzOpt i{flex:none;width:1.2em;font-style:normal;color:inherit;opacity:.7}
+  .qzWhy{margin:11px 0 0;color:var(--silver);line-height:1.45;font-size:14px}
+  .qzWhy b{display:block;color:var(--mut);font-size:12px;font-weight:500}
+  .qzWhy+.qzWhy{margin-top:6px}
+  .qzAct{display:flex;gap:8px;margin-top:12px}
+  #filmRoom .qzAct button{min-height:46px;flex:1}
+  .qzEnd h2{margin:4px 0 2px;font:650 44px/1 frGeist,system-ui,sans-serif;letter-spacing:-.05em;text-transform:none;color:#fff}
+  .qzEnd li{margin:7px 0;color:var(--silver);line-height:1.4}
+  @media(max-width:860px){
+    .gmPage .frStage,.qzPage .frStage{position:sticky;top:0}
+    #filmRoom .gmTop{flex-wrap:wrap}
+    .gmTop .gmTabs{order:3;flex:1 0 100%}
+    #filmRoom .gmTabs button{flex:1}
+    .gmNow{min-height:92px;font-size:13px}
+    #filmRoom .gmBar{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto}
+  }
+  /* Phones: the voice orb sits in the corner, off the film card */
+  @media(max-width:760px){
+    #aiFab,#aiFab:hover,#aiFab:focus,#aiFab:focus-visible{left:auto!important;right:-2px!important;bottom:4px!important;translate:0 0!important;scale:.62;transform-origin:100% 100%}
+    #aiFab:not([data-note]):after{opacity:0}
+    #aiType{left:auto!important;right:66px!important;bottom:18px!important}
+    #aiMute{left:auto!important;right:98px!important;bottom:18px!important}
+    body:not(.aiOpen) #aiMute,body:not(.aiOpen) #aiType{opacity:.55}
+    .aiRow{bottom:84px!important}#aiPanel{bottom:92px!important}
+    aside .panel,#p-watch{padding-bottom:84px}
+  }
+  #filmRoom .gmBox h4{color:#fff}
+  @media(max-width:860px){#filmRoom>.gmPage,#filmRoom>.qzPage{align-self:flex-start}}
+  #filmRoom .frRow[data-key^=mine] .frAvatar{width:36px;flex:none;text-align:center;justify-content:center}
+  #filmRoom .frRow .frAvatar:empty{background:none;box-shadow:none}
+  body:not(.isCoach) #frExport,body:not(.isCoach) #frImport{display:none}
   /* Film room · game and jersey selection */
   .frGames{display:flex;align-items:stretch;gap:3px}
   #filmRoom .frGames button{display:grid;gap:0;line-height:1.25;padding:5px 10px;border-radius:12px;font-variant-numeric:tabular-nums}
@@ -1165,7 +1351,7 @@
   .frList h4{font-size:12px;margin:12px 0 4px;letter-spacing:0;text-transform:none;color:#ededef}
   .frList h4::after{background:#ffffff14}
   .frList .frItem small{min-width:22px;text-align:left}
-  #filmRoom .frInfo .ln{display:grid;grid-template-columns:56px minmax(0,1fr)}
+  #filmRoom .frInfo .ln{display:grid;grid-template-columns:72px minmax(0,1fr)}
   #filmRoom .frInfo .ln i{width:auto;overflow:visible}
   .frList p,.frPair{color:var(--silver);font-size:12px;line-height:1.45;margin:4px 0}
   #filmRoom .frProof{font-size:11px;padding:2px 6px;min-height:24px;background:#c9d1dc10;color:#ededef;margin:1px}
@@ -1382,6 +1568,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class="logo"><div class="crest"><b>SA</b></div><div><div class="wm">PLAY<em>IQ</em></div><small>Salem Academy · Know your spot</small></div></div>
   <nav class="modes">
     <button data-mode="watch" class="on"><span class="n">1</span>Watch</button>
+    <button data-mode="film" id="filmNav" hidden>Film<i class="fNew"></i></button>
     <button data-mode="practice"><span class="n">2</span>Practice</button>
     <button data-mode="game"><span class="n">3</span>Game</button>
     <button data-mode="coach" class="coachOnly"><span class="n">4</span>Coach</button>
@@ -1398,6 +1585,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <aside>
   <!-- WATCH -->
   <section class="panel on" id="p-watch">
+    <div id="filmCard"></div>
     <div id="youBox"></div>
     <div id="coachBox"></div>
     <div class="pbTop"><h2>Playbook</h2><button class="btn sm" id="pbOpen"><i data-ic="grid"></i> All plays</button></div>
@@ -1451,20 +1639,26 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <!-- COACH -->
   <section class="panel" id="p-coach">
     <h2>Coach</h2>
-    <p class="sub">Set up your team, draw plays, and see who knows their spots.</p>
-    <div class="seg subtabs" id="coachTabs"><button data-c="team" class="on">👥 Team</button><button data-c="games">📣 Games</button><button data-c="draw">✏️ Plays</button><button data-c="results">📊 Results</button><button data-c="files">📁 Files</button></div>
+    <p class="sub">Draw plays, post game recaps, and see who watched film.</p>
+    <div class="seg subtabs" id="coachTabs"><button data-c="team" class="on">👥 Team</button><button data-c="games">📣 Games</button><button data-c="draw">✏️ Plays</button><button data-c="results">📊 Results</button><button data-c="watch">Film time</button><button data-c="files">📁 Files</button></div>
 
     <div id="c-team">
-      <div class="tip" style="margin-bottom:10px"><b>Give each player a main spot</b>, tap the other numbers they can play, and pick a spot for each play if it’s different. Players open each play at the spot you picked.</div>
+      <div id="teamNames"></div>
+      <details class="stepsbox"><summary>Jersey numbers on the 3D court (optional)</summary>
+        <div id="rosterRow"></div>
+      </details>
+      <details class="stepsbox acctOnly"><summary>Accounts and passwords</summary>
+      <div class="help" style="margin-bottom:8px">Players don’t need an account. They tap their name.</div>
       <div class="poscover" id="posCover"></div>
       <div id="teamList"></div>
       <div class="tip" id="teamCode" style="display:none;margin-bottom:8px"></div>
       <div class="help" id="coachList" style="margin-bottom:8px"></div>
-      <h4>Add a player</h4>
-      <div class="help" style="margin-bottom:6px">No email needed – pick a simple username and a starter password, and tell the player.</div>
+      <h4>Add an account</h4>
+      <div class="help" style="margin-bottom:6px">No email needed. Pick a username and a starter password.</div>
       <div class="row"><input type="text" id="npName" placeholder="Name (e.g. Jaylen)" style="flex:1;width:auto"><input type="text" id="npNum" placeholder="#" maxlength="2" style="width:50px"></div>
       <div class="row" style="margin-top:6px"><input type="text" id="npUser" placeholder="Username (e.g. jaylen23)" style="flex:1;width:auto"><input type="text" id="npPass" placeholder="Password" style="flex:1;width:auto"></div>
-      <div class="row" style="margin-top:6px"><select id="npPos"></select><button class="btn pri" id="npAdd" style="margin-left:auto">+ Add player</button></div>
+      <div class="row" style="margin-top:6px"><select id="npPos"></select><button class="btn pri" id="npAdd" style="margin-left:auto">+ Add account</button></div>
+      </details>
     </div>
 
     <div id="c-games" style="display:none">
@@ -1479,6 +1673,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="row" style="margin-top:6px;justify-content:flex-end"><button class="btn sm" id="glCancel" style="display:none">Cancel edit</button><button class="btn pri" id="glSave">Post to team</button></div>
     </div>
 
+    <div id="c-watch" style="display:none"></div>
+
     <div id="c-results" style="display:none">
       <div id="summary" class="help">No data yet.</div>
       <h4>Every run</h4>
@@ -1488,7 +1684,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <button class="btn sm" id="impAtt">Add a player's results</button>
         <button class="btn sm" id="clrAtt">Clear</button>
       </div>
-      <p class="help">Runs are saved on each device. Players can send you their results file (Files tab), and you add it here so everyone's in one table.</p>
+      <p class="help">Add a results file here to put runs from another device in this table.</p>
     </div>
 
     <div id="c-draw" style="display:none">
@@ -1538,13 +1734,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <p class="help">Draw plays, download the playbook, and send it to the team. Players load it here.</p>
       <h4>Results</h4>
       <div class="row"><button class="btn sm" id="expJson">Download my results</button></div>
-      <h4>Team accounts</h4>
-      <div class="row"><button class="btn sm" id="expTeam">Download team</button><button class="btn sm" id="impTeam">Load a team</button></div>
-      <p class="help">Accounts live on this device. To use the same logins on another computer, download the team here and load it there.</p>
-      <h4>Jersey numbers in 3D</h4>
-      <div class="row" id="rosterRow"></div>
-      <p class="help">The number each position wears in the 3D view.</p>
-      <p class="help">Players: download your results and send the file to your coach.</p>
+      <details class="stepsbox acctOnly"><summary>Accounts and passwords</summary>
+      <div class="row"><button class="btn sm" id="expTeam">Download accounts</button><button class="btn sm" id="impTeam">Load accounts</button></div>
+      <p class="help">A backup copy of the accounts, jersey numbers and game recaps.</p>
+      </details>
     </div>
     <input type="file" id="fileIn" accept=".json,application/json" hidden>
   </section>
@@ -1622,14 +1815,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </div>
 </div>
 <div id="userMenu">
+  <button id="umOut">Switch person</button>
   <button id="umTour">🎓 Show me how it works</button>
   <button id="umExport" class="coachOnly">⬇️ Export my plays (file)</button>
   <button id="umImport" class="coachOnly">⬆️ Import plays (file)</button>
   <button id="umFeedback">💬 Feedback / report a bug</button>
   <button id="umInbox" class="coachOnly">📥 Feedback inbox</button>
   <button id="umPass">🔑 Change my password</button>
-  <button id="umOut">🚪 Sign out</button>
 </div>
+<div id="whoAre" hidden></div>
 <div id="auth"><div class="authcard" id="authCard"></div></div>
 <div id="tour"><div id="tourHole"></div><div id="tourBox"><h3 id="tourT"></h3><p id="tourP"></p><div class="foot"><div class="dots" id="tourDots"></div><button class="btn sm" id="tourSkip">Skip</button><button class="btn sm" id="tourBack">Back</button><button class="btn pri sm" id="tourNext">Next</button></div></div></div>
 <div id="intro"><div class="ib"><div class="crest"><b>SA</b></div><div class="iw">PLAY<em>IQ</em></div><div class="il"></div></div></div>
@@ -1682,6 +1876,7 @@ const SKIN = ['#7a4a2e', '#4e2f1e', '#b97c52', '#5d3a25', '#d9a77f', '#8e5a3a', 
 // ---------------------------------------------------------------------------
 // Built-in playbook
 // ---------------------------------------------------------------------------
+const RELEASED = '2026-12-15T23:30:00.000Z';   // when the two newest film plays went out
 const DEFAULT_PLAYS = [
   { id: 'film-pnr', v: 1, film: true, name: 'High ball screen and roll', desc: 'From film – the big sets a high ball screen, the guard turns the corner and hits him rolling',
     phases: [
@@ -1698,6 +1893,22 @@ const DEFAULT_PLAYS = [
       { note: '1 changes direction and drives the right side of the lane. 5 slides to the left short corner to take his man away.', short: '1 drives the lane', dur: 1.8, ball: 1, pos: { 1: [6, 14], 2: [21, 3], 3: [-18, 20], 4: [17, 22], 5: [-9.5, 6] } },
       { note: 'The help steps up. 1 kicks it to 2 in the right corner.', short: '1 kicks to 2', dur: 1, ball: 2, pos: { 1: [6, 13], 2: [21, 3.5], 3: [-18, 20], 4: [17, 22], 5: [-9.5, 6] } },
       { note: '2 catches and shoots the corner three. 5 and 4 go to the glass.', short: '2 shoots the three', dur: 1.2, ball: 2, shot: true, finish: 'jumper', pos: { 1: [7, 15], 2: [21, 3.5], 3: [-18, 21], 4: [11, 13], 5: [-5, 7] } },
+    ] },
+  { id: 'film-trail', v: 1, since: RELEASED, film: true, name: 'Wide pass back to the trailer', desc: 'From film – push it up the side, stop short of the lane, throw it back to the man trailing the play',
+    phases: [
+      { note: 'Setup – 1 pushes it up the right side on the break. 3 fills the left corner, 2 the left wing, 5 runs to the rim. 4 trails the play.', short: '1 pushes it · 4 trails', ball: 1, pos: { 1: [14, 34], 2: [-17, 27], 3: [-21, 12], 4: [0, 44], 5: [-2, 20] } },
+      { note: '1 takes it wide to the right wing and stops short of the lane. 5 runs to the left block and takes his man with him.', short: '1 stops on the wing', dur: 1.6, ball: 1, pos: { 1: [19, 18], 2: [-18, 20], 3: [-21, 3], 4: [2, 36], 5: [-7, 8] } },
+      { note: '4 steps into the space behind the ball, above the arc, hands ready.', short: '4 fills behind the ball', dur: 1.1, ball: 1, pos: { 1: [20, 16], 2: [-18, 20], 3: [-21, 3], 4: [7, 28], 5: [-7, 7] } },
+      { note: '1 throws it back to 4 before the help gets set.', short: '1 throws back to 4', dur: 1, ball: 4, pos: { 1: [21, 13], 2: [-18, 20], 3: [-21, 3], 4: [6.5, 27], 5: [-7, 7] } },
+      { note: '4 catches and shoots the three. If his man flies at him, drive the gap. 5 goes to the glass.', short: '4 shoots it', dur: 1.2, ball: 4, shot: true, finish: 'jumper', pos: { 1: [21, 9], 2: [-18, 21], 3: [-20, 4], 4: [6.5, 27], 5: [-4, 6] } },
+    ] },
+  { id: 'film-swing', v: 1, since: RELEASED, film: true, name: 'High screen to the opposite wing', desc: 'From film – the big screens up high, the guard draws his man and passes straight across to the far wing',
+    phases: [
+      { note: 'Setup – 1 has it near the right slot. 2 is on the left wing, 3 in the left corner, 4 in the right corner, 5 at the right elbow.', short: '1 right slot · 2 far wing', ball: 1, pos: { 1: [8, 30], 2: [-18, 20], 3: [-21, 3], 4: [21, 3], 5: [7, 18] } },
+      { note: '5 comes up and screens 1’s man above the lane.', short: '5 screens up high', dur: 1.4, ball: 1, pos: { 1: [8, 30], 2: [-18, 20], 3: [-21, 3], 4: [21, 3], 5: [4.5, 27.5] } },
+      { note: '1 comes off the screen to the middle. 2 slides up and shows his hands outside the arc.', short: '1 uses it · 2 slides up', dur: 1.4, ball: 1, pos: { 1: [0, 27.5], 2: [-16, 23], 3: [-21, 3], 4: [21, 3], 5: [5, 27] }, screens: [[5, 1]] },
+      { note: 'Their high man steps to the ball. 1 passes straight across to 2 before he drives.', short: '1 passes across to 2', dur: .9, ball: 2, pos: { 1: [1, 27], 2: [-16.5, 22], 3: [-21, 3], 4: [21, 3], 5: [6, 21] } },
+      { note: '2 catches and shoots the three. 5 and 4 go to the glass – the second chance scored against Fenwick.', short: '2 shoots the three', dur: 1.2, ball: 2, shot: true, finish: 'jumper', pos: { 1: [2, 29], 2: [-16.5, 22], 3: [-21, 4], 4: [13, 8], 5: [4, 9] } },
     ] },
   { id: 'film-blob', v: 1, film: true, kind: 'BLOB', name: 'Baseline inbound – swing to the corner three', desc: 'From film – inbound to the shooter popping out, swing it, ball screen, find the shooter relocated in the corner',
     phases: [
@@ -1752,9 +1963,11 @@ async function frRead(file){
 }
 const [frPeople,rawCatalog,rawStudy,rawConfidence]=await Promise.all([frRead('players'),frRead('catalog'),frRead('insights'),frRead('play_confidence')]);
 const frRoster=frPeople?.players||[];
+const frNameFix=(()=>{try{return JSON.parse(localStorage.getItem('piq_roster'))?.names||{};}catch{return {};}})();
+const frCleanName=s=>typeof s==='string'?s.replace(/[<>&"]/g,'').trim().slice(0,24):'';
 function who(num){
   const p=frRoster.find(x=>String(x.num)===String(num));
-  return p?.nick?.trim()||p?.name?.trim()||'#'+num;
+  return frCleanName(frNameFix[num])||p?.nick?.trim()||p?.name?.trim()||'#'+num;
 }
 function frNumber(n){
   const name=who(n);
@@ -1805,14 +2018,15 @@ function normalizePlay(p) {
   return p;
 }
 // These were built-in IDs. Display names are never used for migration.
+// Only plays this app brought in are ever cleared. One a coach changed always stays.
 const retiredPlays = new Set(['michigan','houston','21','box','line','mich-pop','mich-post','mich-ball']);
-const keepPlay = p => p && !retiredPlays.has(String(p.id));
+const keepPlay = p => p && (p.edited || !retiredPlays.has(String(p.id)));
 function loadPlays(key = 'bps_plays') {
   let saved, seen = new Set();
   try { saved = JSON.parse(localStorage.getItem(key)); } catch {}
   try { seen = new Set(JSON.parse(localStorage.getItem('piq_seen_plays') || '[]')); } catch {}
   const book = Array.isArray(saved) ? saved.filter(keepPlay) : [];
-  const legacy = !book.some(p => FILM[p.id]) || book.length !== saved?.length;
+  const legacy = !seen.size && !book.some(p => FILM[p.id]) || book.length !== saved?.length;
   const out = book.map(p => {
     const real = DEFAULT_PLAYS.find(d => d.id === p.id);
     return real && !p.edited && (p.v || 0) < (real.v || 1) ? clone(real) : p;
@@ -2473,8 +2687,8 @@ function applyKits() {
 }
 try { await Promise.race([document.fonts.load(`100px Graduate`), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
 applyKits();
-$('#rosterRow').innerHTML = [1, 2, 3, 4, 5].map(n => `<label class="help">${POS[n][0]} <input type="text" data-n="${n}" value="${escapeHtml(roster[n])}" maxlength="2" style="width:46px"></label>`).join('');
-$$('#rosterRow input').forEach(i => i.onchange = () => { roster[i.dataset.n] = i.value.replace(/\D/g, '').slice(0, 2) || i.dataset.n; localStorage.setItem('piq_roster', JSON.stringify(roster)); cpush(cloudPushTeam); applyKits(); });
+rosterRowDraw();
+$('#rosterRow').onchange = e => { const i = e.target.closest('[data-n]'); if (!i) return; roster[i.dataset.n] = i.value.replace(/\D/g, '').slice(0, 2) || i.dataset.n; localStorage.setItem('piq_roster', JSON.stringify(roster)); cpush(cloudPushTeam); applyKits(); };
 
 const spotRing = new THREE.Mesh(new THREE.RingGeometry(3.6, 4.0, 48), new THREE.MeshBasicMaterial({ color: 0x34c47f, transparent: true, opacity: .8 }));
 spotRing.rotation.x = -Math.PI / 2; spotRing.position.y = 0.05; scene.add(spotRing);
@@ -2894,8 +3108,16 @@ function updateTalk(k, u, ph, holder, on) {
 }
 const ballEase = { off: new THREE.Vector3(), from: new THREE.Vector3(), last: new THREE.Vector3(), t: 1, len: .22, has: false };
 let frameN = 0;
+let courtRaf = 0;
+const courtOff = () => fr.open && !frPair;   // film has the whole device, unless the 3D play is shown beside it
+function frCourt() {
+  const off = courtOff(); document.body.classList.toggle('fr-off', off);
+  if (!off && !courtRaf) { clock.getDelta(); frame(); }   // draws at once, so the court never comes back black
+}
 function frame() {
-  requestAnimationFrame(frame); frameN++;
+  courtRaf = 0; if (courtOff()) return;
+  courtRaf = requestAnimationFrame(frame); frameN++;
+  if (qualLvl >= 4 && (frameN & 1)) return;   // weakest devices: a steady 30 instead of a choppy 45
   const dt = Math.min(clock.getDelta(), 0.05);
   elapsed += dt;
   if (mode === 'countdown') {
@@ -3132,7 +3354,7 @@ function frame() {
   if (!view2d) {
     // spread the work: the floor mirror is redrawn on even frames; once Auto quality has stepped down, shadows are redrawn on odd ones
     window.__skipRefl = (frameN & 1) === 1;
-    if (qualLvl >= 1) { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = (frameN & 1) === 1; } else renderer.shadowMap.autoUpdate = true;
+    if (qualLvl >= 1) { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = qualLvl >= 4 ? (frameN & 7) === 0 : (frameN & 1) === 1; } else renderer.shadowMap.autoUpdate = true;
     renderer.render(scene, camera);
   }
 }
@@ -3835,15 +4057,14 @@ function renderPlayList() {
 // Scenarios: run any play against a chosen defense, or replay one of the real possessions it came from on film.
 // ---- Film room: the real clip with notes drawn over it ----
 const WHATS_NEW = {
-  id:'film-1', ready:true,
+  id:'film-2', ready:true,
   lines:[
-    'Watch real game film with notes drawn on it',
-    'The picture zooms in on the action',
-    'Player tags stay off the players',
-    'Tap a question to see the answer replayed',
-    'Find your own clips by jersey number',
-    'Switch between games in one tap',
-    '“3 things” gives you a short session'
+    'Your own clips come first, with what to work on',
+    'Watch a full game from start to finish, every moment marked',
+    'Stats for every player, counted from the film',
+    'Scouting: how to beat the teams we played',
+    'Quiz me stops the film and lets you pick',
+    'Plays smoothly on Chromebooks'
   ]
 };
 const fr = {clip:null, ann:null, hold:0, rate:1, notes:true, ask:false, wide:false, zoom:1, raf:0, filter:'All', game:'Both', player:null};
@@ -3870,6 +4091,73 @@ function frEase(x) {
   for(let i=0;i<6;i++) t-=(((.58*t-.24)*t+.66)*t-x)/((1.74*t-.48)*t+.66);
   return 1-(1-t)**3;
 }
+// Weak devices get a lighter 30 fps copy with the same length and timing, and none of the costly effects.
+const LITE_KEY='playiq.film.lite';
+let frLite=(()=>{
+  try{const s=JSON.parse(localStorage.getItem(LITE_KEY));if(s&&Date.now()-s.at<21*864e5)return true;}catch{}
+  const cores=navigator.hardwareConcurrency||8,mem=navigator.deviceMemory||8;
+  return cores<=2||/\bCrOS\b/.test(navigator.userAgent)&&(cores<=4||mem<=4);
+})();
+document.documentElement.classList.toggle('frLite',frLite);
+const frSrc=(id,full)=>FILM_BASE+(frLite&&!full?'film/light/'+id+'.mp4':'film/clips/'+id+'.mp4?v=60');
+// Watch the film actually being shown. Two bad stretches of two seconds and the device moves to the light copy, same moment.
+const fq={v:null,at:0};
+function frHealth(v,now){
+  if(frLite)return;
+  const q=v.getVideoPlaybackQuality?.();
+  if(!q||v.paused||v.seeking||v.readyState<3||document.hidden||v!==fq.v){fq.v=v;fq.at=0;return;}
+  if(!fq.at){fq.at=now+800;fq.n=0;return;}
+  if(now<fq.at)return;
+  if(!fq.n){fq.n=1;fq.t=now;fq.total=q.totalVideoFrames;fq.drop=q.droppedVideoFrames;return;}
+  fq.n++;
+  if(now-fq.t<2000)return;
+  const total=q.totalVideoFrames-fq.total,drop=q.droppedVideoFrames-fq.drop,fps=fq.n/(now-fq.t)*1000;
+  fq.n=0;
+  if(total<20)return;
+  const bad=drop/total;
+  fq.bad=bad>.3?2:bad>.12||fps<24&&bad>.04?(fq.bad||0)+1:0;   // a slow page alone is not enough: film frames must really be lost
+  if(fq.bad>=2)frGoLite(v);
+}
+function frGoLite(v){
+  if(frLite)return;
+  frLite=true;document.documentElement.classList.add('frLite');
+  try{localStorage.setItem(LITE_KEY,JSON.stringify({at:Date.now()}));}catch{}
+  if(qualMode==='auto'&&qualLvl<3)applyQuality(3);
+  const at=v.currentTime,play=!v.paused,rate=v.playbackRate;
+  const src=gm.on?gm.d.light&&gmSrc(gm.part):qz.on?qzSrc(qz.q):fr.clip&&frSrc(fr.clip.id);
+  if(!src||v.currentSrc.endsWith(src))return;
+  const full=gm.on?gmSrc(gm.part,true):qz.on?qzSrc(qz.q,true):frSrc(fr.clip.id,true);
+  delete v.dataset.full;frPut(v,src,at,play,full);v.playbackRate=rate;
+}
+// Have the next clip ready before this one ends.
+let frAhead=null;
+function frPreload(id,src,v){
+  if(!id||frAhead?.dataset.id===id||navigator.connection?.saveData)return;
+  const b=v?.buffered;if(v&&!(b?.length&&b.end(b.length-1)>=v.duration-.3))return;   // never compete with the film that is on
+  frAhead=document.createElement('video');frAhead.muted=true;frAhead.preload='auto';frAhead.dataset.id=id;frAhead.src=src||frSrc(id);
+}
+// The last picture stays up and melts into the next clip instead of flashing black.
+function frMelt(stage,v,old){
+  if(!old||frReduced.matches)return;
+  old.className='frMelt';stage.append(old);
+  const go=()=>{if(old.classList.contains('go'))return;old.classList.add('go');setTimeout(()=>old.remove(),460);};
+  v.addEventListener('playing',go,{once:true});v.addEventListener('seeked',go,{once:true});setTimeout(go,1400);
+}
+function frGrab(v=$('#frV')){
+  if(!v||v.readyState<2||!fr.open)return null;
+  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
+  try{c.getContext('2d').drawImage(v,0,0);}catch{return null;}
+  c.style.transform=v.style.transform;return c;
+}
+// Slow into the stop and pick the speed back up after it, like a hand on a jog wheel.
+function frPace(v,t,f,now){
+  if(frReduced.matches||frLite||fr.answer||frPair)return;
+  let k=1;
+  if(f&&!fr.done&&fr.notes&&t<f.t)k=Math.min(k,.22+.78*frClamp((f.t-t)/.55)**.8);
+  if(fr.resumed)k=Math.min(k,.3+.7*frClamp((now-fr.resumed)/420));
+  const r=Math.max(.1,Math.round(fr.rate*k*8)/8);
+  if(Math.abs(v.playbackRate-r)>.01)v.playbackRate=r;
+}
 function frClipLine(c) { return `${c.g} · Q${c.q} ${c.clock} · SACS ${c.us}–${c.them}`; }
 function frMark(tone) {
   if(tone==='note') return '';
@@ -3885,7 +4173,10 @@ function frReport(c){return frData.get(c.id)?.coaching?.[fr.player];}
 function frGood(c){return frReport(c)?.good??c.good;}
 function frSelection(){
   const clips=CLIPS.filter(c=>frMatches(c,fr.filter));
-  if(fr.player!==null)clips.sort((a,b)=>Number(frGood(b))-Number(frGood(a)));
+  if(fr.player!==null){
+    if(fr.order?.n!==fr.player)fr.order={n:fr.player,ids:frOrder(fr.player)};
+    clips.sort((a,b)=>fr.order.ids.indexOf(a.id)-fr.order.ids.indexOf(b.id));
+  }
   return clips;
 }
 function frSave() {
@@ -3894,26 +4185,19 @@ function frSave() {
 }
 const frNumbers = frRoster.map(p=>Number(p.num)).sort((a,b)=>a-b);
 const frPickKey = 'playiq.film.player';
-function frViewer(saved){
-  let pick;
-  try { pick=localStorage.getItem(frPickKey); } catch {}
-  if(pick==='team')return null;
-  if(pick!=null)return frNumbers.find(n=>String(n)===pick);
-  // Migrate a previous personal filter, including jersey zero.
-  return frNumbers.find(n=>n===saved?.player||saved?.filter==='#'+n);
-}
+// The app already knows who is here, so the film room never asks again.
+function frViewer(){ return me?.pick??null; }
 function frChooseViewer(el){
   frEndPair();cancelAnimationFrame(fr.raf);$('#frV')?.pause();
   fr.clip=null;fr.ann=null;fr.answer=null;fr.hold=0;
   el.innerHTML=`<div class="frWrap frList frRoster" aria-labelledby="frWho">
-    <div class="frTop"><h3 id="frWho">Who's watching?</h3><button class="frX frBtn" id="frX" aria-label="Close film room">×</button></div>
+    <div class="frTop"><h3 id="frWho">Pick a player</h3><button class="frX frBtn" id="frX" aria-label="Close film room">×</button></div>
     ${frNumbers.map(n=>`<button class="frItem" data-player="${n}"><span class="frAvatar">${n}</span>${escapeHtml(who(n))}</button>`).join('')}
     <button class="frItem frTeam" data-player="team">Whole team</button></div>`;
   el.onclick=e=>{
     if(e.target===el||e.target.closest('#frX'))return closeFilm();
     const pick=e.target.closest('[data-player]')?.dataset.player;
     if(pick===undefined)return;
-    try {localStorage.setItem(frPickKey,pick);}catch{}
     fr.player=pick==='team'?null:Number(pick);
     fr.game='Both';fr.filter='All';fr.ask=false;
     openFilm(null,-1,{home:true});
@@ -3957,21 +4241,15 @@ function frInsights(personal=false){
 }
 function frProfile(clips){
   if(fr.player===null)return '';
-  const n=fr.player;
-  const intro='<h3>'+frPerson(n)+'</h3>';
-  if(!clips.length)return '<div class="frCompare">'+intro+'<p>Not enough film yet</p></div>';
-  const group=(good,label)=>{
-    const rows=clips.filter(c=>!!frGood(c)===good).map(c=>{
-      const report=frReport(c);
-      return frRow('mine'+c.id,c.id,frPerson(n),report?.line||c.title,report?.point,c.g+' Q'+c.q+' '+c.clock,n);
-    });
-    return rows.length?'<h4>'+label+'</h4>'+rows.join(''):'';
+  const n=fr.player,seen=frSeen(n),mine=me?.pick===n;
+  if(!clips.length)return '<p>'+(mine?'No clips of you yet.':'No clips yet.')+' The team clips are a good place to start.</p>';
+  const row=c=>{
+    const report=frReport(c);
+    return frRow('mine'+c.id,c.id,mine&&!seen[c.id]?'New':'',report?.line||c.title,report?.point,c.g+' Q'+c.q+' '+c.clock,n);
   };
-  const work=[...new Set(clips.map(c=>frReport(c)?.work).filter(Boolean))];
-  return '<div class="frCompare">'+intro+'<button class="frBtn frPrimary" id="frMinePlay">Play my clips</button>'+
-    group(true,'What worked')+group(false,'What to clean up')+
-    (work.length?'<details data-section="work"><summary>Work on<b>'+work.length+'</b></summary>'+work.map(line=>'<p>'+escapeHtml(line)+'</p>').join('')+'</details>':'')+
-    coverage.filter(x=>x.num===n&&(fr.game==='Both'||fr.game===x.game)).map(x=>'<p>'+escapeHtml(x.line)+'</p>').join('')+frInsights(true)+'</div>';
+  const group=(good,label)=>{const l=clips.filter(c=>!!frGood(c)===good);return l.length?'<h4>'+label+'</h4>'+l.map(row).join(''):'';};
+  return group(false,'Work on')+group(true,'Going well')+frInsights(true)+
+    coverage.filter(x=>x.num===n&&(fr.game==='Both'||fr.game===x.game)).map(x=>'<p>'+escapeHtml(x.line)+'</p>').join('');
 }
 function frCalls(){
   const rows=(frStudy?.tips||[]).map((x,i)=>{
@@ -4033,28 +4311,40 @@ function frOpenPlay(){
 }
 
 function frList() {
-  const el=$('.frList'),c=fr.clip,clips=frSelection(),personal=fr.player!==null;
-  const row=x=>`<button data-id="${x.id}" class="frItem${x===c?' on':''}" aria-current="${x===c}">${frMark(frGood(x)?'good':'bad')}${personal?'<small>'+x.id+'</small>':''}${escapeHtml(frReport(x)?.line||x.title)}</button>`;
-  const groups=personal?'':CLIP_GRP.map(([id,label])=>{
-    const items=clips.filter(x=>x.grp===id);
+  const el=$('.frList'),c=fr.clip,clips=frSelection(),personal=fr.player!==null,coach=me?.role==='coach',n=fr.player;
+  const row=x=>`<button data-id="${x.id}" class="frItem${x===c?' on':''}" aria-current="${x===c}">${frMark(x.good?'good':'bad')}${escapeHtml(x.title)}</button>`;
+  const all=personal?CLIPS.filter(x=>fr.game==='Both'||x.g===fr.game):clips;
+  const groups=CLIP_GRP.map(([id,label])=>{
+    const items=all.filter(x=>x.grp===id);
     if(!items.length)return '';
-    const open=c?.grp===id&&(fr.game!=='Both'||fr.filter!=='All'||fr.browse);
+    const open=!personal&&c?.grp===id&&(fr.game!=='Both'||fr.filter!=='All'||fr.browse);
     return `<button class="frGroup" aria-expanded="${open}">${escapeHtml(label)} <span>· ${items.length}</span></button>
       <div class="frRows" ${open?'':'inert'}><div>${items.map(row).join('')}</div></div>`;
   }).join('');
-  el.innerHTML=`<div class="frActions">${fr.empty?'':'<button class="frBtn frPrimary" id="frThree">3 things</button><button class="frBtn" id="frAsk">Quiz me</button>'}
-      ${WHATS_NEW.ready?'<button id="frNews">What&#39;s new</button>':''}</div><small id="frQuizHint" hidden>The film stops and asks you first. Tap Show answer.</small>
-    <div class="frFilters">${frFilters.map(f=>`<button data-filter="${f}" aria-pressed="${!personal&&f===fr.filter}" class="${!personal&&f===fr.filter?'on':''}">${f}</button>`).join('')}
-      <button id="frChange">${personal?'Not you?':'Player ⌄'}</button></div>
-    ${frProfile(clips)}${fr.empty?'':frCompare()}<details class="frCompare" id="frLibrary" ${personal?"hidden":fr.filter!=="All"||fr.game!=="Both"||fr.browse?"open":""}><summary>All clips<b>${clips.length}</b></summary>${frCalls()}${groups}</details>`;
+  const change=me?.pick!=null?'Not you?':coach?'Players':'Pick a player';
+  el.innerHTML=`<div class="frWho"><h3>${personal?frPerson(n):'Team film'}</h3><button id="frChange">${change}</button></div>
+    ${fr.empty?'<button class="frBtn frPrimary frBig" id="frThree">▶ Play team clips</button>':personal?`<button class="frBtn frPrimary frBig" id="frMinePlay">▶ Play ${me?.pick===n?'my':'these'} clips</button>`:'<button class="frBtn frPrimary frBig" id="frThree">▶ Play 3 things</button>'}
+    <div class="frTiles"><button id="frFull">Full game</button><button id="frAsk">Quiz me</button><button id="frStats">Stats</button><button id="frScout">Scouting</button></div>
+    ${coach&&!personal?`<div class="frKids">${frNumbers.map(x=>`<button data-who="${x}">${x} ${escapeHtml(frShort(x))}</button>`).join('')}</div>`:''}
+    <div class="frCompare">${frProfile(clips)}</div>${personal?'':frCompare()}
+    <details class="frCompare" id="frLibrary" ${!personal&&(fr.filter!=='All'||fr.game!=='Both'||fr.browse)?'open':''}><summary>All team clips<b>${all.length}</b></summary>
+    <div class="frFilters">${frFilters.map(f=>`<button data-filter="${f}" aria-pressed="${!personal&&f===fr.filter}" class="${!personal&&f===fr.filter?'on':''}">${f}</button>`).join('')}</div>${personal?'':frCalls()}${groups}</details>
+    ${personal?'<button id="frTeamAll">Team film ›</button>':''}${WHATS_NEW.ready?'<button id="frNews">What&#39;s new</button>':''}`;
   el.onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.id==='frMinePlay')return openFilm(clips[0].id,0,{mine:true});
+    if(b.id==='frFull')return gmOpen(fr.game==='Both'?null:fr.game,{who:null});
+    if(b.id==='frStats')return gmOpen(fr.game==='Both'?null:fr.game,{tab:'stats'});
+    if(b.id==='frScout')return gmOpen(fr.game==='Both'?null:fr.game,{tab:'scout'});
+    if(b.id==='frAsk')return qzOpen();
+    if(b.id==='frTeamAll'){fr.player=null;fr.filter='All';return openFilm(null,-1,{});}
+    if(b.dataset.who)return openFilm(null,-1,{home:true,who:Number(b.dataset.who)});
     if(b.dataset.id){
       const sections=[...el.querySelectorAll('[data-section][open]')].map(s=>s.dataset.section);
       const scroll=el.scrollTop;
       const target=b.dataset.target;
       const focus=target==='cover'?target:target?Number(target):null;
+      if(b.closest('#frLibrary'))fr.player=null;
       openFilm(b.dataset.id,-1,{row:b.dataset.key,focus,browse:!!b.closest('#frLibrary'),moment:true});
       const list=$('.frList');
       for(const s of list.querySelectorAll('[data-section]'))s.open=sections.includes(s.dataset.section);
@@ -4062,7 +4352,7 @@ function frList() {
       if(matchMedia('(max-width:860px)').matches)$('.frWrap').scrollTo({top:0,behavior:frReduced.matches?'instant':'smooth'});
       return;
     }
-    if(b.id==='frChange'){e.stopPropagation();return frChooseViewer($('#filmRoom'));}
+    if(b.id==='frChange'){e.stopPropagation();return me?.pick!=null?whoOpen(()=>{fr.player=me.pick;fr.game='Both';fr.filter='All';openFilm(null,-1,{home:true});}):frChooseViewer($('#filmRoom'));}
     if(b.dataset.filter){
       if(fr.player===null&&fr.filter===b.dataset.filter&&fr.series<0)return;
       fr.player=null;fr.filter=b.dataset.filter;return openFilm();
@@ -4072,29 +4362,14 @@ function frList() {
       const expanded=b.getAttribute('aria-expanded')==='true';
       b.setAttribute('aria-expanded',!expanded);b.nextElementSibling.inert=expanded;
     }
-    if(b.id==='frThree'){fr.filter='All';fr.player=null;return openFilm(FR_THREE[fr.game][0],0);}
-    if(b.id==='frAsk') {
-      fr.ask=!fr.ask;
-      if(fr.ask){
-        if(fr.answer)frReturn();
-        fr.notes=true;
-        try{
-          if(!localStorage.getItem('playiq.film.quizHint')){
-            $('#frQuizHint').hidden=false;localStorage.setItem('playiq.film.quizHint','1');
-          }
-        }catch{$('#frQuizHint').hidden=false;}
-        if(fr.hold&&!fr.answer){fr.waiting=true;fr.hold=Infinity;}
-      }else $('#frQuizHint').hidden=true;
-      if(fr.waiting&&!fr.ask) frReveal();
-      frControls();
-    }
+    if(b.id==='frThree'){fr.filter='All';fr.player=null;fr.empty=false;return openFilm(FR_THREE[fr.game][0],0);}
   };
   frControls();
 }
 function frControls() {
   if(fr.empty)return;
-  for(const [id,on] of [['frSlow',fr.rate<1],['frNotes',fr.notes],['frWide',fr.wide],['frAsk',fr.ask]]) {
-    const b=$('#'+id); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);
+  for(const [id,on] of [['frSlow',fr.rate<1],['frNotes',fr.notes],['frWide',fr.wide]]) {
+    const b=$('#'+id); if(!b)continue; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);
   }
   const v=$('#frV');
   $('#frPlay').textContent=fr.waiting?'Answer':fr.hold?'Resume':v.ended?'Replay':v.paused?'Play':'Pause';
@@ -4223,9 +4498,12 @@ function frInfo(){
   if(!a){$('#frInfo').innerHTML=escapeHtml(fr.clip.title)+frPlayLine(fr.clip);$('#frToPlay')?.addEventListener('click',frOpenPlay);return;}
   const source=a.cause_source?'<small>From the player</small>':'';
   const sound=(a.audio||[]).map(x=>'<small>From the audio · '+x.t.toFixed(1)+'s · '+escapeHtml(x.heard)+(x.confidence==='likely'?' (likely)':'')+'</small>').join('');
-  $('#frInfo').innerHTML=`<div class="ln"><i>Film</i><b>${escapeHtml(a.headline)}</b></div>
+  const result=frResult(fr.clip);
+  if(!gm.data[fr.clip.g]){const c=fr.clip;gmLoad(c.g).then(d=>{if(d&&fr.clip===c&&!$('#frEntry')?.contains(document.activeElement))frInfo();});}
+  $('#frInfo').innerHTML=`<div class="ln"><i>What</i><b>${escapeHtml(a.headline)}</b></div>
+    ${result?`<div class="ln"><i>Result</i><span>${escapeHtml(result)}</span></div>`:''}
     <div class="ln"><i>Why</i><span>${escapeHtml(a.pattern)}${source}</span></div>
-    <div class="ln"><i>${frGood(fr.clip)?'Repeat':'Fix'}</i><span>${escapeHtml(a.fix)}</span></div>
+    <div class="ln"><i>${frGood(fr.clip)?'Do it again':'Next time'}</i><b>${escapeHtml(a.fix)}</b></div>
     ${frPlayLine(fr.clip)}${sound}${frChips()}<div id="frMine"></div>
     <div class="frLinks"><button id="frAdd">Add a note</button><button id="frExport">Export notes</button><button id="frImport">Import notes</button><input id="frFile" type="file" accept=".json,application/json" hidden></div>
     <form id="frEntry" hidden><select id="frNum" required aria-label="Your jersey"></select><textarea id="frText" rows="2" maxlength="200" required placeholder="Your note · 200 characters" aria-label="Your note"></textarea><button class="frBtn" type="submit">Save</button></form><small role="status" id="frStatus"></small>`;
@@ -4270,6 +4548,7 @@ function frAnswerTime(now,t){
 
 function frResume() {
   const v=$('#frV');
+  if(fr.hold)fr.resumed=performance.now();
   fr.waiting=false;fr.hold=0;
   v.play().catch(()=>{if(v===$('#frV')) frControls();});
   frControls();
@@ -4298,6 +4577,7 @@ function frToggle() {
   if(v.paused) frResume(); else v.pause();
 }
 function frReplay() {
+  $('.frOffer')?.remove();
   if(fr.freeze) {fr.summary=false;$('.frEnd')?.remove();frSeekTo(fr.freeze.t-2,true);}
 }
 function frWhatsNew(){
@@ -4319,11 +4599,13 @@ function frWhatsNew(){
 }
 async function openFilm(id,series=-1,options={}) {
   if(!CLIPS.length)return toast("Local film is unavailable.");
+  if(gm.on)gmStop();qzStop();
   frEndPair();
   Object.assign(fr,{row:options.row,focus:options.focus,browse:options.browse,mine:options.mine});
   if(options.home||options.moment||options.pair||options.exact)fr.notes=true;
   const el=$('#filmRoom'),fresh=!fr.open,request=++frRequest;
   clearTimeout(fr.cleanup);cancelAnimationFrame(fr.raf);
+  const old=frGrab();fr.resumed=0;
   $('#frV')?.pause();
   document.body.classList.add('fr-open');
   Object.assign(fr,{last:null,answer:null,blend:null,lastCam:null,activeRing:null});
@@ -4333,14 +4615,12 @@ async function openFilm(id,series=-1,options={}) {
     fr.open=true;fr.notes=true;fr.ask=false;fr.wide=false;fr.zoom=1;fr.zoomAt=0;
     let saved;
     try{saved=JSON.parse(localStorage.getItem('playiq.film'));}catch{}
-    const viewer=frViewer(saved);
-    fr.player=id?null:viewer??null;
+    const viewer=frViewer();
+    fr.player=id&&!options.mine?null:viewer??null;pbStopThumb();frCourt();
     fr.game='Both';fr.filter='All';
     playing=false;updatePlayBtn();
-    fr.pending=frIndex();
-    if(viewer!==undefined){try{localStorage.setItem(frPickKey,viewer??'team');}catch{}}
-    if(!id&&viewer===undefined&&frNumbers.length)return frChooseViewer(el);
-    if(!id&&fr.player===null&&saved?.player===null){
+    fr.pending=frData.size?null:frWarm();
+    if(!id&&options.who===undefined&&fr.player===null&&saved?.player===null){
       if(Object.hasOwn(frGames,saved.game))fr.game=saved.game;
       if(frFilters.includes(saved.filter))fr.filter=saved.filter;
       if(frSelection().some(c=>c.id===saved.clip))id=saved.clip;
@@ -4350,10 +4630,12 @@ async function openFilm(id,series=-1,options={}) {
     el.onclick=null;
     el.innerHTML='<button class="frBtn" id="frX">Loading film · Close</button>';
     $('#frX').onclick=closeFilm;
-    const index=await fr.pending;
+    await fr.pending;
     if(request!==frRequest)return;
-    frApplyIndex(index);fr.pending=null;
+    fr.pending=null;
   }
+  if(options.who!==undefined)fr.player=options.who;
+  if(options.home){fr.filter='All';fr.order=null;if(options.who!==undefined)fr.game='Both';}
   if(options.exact){fr.filter='All';fr.player=null;fr.ask=false;}
   const target=CLIPS.find(x=>x.id===id);
   if(target&&!frMatches(target,fr.filter)){
@@ -4381,16 +4663,18 @@ async function openFilm(id,series=-1,options={}) {
   }
   const profileHome=home&&fr.player!==null;
   el.innerHTML=`<div class="frWrap${profileHome?' frHome':''}"><div class="frMain">${top}
-    <div class="frStage"><video id="frV" playsinline muted preload="auto" src="${FILM_BASE}film/clips/${c.id}.mp4"></video>
+    <div class="frStage"><video id="frV" playsinline muted preload="auto" src="${frSrc(c.id)}"></video>
     <div class="frDim"></div><canvas id="frC"></canvas><span class="frGlass frTag frLabel" hidden></span></div>
     <div class="frDock" hidden></div><div class="frBar"><button class="frStep" id="frPrev" aria-label="Previous clip">‹</button><button class="frBtn frPrimary" id="frPlay">Play</button>
     <div class="frRail"><input id="frSeek" type="range" aria-label="Seek" min="0" max="1000" value="0"><span hidden class="frTick"></span></div>
     <span class="tm" id="frTm"></span><button class="frStep" id="frNext" aria-label="Next clip">›</button>
-    <div class="frMore"><button id="frReplay" class="frBtn">Replay moment</button><button id="frSlow" title="Half speed">½×</button><button id="frWide">Wide</button><button id="frNotes">Notes</button></div></div>
+    <div class="frMore"><button id="frReplay" class="frBtn">See it again</button><button id="frSlow" title="Half speed">½×</button><button id="frWide">Wide</button><button id="frNotes">Notes</button></div></div>
     <div class="frInfo frGlass" id="frInfo"></div></div><div class="frList${fresh?' frIntro':''}"></div></div>`;
   el.hidden=false; requestAnimationFrame(()=>{if(fr.clip)el.classList.add('in');});
   const v=$('#frV'),stage=$('.frStage');
-  fr.view={v,stage,cv:$('#frC'),tag:$('.frTag'),rail:$('#frSeek'),timer:$('#frTm')};
+  frMelt(stage,v,old);
+  const view=fr.view={v,stage,cv:$('#frC'),tag:$('.frTag'),rail:$('#frSeek'),timer:$('#frTm'),W:stage.clientWidth,H:stage.clientHeight};
+  const size=new ResizeObserver(()=>{if(fr.view!==view)return size.disconnect();view.W=stage.clientWidth;view.H=stage.clientHeight;});size.observe(stage);
   fr.view.parts={};
   for(const key of ['call','line','now','actual','cover']){
     const el=document.createElement('span');
@@ -4398,15 +4682,19 @@ async function openFilm(id,series=-1,options={}) {
   }
   const active=()=>fr.clip===c&&fr.view.v===v;
   v.playbackRate=fr.rate;
-  v.onerror=()=>{if(active()) stage.insertAdjacentHTML('beforeend','<div class="frMiss">The film clips are only on the coach’s computer.</div>');};
+  v.onerror=()=>{
+    if(!active())return;
+    if(frLite&&!v.dataset.full){v.dataset.full=1;v.src=frSrc(c.id,true);return frResume();}
+    stage.insertAdjacentHTML('beforeend','<div class="frMiss">This clip didn’t load. Check the internet and try again.</div>');
+  };
   v.onplay=v.onpause=()=>{if(active())frControls();};
   v.onended=()=>{
     if(!active())return;
     if(fr.answer)return frReturn(true);
     if(fr.mine){
-      const list=frSelection();
-      if(list[series+1])return openFilm(list[series+1].id,series+1,{mine:true});
-      return frControls();
+      const list=frSelection(),i=list.indexOf(c)+1,next=list[i]&&{id:list[i].id,i};
+      if(next&&frGood(c))return openFilm(next.id,i,{mine:true});
+      frOffer(c,next);return frControls();
     }
     const picks=FR_THREE[fr.game]||[];
     if(series>=0&&series<picks.length-1)return openFilm(picks[series+1],series+1);
@@ -4460,8 +4748,10 @@ async function openFilm(id,series=-1,options={}) {
   fr.raf=requestAnimationFrame(frDraw);
 }
 function closeFilm() {
+  wtStop();
+  if(gm.on)gmStop();qzStop();
   frEndPair();
-  ++frRequest;fr.open=false;fr.empty=false;$('#frUpdate')?.remove();
+  ++frRequest;fr.open=false;frCourt();frCard();fr.empty=false;$('#frUpdate')?.remove();
   document.body.classList.remove('fr-open');fr.answer=null;
   const el=$('#filmRoom');cancelAnimationFrame(fr.raf);fr.clip=null;fr.hold=0;
   $('#frV')?.pause();el.classList.remove('in');
@@ -4864,14 +5154,18 @@ function frCaption(note,t,W,now){
 }
 function frDraw(now){
   fr.raf=requestAnimationFrame(frDraw);
+  wtTick(now);
   const {v,cv,stage,tag,rail,timer}=fr.view;
-  const dpr=Math.min(2,devicePixelRatio||1),rect=cv.getBoundingClientRect(),W=rect.width,H=rect.height;
-  if(!W||!H||v.seeking||$('#frUpdate'))return;
+  frHealth(v,now);
+  const dpr=Math.min(frLite?1:2,devicePixelRatio||1),{W,H}=fr.view;
+  if(!W||!H||v.seeking||v.readyState<2||$('#frUpdate'))return;
+  if(frLite&&!v.paused&&now-(fr.drawn||0)<30)return;
+  fr.drawn=now;
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
-  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const g=fr.view.g||=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
   let t=v.currentTime||0;
   const D=v.duration||0,f=fr.freeze;
-  if(D)rail.value=Math.round(t/D*1000);
+  if(D&&now-(fr.railed||0)>90){fr.railed=now;rail.value=Math.round(t/D*1000);}
   const label=t.toFixed(1)+' / '+D.toFixed(1)+'s';
   if(timer.textContent!==label)timer.textContent=label;
   if(!f)return;
@@ -4882,13 +5176,18 @@ function frDraw(now){
   }
   if(fr.answer){frAnswerTime(now,t);if(!fr.answer)return;}
   if(fr.hold&&now>=fr.hold)frResume();
+  if(!v.paused)frPace(v,t,f,now);
+  if(D&&t>D*.45&&now-(fr.looked||0)>500){
+    fr.looked=now;const list=frSelection();frPreload(fr.series>=0&&!fr.mine?(FR_THREE[fr.game]||[])[fr.series+1]:list[list.indexOf(fr.clip)+1]?.id,'',v);
+    if(fr.player!=null&&me?.pick===fr.player)frSaw(fr.player,fr.clip.id);
+  }
   if(!fr.answer&&!fr.done&&fr.notes&&!v.paused&&t>=f.t){
     fr.done=true;v.pause();v.currentTime=f.t;
     fr.waiting=fr.ask;fr.hold=fr.ask?Infinity:now+f.hold*1000;frControls();
   }
   if(fr.hold)t=f.t;
   const ans=fr.answer,scene=ans?.data||fr.ann;
-  stage.classList.toggle('hold',!!fr.hold||!!ans?.until);
+  const held=!!fr.hold||!!ans?.until; if(fr.view.held!==held){stage.classList.toggle('hold',held);fr.view.held=held;}
   const cam=frCamera(scene.cam||fr.ann.cam,t,now);
   if(fr.blend?.cam){
     const u=frEase((now-fr.blend.at)/460);
@@ -4896,22 +5195,23 @@ function frDraw(now){
     if(u>=1)fr.blend=null;
   }
   fr.lastCam=cam;
-  v.style.transform='matrix('+[cam.z,0,0,cam.z,cam.x*W,cam.y*H].join(',')+')';
+  const matrix='matrix('+[cam.z,0,0,cam.z,cam.x*W,cam.y*H].join(',')+')';
+  if(fr.view.matrix!==matrix){v.style.transform=matrix;fr.view.matrix=matrix;}
   const marks=ans?.slow?(scene.steps[Math.min(ans.step,scene.steps.length-1)]?.marks||[]):(fr.notes||ans?scene.marks:[]);
   const note=marks.find(m=>m.type==='note'&&t>=m.t0&&t<m.t1);
   const decision=!ans&&fr.notes&&!fr.waiting&&!!fr.ann.teach&&(!!fr.hold||Math.abs(t-f.t)<.035);
-  for(const el of Object.values(fr.view.parts))if(!decision)el.hidden=true;
+  if(!decision)for(const el of Object.values(fr.view.parts))if(!el.hidden)el.hidden=true;
   if(decision){stage.querySelector('.frLt')?.remove();fr.caption=null;}
   else frCaption(note,t,W,now);
   const r=marks.find(m=>m.type==='ring'&&t>=m.keys[0].t&&t<=m.keys.at(-1).t);
   if(r&&!fr.waiting)frTeach(g,fr.ann,r,t,W,H,cam,decision,now);
-  else {tag.hidden=true;fr.view.layout=null;fr.view.reveal=0;}
+  else {if(!tag.hidden)tag.hidden=true;fr.view.layout=null;fr.view.reveal=0;}
   if(!decision)for(const m of marks)if(['zone','spot','arrow','path','line'].includes(m.type))frInk(g,m,t,W,H,cam);
 }
 addEventListener('keydown',e=>{
   if(frPair&&e.key===' '&&e.target.closest?.('button'))return;
   if(frPair&&e.key!=='Escape'&&e.key!==' '&&!e.key.startsWith('Arrow'))return;
-  if($('#frUpdate')||e.altKey||e.metaKey||e.ctrlKey)return;
+  if(!$('#whoAre').hidden||$('#frUpdate')||e.altKey||e.metaKey||e.ctrlKey)return;
   if(!fr.clip){if(e.key==='Escape'&&document.body.classList.contains('fr-open')){e.stopImmediatePropagation();closeFilm();}return;}
   if(e.target.closest?.('.frCompare, .frGames, .frList button, #frToPlay')&&[' ','Enter'].includes(e.key))return;
   if(e.target.closest?.('#frEntry')){if(e.key==='Escape')$('#frAdd').click();return;}
@@ -4948,7 +5248,7 @@ function frEndPair(){
   if(!frPair)return;
   const {slot,time,was2d,watch}=frPair;
   watch.disconnect();
-  slot.replaceWith(canvas);frPair=null;
+  slot.replaceWith(canvas);frPair=null;frCourt();
   $('#filmRoom').classList.remove('frPaired');
   playTime=time;playing=false;view2d=was2d;
   resetFigures();resize();updatePlayBtn();
@@ -4966,7 +5266,7 @@ function frShowPair(c){
   const watch=new ResizeObserver(resize);
   frPair={video,slot,watch,sync,label:grid.querySelector('span'),time:playTime,was2d:view2d};
   view2d=false;playTime=0;playing=false;resetFigures();watch.observe(canvas.parentElement);resize();
-  fr.done=true;fr.notes=false;video.playbackRate=1;
+  fr.done=true;fr.notes=false;video.playbackRate=1;frCourt();
   $('.frGames').replaceWith(Object.assign(document.createElement('strong'),{textContent:play.name}));
   const bar=$('.frBar');
   bar.querySelector('.frMore').hidden=true;
@@ -5228,13 +5528,13 @@ function setUiMode(m) {
   try { if (m !== 'coach') setBig(false); } catch (e) {}
   $$('nav.modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   $$('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + m));
-  if (m === 'coach') setCoachTab(coachTab);
+  if (m === 'coach') setCoachTab(coachTab); else { document.body.classList.remove('wtOn'); wtClose(); }
   if (m === 'watch') renderYou();
   if (m === 'practice') renderPractice();
   if (m === 'game') renderGamePanel();
   if (edPreviewing && !(m === 'coach' && coachTab === 'draw')) { edPreviewing = false; setPlay(clone(curPlayObj())); }
 }
-$$('nav.modes button').forEach(b => b.onclick = () => { if (mode === 'watch' && !game) setUiMode(b.dataset.mode); });
+$$('nav.modes button').forEach(b => b.onclick = () => { if (b.dataset.mode === 'film') return game ? toast('Finish the game first') : openFilm(null, -1, { home: true }); if (mode === 'watch' && !game) setUiMode(b.dataset.mode); });
 let coachTab = 'team';
 $$('#coachTabs button').forEach(b => b.onclick = () => setCoachTab(b.dataset.c));
 function setCoachTab(c) {
@@ -5242,10 +5542,12 @@ function setCoachTab(c) {
   coachTab = c;
   try { if (c !== 'draw') setBig(false); else if (innerWidth <= 820 && !sessionStorage.getItem('piq_big_off')) setTimeout(() => { if (coachTab === 'draw' && uiMode === 'coach' && ed) setBig(true); }, 250); } catch (e) {}
   $$('#coachTabs button').forEach(x => x.classList.toggle('on', x === b));
-  ['team', 'games', 'results', 'draw', 'files'].forEach(c => $('#c-' + c).style.display = c === coachTab ? '' : 'none');
+  ['team', 'games', 'results', 'watch', 'draw', 'files'].forEach(c => $('#c-' + c).style.display = c === coachTab ? '' : 'none');
   if (coachTab === 'team') renderTeam();
   if (coachTab === 'games') renderGames();
   if (coachTab === 'results') renderCoach();
+  document.body.classList.toggle('wtOn', coachTab === 'watch');
+  if (coachTab === 'watch') wtOpen(); else wtClose();
   if (coachTab === 'draw' && !ed) edLoad(curPlayId === 'free' ? plays[0] : curPlayObj());
   else if (coachTab === 'draw') edPreview();
   if (coachTab !== 'draw' && edPreviewing) { edPreviewing = false; setPlay(clone(curPlayObj())); }
@@ -5288,6 +5590,7 @@ const QUAL = [   // level 0 = best
   { pr: Math.min(devicePixelRatio, 1), shadow: 2048, playerShadow: true, refl: 768 },
   { pr: Math.min(devicePixelRatio, 1), shadow: 1024, playerShadow: false, refl: 512 },
   { pr: Math.min(devicePixelRatio, .8), shadow: 1024, playerShadow: false, refl: 0 },
+  { pr: Math.min(devicePixelRatio, .65), shadow: 512, playerShadow: false, refl: 0 },
 ];
 function applyQuality(l) {
   qualLvl = l; const q = QUAL[l];
@@ -5300,15 +5603,15 @@ function applyQuality(l) {
 function setQualMode(m) {
   qualMode = m; localStorage.setItem('piq_qual', m); qAcc = qN = qGood = 0;
   $$('#qualSeg button').forEach(b => b.classList.toggle('on', b.dataset.q === m));
-  applyQuality(m === 'sharp' ? 0 : m === 'smooth' ? 3 : 1);
+  applyQuality(m === 'sharp' ? 0 : m === 'smooth' ? 3 : frLite ? 3 : Math.min(3, Number(localStorage.getItem('piq_qual_lvl')) || 1));
 }
 function qualityTick(dt) {
   if (qualMode !== 'auto' || document.hidden) return;
   qAcc += dt; qN++;
   if (qAcc < 2) return;
   const avg = qAcc / qN; qAcc = qN = 0;
-  if (avg > 0.0225 && qualLvl < QUAL.length - 1) { applyQuality(qualLvl + 1); qGood = 0; }
-  else if (avg < 0.0175 && qualLvl > 1) { if (++qGood >= 4) { applyQuality(qualLvl - 1); qGood = 0; } }
+  if (avg > 0.0225 && qualLvl < QUAL.length - 1) { applyQuality(qualLvl + 1); qGood = 0; localStorage.setItem('piq_qual_lvl', Math.min(3, qualLvl)); }
+  else if (avg < 0.0175 && qualLvl > 1) { if (++qGood >= 4) { applyQuality(qualLvl - 1); qGood = 0; localStorage.setItem('piq_qual_lvl', Math.min(3, qualLvl)); } }
   else qGood = 0;
 }
 $$('#qualSeg button').forEach(b => b.onclick = () => setQualMode(b.dataset.q));
@@ -5325,7 +5628,7 @@ addEventListener('resize', resize);
 // ---------------------------------------------------------------------------
 function renderCoach() {
   const all = loadAttempts();
-  if (!all.length) { $('#summary').innerHTML = 'No runs yet. When players use <b>Practice</b>, their scores show up here.'; $('#attempts').innerHTML = ''; return; }
+  if (!all.length) { $('#summary').innerHTML = 'No practice runs on this device yet.'; $('#attempts').innerHTML = ''; return; }
   const groups = {};
   for (const a of all) (groups[`${a.name}|${a.play}|${a.position}`] ||= []).push(a);
   const rows = Object.values(groups).map(g => {
@@ -5350,7 +5653,7 @@ $('#expCsv').onclick = () => {
 $('#expJson').onclick = () => download(`playiq-results-${curName().replace(/\W+/g, '_')}.json`, JSON.stringify({ type: 'results', attempts: loadAttempts(), games: loadGames() }, null, 2));
 $('#clrAtt').onclick = () => { if (confirm('Delete all saved results on this device? This cannot be undone.')) { saveAttempts([]); renderCoach(); } };
 $('#expPlays').onclick = () => download('playiq-playbook.json', JSON.stringify({ type: 'playbook', plays }, null, 2));
-$('#resetPlays').onclick = () => { if (!confirm('Replace your playbook with the default film plays?')) return; plays = clone(DEFAULT_PLAYS).map(normalizePlay); savePlays(); curPlayId = plays[0].id; setPlay(clone(plays[0])); renderPlayList(); ed = null; };
+$('#resetPlays').onclick = () => { if (!confirm('Replace the whole team’s playbook with the film plays? Plays the coaches made will be gone for everyone.')) return; plays = clone(DEFAULT_PLAYS).map(normalizePlay); savePlays(); curPlayId = plays[0].id; setPlay(clone(plays[0])); renderPlayList(); ed = null; };
 let fileTarget = null;
 $('#impAtt').onclick = () => { fileTarget = 'results'; $('#fileIn').click(); };
 $('#impPlays').onclick = () => { fileTarget = 'plays'; $('#fileIn').click(); };
@@ -5965,12 +6268,16 @@ const profileDoc = (acc, extra = {}) => { const { salt, hash, uid, ...p } = acc;
 const authErr = e => ({ 'auth/invalid-credential': 'Wrong password. Ask Coach to reset it if you forgot.', 'auth/wrong-password': 'Wrong password. Ask Coach to reset it if you forgot.', 'auth/too-many-requests': 'Too many tries – wait a minute and try again.', 'auth/network-request-failed': 'No internet connection.', 'auth/weak-password': 'Password needs at least 6 characters.', 'auth/email-already-in-use': 'That username is taken – try adding your number.', 'permission-denied': 'Not allowed.' }[e?.code] || 'Something went wrong – try again.');
 let pushT = 0;
 function cloudPushTeam() {
-  if (!cloud.on || cloud.applying || me?.role !== 'coach' || !cloud.auth?.currentUser) return;
+  if (me?.tap && !me.synced && !cloud.applying && !me.warned) { me.warned = true; toast('Saved on this device. Not shared with the team yet.'); }
+  if (!cloud.on || cloud.applying || me?.role !== 'coach' || !cloud.auth?.currentUser || me.tap && !me.synced) return;
   clearTimeout(pushT);
-  pushT = setTimeout(() => { cloudPushPublic(); return F().setDoc(dref('team', 'main'), { plays: JSON.stringify(plays), gamelog: JSON.stringify(loadLog()), roster: JSON.stringify(roster), updated: new Date().toISOString() }, { merge: true }).catch(e => { console.warn(e); toast('Couldn’t save to the cloud – check your internet'); }); }, 500);
+  pushT = setTimeout(() => { cloudPushPublic();
+    const now = { plays: JSON.stringify(plays), gamelog: JSON.stringify(loadLog()), roster: JSON.stringify(roster) }, had = cloud.team || {};   // send only what changed, so two coaches never undo each other
+    const diff = Object.fromEntries(Object.entries(now).filter(([k, v]) => v !== had[k])); if (!Object.keys(diff).length) return;
+    return F().setDoc(dref('team', 'main'), { ...diff, updated: new Date().toISOString() }, { merge: true }).catch(e => { console.warn(e); toast('Couldn’t save to the cloud – check your internet'); }); }, 500);
 }
 function cloudPushUsers(list) {
-  if (!cloud.on || cloud.applying || !cloud.auth?.currentUser) return;
+  if (cloud.auth?.currentUser?.isAnonymous || !cloud.on || cloud.applying || !cloud.auth?.currentUser) return;
   for (const u of list) {
     const uid = cloud.users[u.user]; if (!uid) continue;
     const doc = profileDoc({ ...u, uid }), s = JSON.stringify(doc);
@@ -5985,15 +6292,18 @@ function cloudPushUsers(list) {
   }
 }
 function cloudPushAttempts(all) {
-  if (!cloud.on || cloud.applying || !cloud.auth?.currentUser) return;
+  if (cloud.auth?.currentUser?.isAnonymous || !cloud.on || cloud.applying || !cloud.auth?.currentUser) return;
   if (!all.length && me?.role === 'coach') { F().getDocs(F().collection(cloud.db, 'attempts')).then(s => s.forEach(d => F().deleteDoc(d.ref))).catch(console.warn); return; }
   for (const a of all) { const key = a.ts + '|' + a.name; if (cloud.attSeen.has(key)) continue; cloud.attSeen.add(key); F().addDoc(F().collection(cloud.db, 'attempts'), { uid: cloud.auth.currentUser.uid, a: JSON.stringify(a) }).catch(console.warn); }
 }
 function applyTeam(d) {
   if (!d.exists()) return;
-  const x = d.data(); cloud.applying = true;
+  const x = d.data(); cloud.applying = true; if (me?.role === 'coach') cloud.team = { plays: x.plays, gamelog: x.gamelog, roster: x.roster };
   try {
     if (x.feedback) { try { const mine = fbLoad(), ids = new Set(mine.map(f => f.id)), theirs = JSON.parse(x.feedback).filter(f => f && f.id && !ids.has(f.id)); if (theirs.length) localStorage.setItem('piq_feedback', JSON.stringify([...mine, ...theirs].sort((a, b) => String(a.at).localeCompare(String(b.at))).slice(-200))); } catch (e) {} }
+    if (x.plays) {   // the team's copy was saved before these film plays existed: add them once (a later delete by a coach sticks)
+      try { const list = JSON.parse(x.plays), add = DEFAULT_PLAYS.filter(d => d.since && String(x.updated || '') < d.since && !list.some(p => p.id === d.id)); if (add.length) x.plays = JSON.stringify([...list, ...clone(add)]); } catch (e) {}
+    }
     if (x.plays && x.plays !== localStorage.getItem('bps_plays')) {
       localStorage.setItem('bps_plays', x.plays); plays = loadPlays();
       if (curPlayId !== 'free' && !plays.some(p => p.id === curPlayId)) curPlayId = plays[0].id;
@@ -6035,7 +6345,7 @@ async function cloudStart(user) {   // signed in: pull everything, then keep lis
 function renderTeamCode() {
   const el = $('#teamCode'); if (!el) return;
   el.style.display = cloud.on && me?.role === 'coach' && cloud.code ? '' : 'none';
-  el.innerHTML = `Team code: <b>${escapeHtml(cloud.code)}</b> – players type this when they make their own account. Their account works on any phone or computer.`;
+  el.innerHTML = `Team code: <b>${escapeHtml(cloud.code)}</b>. Nobody needs it to open the app.`;
 }
 async function cloudSignIn(u, p, wantCoach) {
   const lg = await F().getDoc(dref('logins', u));
@@ -6102,13 +6412,13 @@ function showAuth(view = authView) {
     const coachSignIn = view === 'coach' && (coach || cloud.on);
     html = head + (coachSignIn ? `<label for="auU">Coach username</label><input id="auU" type="text" autocapitalize="off" value="${escapeHtml(coach?.user || '')}">
        <label for="auP">Password</label>${pw('auP')}
-       <button class="btn pri big" id="auGo">Sign in as coach</button><div class="err" id="auErr"></div>${cloud.on ? '<div class="alt">First time? <button class="linkbtn" data-v="coachNew">Set up the team</button></div>' : ''}`
-      : `<div class="tip">First time? Set up the coach account. You'll use it to draw plays and share them with the team.</div>
+       <button class="btn pri big" id="auGo">Sign in as coach</button><div class="err" id="auErr"></div>`
+      : `<div class="tip">You don’t need a password. Close this and tap your name. To use a password on this device, make one here.</div>
        <label for="auN">Your name</label><input id="auN" type="text" placeholder="e.g. Coach Rivera" maxlength="24">
        <label for="auU">Username</label><input id="auU" type="text" placeholder="e.g. coach" autocapitalize="off" maxlength="20">
        <label for="auP">Password <span class="help">(6+ characters)</span></label>${pw('auP')}
        <button class="btn pri big" id="auGo">Create coach account</button><div class="err" id="auErr"></div>`) +
-      `<div class="alt">Players don’t sign in – just close this. · <button class="linkbtn" data-v="dev">Developer login</button></div>`;
+      `<div class="alt">Players just tap their name. · <button class="linkbtn" data-v="dev">Developer login</button></div>`;
   }
   $('#authCard').innerHTML = html;
   $('#auth').style.display = 'flex';
@@ -6162,10 +6472,10 @@ function enterGuest(tour) {   // everyone who isn't the coach: no account, nothi
 }
 function cloudGuest() {   // the team's playbook is public to read, so players see Coach's plays without an account
   if (!cloud.on) return;
-  cloud.unsub.push(F().onSnapshot(dref('team', 'public'), d => { if (me?.guest) applyTeam(d); }, e => console.warn('public playbook', e)));
+  cloud.unsub.push(F().onSnapshot(dref('team', 'public'), d => { if (me?.guest || me?.tap && !me.synced) applyTeam(d); }, e => console.warn('public playbook', e)));
 }
 function cloudPushPublic() {
-  if (!cloud.on || me?.role !== 'coach' || !cloud.auth?.currentUser) return;
+  if (!cloud.on || me?.role !== 'coach' || !cloud.auth?.currentUser || me.tap && !me.synced) return;
   F().setDoc(dref('team', 'public'), { plays: JSON.stringify(plays), updated: new Date().toISOString() }).catch(e => console.warn('public playbook', e));
 }
 function enterDev(code) {   // test coach: every coach tool, cut off from the team's online data
@@ -6181,7 +6491,7 @@ function enterDev(code) {   // test coach: every coach tool, cut off from the te
   toast('Test coach – your plays are saved on this device. Use the menu to export them.');
 }
 function signIn(acc) {
-  me = acc; renderTeamCode(); cloudPushPublic();
+  wtStop(); localStorage.removeItem(ID_KEY); whoClose(); me = acc; renderTeamCode(); cloudPushPublic();
   if (!acc.guest) localStorage.setItem('piq_session', acc.id); else localStorage.removeItem('piq_session');
   $('#auth').style.display = 'none';
   applyUser();
@@ -6190,9 +6500,11 @@ function signIn(acc) {
 function applyUser() {
   setTimeout(() => typeof maybeDimHint === 'function' && maybeDimHint(), 800);
   document.body.classList.toggle('isCoach', me?.role === 'coach');
-  $('#ucAv').textContent = me && !me.guest ? initials(me) : '🔑';
-  $('#ucName').textContent = me && !me.guest ? me.name : 'Coach sign in';
-  $('#ucSub').textContent = !me ? '' : me.dev ? 'Test · saved on this device' : me.role === 'coach' ? 'Coach' : me.guest ? 'Players don’t need to' : me.pos ? `${me.pos} · ${POS[me.pos][1]}${allSpots().length > 1 ? ` +${allSpots().length - 1}` : ''}` : allSpots().length ? `Spots ${allSpots().join(' · ')}` : 'No position yet';
+  document.body.classList.toggle('tapCoach', !!me?.tap);
+  const named = me && (!me.guest || me.pick != null);
+  $('#ucAv').textContent = named ? initials(me) : '?';
+  $('#ucName').textContent = named ? me.name : 'Who are you?';
+  $('#ucSub').textContent = !me ? '' : me.dev ? 'Test · saved on this device' : me.role === 'coach' ? 'Coach' : me.pick != null ? 'Player' : me.guest ? 'Pick your name' : me.pos ? `${me.pos} · ${POS[me.pos][1]}${allSpots().length > 1 ? ` +${allSpots().length - 1}` : ''}` : allSpots().length ? `Spots ${allSpots().join(' · ')}` : 'No position yet';
   if (me?.pos) selPos = me.pos;
   if (spotFor(curPlayId)) selPos = spotFor(curPlayId);
   if (me?.role !== 'coach' && uiMode === 'coach') setUiMode('watch');
@@ -6210,15 +6522,15 @@ function signOut() {
   if (mode !== 'watch') stopRun();
   enterGuest(false); cloudGuest();
 }
-$('#userChip').onclick = e => { e.stopPropagation(); if (!me || me.guest) return showAuth('coach'); const m = $('#userMenu'); m.style.display = m.style.display === 'block' ? 'none' : 'block'; $('#umPass').style.display = me.guest || me.dev ? 'none' : ''; };
+$('#userChip').onclick = e => { e.stopPropagation(); if (!me || me.guest && me.pick == null) return whoOpen(); const m = $('#userMenu'); m.style.display = m.style.display === 'block' ? 'none' : 'block'; $('#umPass').style.display = me.guest || me.dev || me.tap ? 'none' : ''; };
 document.addEventListener('click', () => $('#userMenu').style.display = 'none');
-$('#umOut').onclick = signOut;
+$('#umOut').onclick = () => me?.dev ? signOut() : whoOpen();
 $('#umTour').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player');
 // Feedback: a coach types or dictates what is broken or what he wants changed. Kept on the device and, for a signed-in coach, with the team.
 const fbLoad = () => { try { return JSON.parse(localStorage.getItem('piq_feedback')) || []; } catch (e) { return []; } };
 function fbStore(list) {
   list = list.slice(-200); localStorage.setItem('piq_feedback', JSON.stringify(list));
-  try { if (cloud.on && me?.role === 'coach' && !me.dev && cloud.auth?.currentUser) F().setDoc(dref('team', 'main'), { feedback: JSON.stringify(list) }, { merge: true }).catch(e => console.warn(e)); } catch (e) {}
+  try { if (cloud.on && me?.role === 'coach' && !me.dev && !(me.tap && !me.synced) && cloud.auth?.currentUser) F().setDoc(dref('team', 'main'), { feedback: JSON.stringify(list) }, { merge: true }).catch(e => console.warn(e)); } catch (e) {}
 }
 function fbAdd(text) {
   text = String(text || '').trim().slice(0, 1500); if (text.length < 4) return false;
@@ -6300,7 +6612,7 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Auto-update: version.txt holds the newest build. A page left open on an older one reloads itself – at once if nobody is in
 // the middle of something, otherwise as soon as they finish (or come back to the tab).
-const BUILD = '2026-12-12e';
+const BUILD = '2026-12-15f';
 { let newer = false;
   const busyNow = () => !!game || mode === 'run' || mode === 'countdown' || ai.busy || ai.live || (ed && uiMode === 'coach' && coachTab === 'draw') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || !!document.querySelector('.modal.show,.modal[open]');
   const go = () => { if (!newer || busyNow()) return; try { sessionStorage.setItem('piq_updated', '1'); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
@@ -6311,8 +6623,17 @@ const BUILD = '2026-12-12e';
 }
 // Patch notes – what changed, in plain words. Bump NOTES_V when adding a new entry.
 // ---------------------------------------------------------------------------
-const NOTES_V = '2026-12-12e';
+const NOTES_V = '2026-12-15f';
 const PATCH_NOTES = [
+  { v: '2026-12-15', title: 'Your film, first', items: [
+    ['🎬', '<b>Your film is on the first screen.</b> Tap your name and you see what’s going well, what to work on, and one button that plays your clips. New clips are marked.'],
+    ['🏀', '<b>Watch the full game.</b> Start to finish with the dead time cut out. Pick any player to jump between their moments, good and bad, and see who did what, the score, and what to do next time.'],
+    ['📊', '<b>Stats and scouting.</b> Every bucket, assist and turnover counted from the film, and pages on how to beat the teams we played. Tap any point to see it.'],
+    ['❓', '<b>Quiz me is new.</b> The film stops right before the decision, you pick, then it shows what happened. Ones you miss come back.'],
+    ['👋', '<b>Tap your name and you’re in.</b> No passwords. Coaches don’t set anything up, the team is already there, and they can see how long each player has watched.'],
+    ['⚡', '<b>Film plays smoother.</b> The 3D court turns off while film is on, and slower laptops get a lighter copy on their own.'],
+    ['✏️', '<b>Two new plays from film</b>: the wide pass back to the trailer, and the high screen to the opposite wing.'],
+  ] },
   { v: '2026-12-10', title: 'Glass look, smaller panels', items: [
     ['🏀', '<b>Smoother ball, smoother app.</b> The ball no longer trails the hand or pops when it is caught, and the court now does less work each frame so it runs better on slower laptops.'],
     ['✨', '<b>IQ moved.</b> The orb sits bottom-centre with new colours and orbit rings, and its words flow in one at a time.'],
@@ -6333,7 +6654,7 @@ const PATCH_NOTES = [
     ['✏️', '<b>Drawing plays got easier.</b> In the editor, just <b>tap a player</b> and pick what he does from a list: draw his move, screen for a teammate (he screens right where he stands if he’s already beside him), pass, shoot, or undo. No more grabbing the wrong player – pick him first and the pen is his. Tool buttons now work for one line and go back to Smart drawing, and the wrong button still does what you meant.'],
     ['⏱️', '<b>Things can happen at the same time – in order.</b> Tap a player and set <b>When</b>: First, Together or After. So 5 can set the screen first and 2 can come off it a beat later, all inside one step. The seconds you type for a step now stay put.'],
     ['🎙️', '<b>Mic stays on and hears better.</b> IQ no longer swaps listening engines in the middle of a sentence, stays open for 15 minutes of quiet, turns itself back on next time, and answers out loud for every command.'],
-    ['👥', '<b>Second coach, and plays that travel.</b> Add one more coach from the Team tab. Plays you save as the test coach now stay saved, and any coach can export plays to a file and import them on another device.'],
+    ['👥', '<b>Plays that travel.</b> Plays you save as the test coach now stay saved, and any coach can export plays to a file and import them on another device.'],
     ['🎬', '<b>Run the film by voice.</b> Say it all in one go: “game speed but slow motion”, “stop on step 3 and explain”, “play it step by step” then “next” and “back”, “from step 2 at walk speed”, “explain step 4”. It happens instantly and IQ talks you through the step in its new British voice.'],
     ['📂', '<b>“Let me see Box.”</b> Ask for any play by name and it opens and runs straight away, even if the mic mishears the name a little. If IQ hears something that isn’t for it, it now says so instead of sitting silent.'],
     ['🛠️', '<b>Crash fix.</b> The big new voice no longer loads on Chromebooks and phones, where it could crash the browser.'],
@@ -6363,7 +6684,7 @@ const PATCH_NOTES = [
     ['💬', '<b>IQ is smaller and quicker to read.</b> It sits in a small corner dock, answers in one short line, and hides the details unless you open them.'],
   ] },
   { v: '2026-12-10', title: 'No more sign-in for players', items: [
-    ['🚪', '<b>Just open it.</b> Players don’t make an account or sign in any more. The app opens straight to the playbook. Only Coach signs in (top right).'],
+    ['🚪', '<b>Just open it.</b> Players don’t make an account or sign in any more. Tap your name and you’re in.'],
     ['🐢', '<b>Slow-mo.</b> Press <b>🐢 Slow-mo</b> on the play bar (or the S key) any time, even mid-play at game speed, to drop to quarter speed and talk through it. With IQ open you can just say “slow it down” and “normal speed”.'],
   ] },
   { v: '2026-12-10', title: 'IQ, new Playbook, new look', items: [
@@ -7775,15 +8096,15 @@ function spotTag(n) {
 function applySpotForPlay() { const s = spotFor(curPlayId); if (s && !game) { selPos = s; routeKey = ''; renderPractice(); renderGamePanel(); } }
 function renderYou() {
   const box = $('#youBox'); if (!box) return;
-  renderCoachBox();
-  if (!me || me.role === 'coach') { box.innerHTML = me ? `<div class="you"><span class="badge">C</span><div><b>${escapeHtml(me.name)}</b><small>Set up your team in the Coach tab.</small></div></div>` : ''; return; }
+  renderCoachBox(); frCard();
+  if (!me || me.role === 'coach') { box.innerHTML = ''; return; }
   const p = curPlayObj(), pr = playProgress(p), pos = POS[selPos];
   let next, act;
   if (!pr.watched) { next = `Watch <b>${escapeHtml(p.name)}</b> all the way through`; act = 'watch'; }
   else if (pr.best == null) { next = `Practice <b>${escapeHtml(p.name)}</b> as the ${selPos} at Walk speed`; act = 'practice'; }
   else if ((pr.bestGame ?? 0) < 80) { next = `Get <b>${escapeHtml(p.name)}</b> to Game speed (score 80+)`; act = 'practice'; }
   else { next = 'You know it! Play a <b>Mini Game</b>'; act = 'game'; }
-  box.innerHTML = `<div class="you"><span class="badge">${selPos}</span><div style="flex:1"><b>${me.guest ? 'You' : escapeHtml(me.name)} · ${pos[1]}</b><small>${spotFor(p.id) ? `${me.playSpots?.[p.id] ? `Coach has you at the ${spotFor(p.id)} in ${escapeHtml(p.name)}` : 'Position set by Coach'}${allSpots().length > 1 ? ` · You play: ${allSpots().join(' · ')}` : ''}` : me.guest ? 'Pick the position you play, then watch your spot' : 'Coach hasn’t set your position yet'}</small></div></div>
+  box.innerHTML = `<div class="you"><span class="badge">${selPos}</span><div style="flex:1"><b>${me.guest && me.pick == null ? 'You' : escapeHtml(me.name)} · ${pos[1]}</b><small>${spotFor(p.id) ? `${me.playSpots?.[p.id] ? `Coach has you at the ${spotFor(p.id)} in ${escapeHtml(p.name)}` : 'Position set by Coach'}${allSpots().length > 1 ? ` · You play: ${allSpots().join(' · ')}` : ''}` : me.guest ? 'Pick the position you play, then watch your spot' : 'Coach hasn’t set your position yet'}</small></div></div>
     <button class="card next" id="nextBtn"><span style="font-size:20px">🎯</span><span><small style="margin:0">Next up</small>${next}</span><span class="go">GO ›</span></button>`;
   $('#nextBtn').onclick = () => {
     if (act === 'watch') { setUiMode('watch'); if (!playing) togglePlay(); }
@@ -7877,10 +8198,37 @@ $('#glSave').onclick = () => {
 
 // ---- coach: team ------------------------------------------------------------
 function setRosterNum(pos, num) { if (!pos || !num) return; roster[pos] = num; localStorage.setItem('piq_roster', JSON.stringify(roster)); cpush(cloudPushTeam); applyKits(); syncRosterRow(); }
-function syncRosterRow() { $$('#rosterRow input').forEach(i => i.value = roster[i.dataset.n]); }
+function teamNums() { return frRoster.map(p => String(p.num)).sort((a, b) => a - b); }
+function teamName(n) { const w = frCleanName(roster.names?.[n]) || who(n); return w === '#' + n ? 'Number ' + n : w; }
+function rosterRowDraw() {   // who wears which number on the 3D court; a saved number that is not on the list stays picked
+  const nums = teamNums(), label = x => { const w = teamName(x); return w === 'Number ' + x ? w : x + ' · ' + w; };
+  $('#rosterRow').innerHTML = [1, 2, 3, 4, 5].map(n => {
+    const v = String(roster[n] ?? n), list = nums.includes(v) ? nums : [v, ...nums];
+    return `<label class="spotPick"><span class="help">${n} · ${POS[n][1]}</span>${nums.length ? `<select data-n="${n}">${list.map(x => `<option value="${escapeHtml(x)}" ${x === v ? 'selected' : ''}>${escapeHtml(label(x))}</option>`).join('')}</select>` : `<input type="text" data-n="${n}" value="${escapeHtml(v)}" maxlength="2" style="width:46px">`}</label>`;
+  }).join('');
+}
+function teamDraw() {
+  const nums = teamNums();
+  $('#teamNames').innerHTML = nums.length ? nums.map(n => `<div class="pl tm"><span class="avatar">${escapeHtml(n)}</span><b>${escapeHtml(teamName(n))}</b><span class="grow"></span><button class="btn sm" data-fix="${escapeHtml(n)}" aria-label="Fix the name of number ${escapeHtml(n)}">Fix name</button></div>`).join('')
+    : '<div class="help">The player list didn’t load. Check the internet and open the app again.</div>';
+  $$('#teamNames [data-fix]').forEach(b => b.onclick = () => nameFix(b.dataset.fix));
+}
+function nameFix(n) {
+  openModal(`<h3 style="margin:0 0 6px">Number ${escapeHtml(n)}</h3><p class="sub" style="margin:0 0 10px">The new name shows for coaches. Leave it empty to go back to the team list.</p><input type="text" id="nfIn" maxlength="24" value="${escapeHtml(teamName(n) === 'Number ' + n ? '' : teamName(n))}" style="width:100%"><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn sm" id="nfNo">Cancel</button><button class="btn sm pri" id="nfOk">Save name</button></div>`);
+  const i = $('#nfIn'); i.focus(); i.select();
+  const ok = () => {
+    const names = { ...(roster.names || {}) }, v = frCleanName(i.value); if (v) names[n] = v; else delete names[n];
+    roster.names = names; localStorage.setItem('piq_roster', JSON.stringify(roster)); cpush(cloudPushTeam); syncRosterRow(); closeModal(); toast('Saved');
+  };
+  $('#nfOk').onclick = ok; $('#nfNo').onclick = closeModal;
+  i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') ok(); if (e.key === 'Escape') closeModal(); }; i.onkeyup = e => e.stopPropagation();
+}
+function syncRosterRow() { rosterRowDraw(); teamDraw(); }
 function renderTeam() {
+  syncRosterRow();
+  if (me?.tap) return;   // a tapped coach has no accounts to manage
   const users = loadUsers(), players = users.filter(u => u.role === 'player');
-  $('#posCover').innerHTML = [1, 2, 3, 4, 5].map(n => { const main = players.filter(u => u.pos === n), also = players.filter(u => u.pos !== n && allSpots(u).includes(n)); return `<div><b>${n}</b>${POS[n][0]}<br><span class="${main.length || also.length ? 'ok' : 'help'}">${main.length || also.length ? [...main.map(u => `<b>${escapeHtml(u.name.split(' ')[0])}</b>`), ...also.map(u => escapeHtml(u.name.split(' ')[0]))].join(', ') : 'open'}</span></div>`; }).join('');
+  $('#posCover').innerHTML = !players.length ? '' : [1, 2, 3, 4, 5].map(n => { const main = players.filter(u => u.pos === n), also = players.filter(u => u.pos !== n && allSpots(u).includes(n)); return `<div><b>${n}</b>${POS[n][0]}<br><span class="${main.length || also.length ? 'ok' : 'help'}">${main.length || also.length ? [...main.map(u => `<b>${escapeHtml(u.name.split(' ')[0])}</b>`), ...also.map(u => escapeHtml(u.name.split(' ')[0]))].join(', ') : 'open'}</span></div>`; }).join('');
   const runs = loadAttempts();
   $('#teamList').innerHTML = players.length ? players.map(u => { const n = runs.filter(a => a.name === u.name).length; return `<div class="pl" data-id="${u.id}">
       <span class="avatar">${escapeHtml(initials(u))}</span>
@@ -7890,7 +8238,7 @@ function renderTeam() {
       <span class="grow"></span><button class="btn sm" data-a="pw" title="Set a new password">🔑 Password</button><button class="btn sm" data-a="del" title="Remove player">✕</button></div>
       <div class="spotchips" style="margin-top:6px"><span class="help" style="margin-right:2px">Can play</span>${[1, 2, 3, 4, 5].map(k => `<button data-spot="${k}" class="${u.pos === k ? 'main' : (u.spots || []).includes(k) ? 'on' : ''}" title="${u.pos === k ? 'Main spot' : 'Tap to toggle'} – ${POS[k][1]}">${k}</button>`).join('')}</div>
       <div class="perplay">${plays.map(pl => `<label>${escapeHtml(pl.name)} <select data-play="${escapeHtml(pl.id)}"><option value="">${u.pos ? 'Main (' + u.pos + ')' : '–'}</option>${[1, 2, 3, 4, 5].map(k => `<option value="${k}" ${u.playSpots?.[pl.id] === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label>`).join('')}</div></div>`; }).join('')
-    : '<div class="help">No players yet. Add them below – or players can make their own account on the sign-in screen.</div>';
+    : '<div class="help">No player accounts.</div>';
   $$('#teamList .pl').forEach(tr => {
     const id = tr.dataset.id;
     const save = fn => { const us = loadUsers(), x = us.find(u => u.id === id); fn(x); saveUsers(us); return x; };
@@ -7948,10 +8296,10 @@ const TOURS = {
   ],
   coach: [
     { t: 'Welcome, NAME! 👋', p: 'Here’s a 30-second tour of your coach tools.' },
-    { el: '#p-coach', ui: 'coach', ctab: 'team', t: '1 · Your team', p: 'Add players (just a username + password, no email) and give each one a <b>position</b>. Players see it as soon as they sign in.' },
+    { el: '#p-coach', ui: 'coach', ctab: 'team', t: '1 · Your team', p: 'Your players are already here. There is nothing to set up.' },
     { el: '#coachTabs [data-c=draw]', t: '2 · Draw plays', p: 'Pick a step, drag players to where they finish, type what happens, press <b>Save</b>.' },
     { el: '#coachTabs [data-c=results]', t: '3 · See who knows it', p: 'Every practice run and mini game shows up by player, play and position.' },
-    { el: '#coachTabs [data-c=files]', t: '4 · Share', p: 'Logins and plays live on this device. Download the team or playbook and load it on other computers.' },
+    { el: '#coachTabs [data-c=files]', t: '4 · Share', p: 'Download a copy of the playbook here, or load one.' },
     { el: 'nav.modes', t: 'What players use', p: 'Watch, Practice and Game. Try them yourself – it’s the fastest way to see what players see.' },
   ],
 };
@@ -7970,7 +8318,7 @@ function showTourStep() {
     ? `inset(${$('header').getBoundingClientRect().bottom}px 0 0)` : '';
   if (st.ui) setUiMode(st.ui);
   if (st.ctab) setCoachTab(st.ctab);
-  $('#tourT').textContent = st.t.replace('NAME', (me?.guest ? '' : tour.kind === 'coach' ? me?.name : me?.name?.split(' ')[0]) || 'there');
+  $('#tourT').textContent = st.t.replace('NAME', (me?.guest && me.pick == null ? '' : tour.kind === 'coach' ? me?.name : me?.name?.split(' ')[0]) || 'there');
   $('#tourP').innerHTML = st.p;
   $('#tourDots').innerHTML = tour.steps.map((_, i) => `<i class="${i === tour.i ? 'on' : ''}"></i>`).join('');
   $('#tourBack').style.visibility = tour.i ? 'visible' : 'hidden';
@@ -8003,21 +8351,570 @@ $('#tourNext').onclick = () => { if (tour.i >= tour.steps.length - 1) return end
 $('#tourBack').onclick = () => { if (tour.i > 0) { tour.i--; showTourStep(); } };
 $('#tourSkip').onclick = endTour;
 addEventListener('resize', () => { if (tour) showTourStep(); });
-async function initAuth() {   // the app opens straight away for everyone; only the coach has an account
-  const sid = localStorage.getItem('piq_session');
-  enterGuest(false);
+// ---------------------------------------------------------------------------
+// Your film: what each person sees first. Built only from clips that are logged.
+// ---------------------------------------------------------------------------
+const frSeen = n => { try { return JSON.parse(localStorage.getItem('playiq.seen.' + n)) || {}; } catch { return {}; } };
+function frSaw(n, id) {
+  if (n == null) return; const s = frSeen(n); if (s[id]) return;
+  s[id] = Date.now(); try { localStorage.setItem('playiq.seen.' + n, JSON.stringify(s)); } catch {}
+  frBadge();
+}
+// New clips first, then what to clean up, then what keeps coming back in both games.
+function frOrder(n) {
+  const seen = frSeen(n), repeat = new Set(frPatterns.filter(p => p.kind !== 'good').flatMap(p => frOpponents.flatMap(g => p[g.toLowerCase()]?.clips || [])));
+  const rank = c => (seen[c.id] ? 0 : 8) + (frData.get(c.id)?.coaching?.[n]?.good ?? c.good ? 0 : 4) + (repeat.has(c.id) ? 2 : 0);
+  return CLIPS.filter(c => frData.get(c.id)?.players?.includes(n)).sort((a, b) => rank(b) - rank(a)).map(c => c.id);
+}
+function frMine(n) { const ids = frOrder(n), seen = frSeen(n); return { ids, fresh: ids.filter(id => !seen[id]).length }; }
+function frBadge() { const b = $('#filmNav .fNew'); if (b) { const n = me?.pick != null && frData.size ? frMine(me.pick).fresh : 0; b.textContent = n || ''; } }
+let frWarmed = null;
+function frWarm() { return frWarmed ||= frIndex().then(x => { frApplyIndex(x); if (!frData.size) frWarmed = null; }); }
+function frCard() {
+  const box = $('#filmCard'); if (!box) return;
+  if (!CLIPS.length || !me) { box.innerHTML = ''; return; }
+  if (!frData.size && frCard.tried !== me) { frCard.tried = me; frWarm().then(() => { frCard(); frOpponents.reduce((p, g) => p.then(() => gmLoad(g)), Promise.resolve()).then(frCard); }); }
+  frBadge();
+  const n = me.pick, go = (id, text, main) => `<button data-go="${id}"${main ? ' class="main"' : ''}>${text}</button>`;
+  let h;
+  if (me.role === 'coach') h = `<div class="fcHead"><b>Team film</b><small>${escapeHtml(me.name)}</small></div><p class="one">Tap a player to see their film.</p>
+    <div class="fcTeam">${frNumbers.map(x => `<button data-n="${x}"><b>${x}</b><span>${escapeHtml(frShort(x))}</span></button>`).join('')}</div>
+    <div class="fcGo">${go('full', 'Full game', 1)}${go('scout', 'Scouting')}${go('time', 'Film time')}</div>`;
+  else if (n == null) h = `<div class="fcHead"><b>Team film</b><small>${CLIPS.length} clips</small></div><p class="one">Start with the three clips that matter most.</p><div class="fcGo">${go('three', '▶ Play 3 things', 1)}${go('full', 'Full game')}</div>`;
+  else if (!frData.size) h = `<div class="fcHead"><b>Your film</b></div><div class="fcGo">${go('page', 'Open my film', 1)}</div>`;
+  else {
+    const { ids, fresh } = frMine(n), rep = ids.map(id => frData.get(id)?.coaching?.[n]).filter(Boolean), good = rep.find(r => r.good), work = rep.find(r => !r.good);
+    const mom = gmCount(n);
+    h = ids.length ? `<div class="fcHead"><b>Your film</b><small>${ids.length} clip${ids.length > 1 ? 's' : ''}${fresh ? ` · ${fresh} new` : ' · all watched'}</small></div>
+      ${good ? `<p><i>Going well</i><span>${escapeHtml(good.point || good.line)}</span></p>` : ''}${work ? `<p><i>Work on</i><span>${escapeHtml(work.work || work.point)}</span></p>` : ''}
+      <div class="fcGo">${go('mine', '▶ Play my clips', 1)}${go('page', 'My page')}</div>`
+      : `<div class="fcHead"><b>Your film</b></div><p class="one">No clips of you yet. ${mom ? 'You do show up in the full game.' : 'Here’s what the team is working on.'}</p><div class="fcGo">${mom ? go('moments', `▶ My ${mom} moment${mom > 1 ? 's' : ''}`, 1) + go('three', 'Team clips') : go('three', '▶ Play team clips', 1) + go('page', 'My page')}</div>`;
+  }
+  box.innerHTML = `<div class="fcard">${h}</div>`;
+  box.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (game) return toast('Finish the game first');
+    if (b.dataset.n) return openFilm(null, -1, { home: true, who: Number(b.dataset.n) });
+    ({ mine: () => openFilm(frMine(n).ids[0], 0, { mine: true }), page: () => openFilm(null, -1, { home: true }), three: () => openFilm(FR_THREE.Both[0], 0),
+      full: () => gmOpen(), scout: () => gmOpen(null, { tab: 'scout' }), time: () => { setUiMode('coach'); setCoachTab('watch'); },
+      moments: () => gmOpen(frOpponents.find(g => gm.data[g]?.events.some(x => gmHas(x, n))), { who: n, play: true }) })[b.dataset.go]?.();
+  };
+}
+const frShort = n => who(n).replace(/^#\d+$/, 'Number ' + n);
+const gmHas = (e, n) => e.team === 'SACS' && (e.num === n || e.assist === n);
+const gmCount = n => Object.values(gm.data).reduce((a, d) => a + (d?.events.filter(e => gmHas(e, n)).length || 0), 0);
+$('#filmNav').hidden = !CLIPS.length;
+
+// Take over the film room for a game or a quiz: whatever was on stops first.
+async function frTake() {
+  const el = $('#filmRoom'), req = ++frRequest;
+  frEndPair(); gmStop(); qzStop(); cancelAnimationFrame(fr.raf); clearTimeout(fr.cleanup);
+  $('#frV')?.pause(); wtPrev = 0; wtSave();
+  Object.assign(fr, { clip: null, ann: null, freeze: null, answer: null, hold: 0, waiting: false, summary: false, empty: false, view: null, mine: false });
+  if (!fr.open) {
+    fr.open = true; fr.notes = true; fr.ask = false; fr.wide = false; fr.zoom = 1; fr.zoomAt = 0; fr.game = 'Both'; fr.filter = 'All'; fr.player = frViewer();
+    playing = false; updatePlayBtn(); pbStopThumb(); el.hidden = false; el.classList.add('in'); document.body.classList.add('fr-open');
+  }
+  frCourt();
+  if (!el.innerHTML) { el.innerHTML = '<button class="frBtn" id="frX">Loading film · Close</button>'; $('#frX').onclick = closeFilm; }
+  await frWarm();
+  return req === frRequest && fr.open ? el : null;
+}
+// One place to put film on a stage: melts from the last picture, keeps rate, survives a missing light copy.
+function frPut(v, src, at, play, full) {
+  const old = v.currentSrc ? frGrab(v) : null;
+  if (old) frMelt(v.parentElement, v, old);
+  v.onerror = () => { if (full && !v.dataset.full) { v.dataset.full = 1; frPut(v, full, at, play); } else if (!v.parentElement.querySelector('.frMiss')) v.insertAdjacentHTML('afterend', '<div class="frMiss">This film didn’t load. Check the internet and try again.</div>'); };
+  v.parentElement.querySelector('.frMiss')?.remove();
+  // Only the latest request can seek or resume playback during a rapid scrub.
+  v.onloadedmetadata = () => {
+    v.onloadedmetadata = null;
+    if (!v.isConnected) return;
+    v.currentTime = Math.min(at, Math.max(0, v.duration - .03));
+    if (play) v.play().catch(() => {});
+  };
+  v.src = src;
+}
+
+// ---------------------------------------------------------------------------
+// The full game, start to finish, with every logged moment for every player.
+// ---------------------------------------------------------------------------
+const gm = { on: false, g: null, d: null, data: {}, part: 0, who: null, kind: 'all', tab: 'watch', list: [], cur: null, raf: 0, v: null, hop: false, slow: false, ui: 0 };
+const GM_KIND = [['all', 'All'], ['buckets', 'Buckets'], ['assists', 'Assists'], ['turnovers', 'Turnovers'], ['stops', 'Stops'], ['right', 'Done right'], ['wrong', 'Clean up']];
+const GM_TYPE = { make2: 'scored 2', make3: 'hit a three', ft_make: 'made a free throw', miss2: 'missed a 2', miss3: 'missed a three', ft_miss: 'missed a free throw', oreb: 'grabbed our miss', dreb: 'got the rebound', steal: 'steal', block: 'block', turnover: 'turnover', foul: 'foul' };
+const gmLabel = e => e.team !== 'SACS' && e.type === 'oreb' ? 'got its own rebound' : GM_TYPE[e.type] || e.type;
+const gmWho = (e, g = gm.g) => e.team === 'SACS' ? (e.num == null ? 'SACS · Team play' : frShort(e.num)) : g + (e.num == null ? '' : ' #' + e.num);
+const gmScore = e => `SACS ${e.us}–${e.them}`;
+async function gmLoad(g) {
+  if (gm.data[g]) return gm.data[g];
+  const d = frExpand(await frRead('game_' + g.toLowerCase())); if (!d) return null;
+  d.g = g; d.parts ||= []; d.events ||= []; d.start = []; d.total = 0;
+  for (const p of d.parts) { d.start.push(d.total); d.total += p.dur; }
+  d.events = d.events.filter(e => e.p >= 0 && e.p < d.parts.length); d.events.forEach((e, i) => { e.i = i; e.at = d.start[e.p] + e.t; });
+  return gm.data[g] = d;
+}
+function gmMatch(e) {
+  const n = gm.who, k = gm.kind;
+  if (n != null && !gmHas(e, n)) return false;
+  if (k === 'all') return true;
+  if (e.team !== 'SACS') return false;
+  if (k === 'buckets') return /make/.test(e.type) && (n == null || e.num === n);
+  if (k === 'assists') return e.assist != null && (n == null || e.assist === n);
+  if (k === 'turnovers') return e.type === 'turnover';
+  if (k === 'stops') return ['steal', 'block', 'dreb'].includes(e.type);
+  return e.rw === k;
+}
+function gmStop() {
+  if (!gm.on) return; gm.on = false; cancelAnimationFrame(gm.raf); gm.v?.pause(); wtPrev = 0; wtSave(); gm.v = null; gm.cur = null;
+}
+async function gmOpen(g, opt = {}) {
+  g ||= gm.g || (fr.game !== 'Both' && fr.game) || frOpponents[0];
+  const el = await frTake(); if (!el) return;
+  const req = frRequest; if (!gm.data[g]) await gmLoad(g); if (req !== frRequest || !fr.open) return;
+  const d = gm.data[g], keep = gm.g === g && opt.tab === undefined && opt.who == null && opt.event === undefined;
+  Object.assign(gm, { on: true, g, d, tab: opt.tab || 'watch', who: opt.who !== undefined ? opt.who : keep ? gm.who : null, kind: opt.kind || (keep ? gm.kind : 'all'), cur: null, v: null, slow: false, clip: { id: 'full-' + g.toLowerCase(), g } });
+  if (gm.who != null && !d?.events.some(e => gmHas(e, gm.who)) && gm.tab === 'watch') { toast(`Nothing logged for ${frShort(gm.who)} in the full game yet. Showing everyone.`); gm.who = null; }
+  gm.hop = gm.who != null || gm.kind !== 'all';
+  const head = `<div class="frTop gmTop"><button class="frBtn" id="gmBack">‹ Clips</button><div class="frGames" role="group" aria-label="Game">${frOpponents.map(x => `<button data-g="${x}" aria-pressed="${x === g}" class="${x === g ? 'on' : ''}">${x}<small>${escapeHtml(frGames[x])}</small></button>`).join('')}</div>
+    <div class="gmTabs" role="group" aria-label="View">${[['watch', 'Full game'], ['stats', 'Stats'], ['scout', 'Scouting']].map(([t, l]) => `<button data-tab="${t}" aria-pressed="${t === gm.tab}" class="${t === gm.tab ? 'on' : ''}">${l}</button>`).join('')}</div><button class="frX frBtn" id="frX" aria-label="Close film room">×</button></div>`;
+  const none = what => `<div class="gmBox"><h4>${what} for ${g} isn’t ready yet</h4><p class="gmNote">It’s being checked against the film. The clips are ready now.</p></div>`;
+  const solo = body => `<div class="frWrap gmSolo"><div class="frMain">${head}${body}</div></div>`;
+  if (gm.tab === 'stats') el.innerHTML = solo(d?.box ? gmStats(d) : none('The box score'));
+  else if (gm.tab === 'scout') el.innerHTML = solo(d?.scout ? gmScout(d) : none('Scouting'));
+  else if (!d?.parts.length) el.innerHTML = solo(none('The full game'));
+  else el.innerHTML = `<div class="frWrap gmPage"><div class="frMain">${head}<div class="frStage"><video id="frV" playsinline muted preload="auto"></video><div class="gmCard" id="gmCard"></div></div>
+    <div class="gmLine"><div class="gmTicks" id="gmTicks"></div><input id="gmSeek" type="range" min="0" max="${Math.round(d.total * 10)}" value="0" aria-label="Game position"></div>
+    <div class="frBar gmBar"><button class="frStep" id="gmPrev" aria-label="Previous moment">‹</button><button class="frBtn frPrimary" id="frPlay">Play</button><span class="tm" id="frTm"></span><button id="gmSlow" aria-pressed="false">½×</button><button class="frStep" id="gmNext" aria-label="Next moment">›</button></div>
+    <div class="gmNow" id="gmNow"></div></div><div class="frList"><select class="gmPick" id="gmPick" aria-label="Player"><option value="">Everyone</option>${frNumbers.map(n => `<option value="${n}">${n} · ${escapeHtml(frShort(n))}</option>`).join('')}</select><div class="gmChips" id="gmChips"></div><div id="gmRows"></div></div></div>`;
+  el.onclick = e => {
+    if (e.target === el) return closeFilm();
+    const b = e.target.closest('button,tr[data-n]'); if (!b) return;
+    const s = b.dataset;
+    if (b.id === 'frX') return closeFilm();
+    if (b.id === 'gmBack') return openFilm(null, -1, { home: true });
+    if (s.g) return s.g !== gm.g && gmOpen(s.g, { tab: gm.tab, who: gm.who });
+    if (s.tab) return s.tab !== gm.tab && gmOpen(gm.g, { tab: s.tab, who: gm.who });
+    if (b.matches('tr')) return gmOpen(gm.g, { who: Number(s.n), play: true });
+    if (s.clip) return openFilm(s.clip, -1, { exact: true, moment: true });
+    if (s.ev != null) return gm.tab === 'watch' ? gmJump(gm.d.events[s.ev]) : gmOpen(gm.g, { event: Number(s.ev), play: true });
+    if (s.play) { closeFilm(); return pbPick(s.play); }
+    if (s.k) { gm.kind = s.k; gmRefilter(); }
+  };
+  if (gm.tab === 'watch' && d?.parts.length) gmBind(opt, keep ? gm.last || 0 : 0);
+}
+function gmBind(opt, at) {
+  const v = gm.v = $('#frV'), stage = $('.frStage');
+  gm.part = -1; fr.view = null;
+  v.onplay = v.onpause = () => { if (gm.v === v) gmPlayLabel(); };
+  v.onended = () => { if (gm.v === v && gm.part < gm.d.parts.length - 1) gmSeek(gm.d.start[gm.part + 1], true); };
+  stage.onclick = gmToggle; $('#frPlay').onclick = gmToggle;
+  $('#gmSeek').oninput = e => { gm.drag = performance.now(); gmSeek(e.target.value / 10, !v.paused); };
+  $('#gmPrev').onclick = () => gmStep(-1); $('#gmNext').onclick = () => gmStep(1);
+  $('#gmSlow').onclick = e => { gm.slow = !gm.slow; e.target.classList.toggle('on', gm.slow); e.target.setAttribute('aria-pressed', gm.slow); };
+  const p = $('#gmPick'); p.value = gm.who ?? '';
+  p.onchange = () => { gm.who = p.value === '' ? null : Number(p.value); gmRefilter(); };
+  gmRows(); gmShow(null);
+  if (opt.event !== undefined) gmJump(gm.d.events[opt.event]);
+  else if (gm.hop && gm.list.length) { const e = gm.list[0]; gmSeek(Math.max(0, e.at - 3.5), !!opt.play); gmShow(e); }
+  else gmSeek(at, false);
+  gm.raf = requestAnimationFrame(gmFrame);
+}
+function gmPlayLabel() { const b = $('#frPlay'); if (b && gm.v) b.textContent = gm.v.paused ? 'Play' : 'Pause'; }
+function gmToggle() { const v = gm.v; if (!v) return; if (v.paused) v.play().catch(() => {}); else v.pause(); }
+const gmSrc = (i, full) => FILM_BASE + 'film/full/' + (frLite && gm.d.light && !full ? 'light/' : '') + gm.d.parts[i].src;
+function gmSeek(t, play) {
+  const d = gm.d, v = gm.v; t = frClamp(t, 0, d.total - .2);
+  let i = d.parts.length - 1; while (i > 0 && d.start[i] > t) i--;
+  const at = t - d.start[i]; gm.last = t; gm.cur = null;
+  if (i === gm.part) {
+    const seek = () => { v.onloadedmetadata = null; if (v !== gm.v) return; v.currentTime = at; if (play) v.play().catch(() => {}); };
+    if (v.readyState) seek(); else v.onloadedmetadata = seek;
+  }
+  else { gm.part = i; delete v.dataset.full; frPut(v, gmSrc(i), at, play, gmSrc(i, true)); }
+}
+function gmJump(e) { gmSeek(Math.max(0, e.at - 3.5), true); gmShow(e); if (matchMedia('(max-width:860px)').matches) $('.frWrap').scrollTo({ top: 0, behavior: frReduced.matches ? 'instant' : 'smooth' }); }
+function gmStep(dir) {
+  const t = gm.cur ? gm.cur.at : gm.last || 0, l = gm.list;
+  const e = dir > 0 ? l.find(x => x.at > t + .05) : l.filter(x => x.at < t - .05).pop(); if (e) gmJump(e);
+}
+function gmRefilter() {
+  gm.hop = gm.who != null || gm.kind !== 'all';
+  gmRows(); gmShow(null);
+  if (gm.hop && gm.list.length) gmJump(gm.list[0]);
+  else if (!gm.list.length) gm.v?.pause();
+}
+function gmRows() {
+  const d = gm.d; gm.list = d.events.filter(gmMatch);
+  $('#gmChips').innerHTML = GM_KIND.map(([k, l]) => `<button data-k="${k}" aria-pressed="${k === gm.kind}" class="${k === gm.kind ? 'on' : ''}">${l}</button>`).join('');
+  let q = 0;
+  $('#gmRows').innerHTML = (gm.list.map(e => (e.q !== q ? `<div class="gmQ">Quarter ${q = e.q}</div>` : '') + `<button class="gmEv" data-ev="${e.i}"><span>${e.rw === 'right' ? '<span aria-label="Done right" class="frCheck">✓</span>' : e.rw === 'wrong' ? '<span aria-label="Clean up" class="frDot"></span>' : ''}</span><span><b>${escapeHtml(gmWho(e))}</b> ${escapeHtml(gmLabel(e))}${e.assist != null ? ', from ' + escapeHtml(frShort(e.assist)) : ''}</span><small>${escapeHtml(e.clock || '')}<br>${e.us}–${e.them}</small></button>`).join('')) || `<p class="gmNote">Nothing logged here${gm.who != null ? ' for ' + escapeHtml(frShort(gm.who)) : ''} in this game.</p>`;
+  let last = 0;
+  $('#gmTicks').innerHTML = d.parts.map((p, i) => p.q !== last ? `<b style="left:${d.start[i] / d.total * 100}%">Q${last = p.q}</b>` : '').join('') + gm.list.map(e => `<i class="${e.rw}" style="left:${e.at / d.total * 100}%"></i>`).join('');
+}
+function gmShow(e) {
+  if (gm.cur === e && e) { $('#gmCard')?.classList.add('on'); return; } gm.cur = e;
+  const card = $('#gmCard'), now = $('#gmNow'); if (!card) return;
+  card.classList.toggle('on', !!e);
+  $('#gmRows .gmEv.on')?.classList.remove('on');
+  if (e) document.querySelector('#gmRows [data-ev="' + e.i + '"]')?.classList.add('on');
+  if (!e) { now.innerHTML = `<div class="ln"><i>Game</i><b>${escapeHtml(gm.g)} · ${escapeHtml(frGames[gm.g])}</b></div><div class="ln"><i>How</i><span>Press Play for the whole game, or pick a player or a moment.</span></div>`; return; }
+  card.innerHTML = `<span>${escapeHtml(gmWho(e))} · ${escapeHtml(gmLabel(e))}</span><small>${e.us}–${e.them}</small>`;
+  now.innerHTML = `<div class="ln"><i>Who</i><b>${escapeHtml(gmWho(e))}${e.assist != null ? ' · pass from ' + escapeHtml(frShort(e.assist)) : ''}</b></div><div class="ln"><i>What</i><span>${escapeHtml(e.what || gmLabel(e))}</span></div><div class="ln"><i>Result</i><span>${gmScore(e)} · Q${e.q} ${escapeHtml(e.clock || '')}</span></div>${e.fix ? `<div class="ln"><i>Next time</i><b>${escapeHtml(e.fix)}</b></div>` : ''}<div><button class="frBtn" data-ev="${e.i}">See it again</button></div>`;
+  const row = $(`#gmRows .gmEv[data-ev="${e.i}"]`), list = $('.gmPage .frList');
+  if (row && list && !matchMedia('(max-width:860px)').matches) list.scrollTo({ top: row.offsetTop - list.clientHeight / 2, behavior: frReduced.matches || frLite ? 'instant' : 'smooth' });
+}
+function gmFrame(now) {
+  gm.raf = requestAnimationFrame(gmFrame);
+  const v = gm.v, d = gm.d; if (!v) return; frHealth(v, now);
+  if (now - gm.ui < 100) return; gm.ui = now;   // the video plays on its own; the page only needs a light touch
+  wtTick(now, v, gm.clip);
+  if (v.readyState < 2 || v.seeking) return;
+  const t = gm.last = d.start[gm.part] + v.currentTime;
+  if (now - (gm.drag || 0) > 400) { const s = $('#gmSeek'), x = String(Math.round(t * 10)); if (s.value !== x) s.value = x; }
+  const f = x => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0'), l = f(t) + ' / ' + f(d.total), tm = $('#frTm'); if (tm.textContent !== l) tm.textContent = l;
+  let e = null;
+  for (const x of gm.list) {
+    if (x.at > t + (gm.hop ? 3.8 : 1.2)) break;
+    if (t <= x.at + 2.6 && (!e || Math.abs(x.at - t) < Math.abs(e.at - t))) e = x;
+  }
+  if (e) gmShow(e); else if (gm.cur && t > gm.cur.at + 2.6) { $('#gmCard').classList.remove('on'); }
+  if (v.paused) return;
+  const rate = gm.slow || gm.hop && e && Math.abs(t - e.at) < .6 ? .5 : 1; if (v.playbackRate !== rate) v.playbackRate = rate;
+  if (gm.hop && !e) { const nx = gm.list.find(x => x.at > t); if (!nx) { v.pause(); } else if (nx.at - 3.8 > t + .3) gmSeek(nx.at - 3.5, true); }
+  if (gm.part < d.parts.length - 1 && v.duration - v.currentTime < 25) frPreload(gm.g + '-full-' + (gm.part + 1), gmSrc(gm.part + 1), v);
+}
+function gmStats(d) {
+  const S = ['pts', 'fg2m', 'fg2a', 'fg3m', 'fg3a', 'ftm', 'fta', 'ast', 'oreb', 'dreb', 'stl', 'blk', 'to', 'pf'], z = b => Object.fromEntries(S.map(k => [k, b?.[k] || 0]));
+  const nums = [...new Set([...frNumbers, ...Object.keys(d.box).map(Number)])], rows = nums.map(n => [n, z(d.box[n])]).filter(([, b]) => S.some(k => b[k])).sort((a, b) => b[1].pts - a[1].pts || a[0] - b[0]);
+  const idle = nums.filter(n => !rows.some(r => r[0] === n)), un = z(d.unconfirmed), has = S.some(k => un[k]), sum = z({}); for (const b of [...rows.map(r => r[1]), un]) for (const k of S) sum[k] += b[k];
+  const tr = (name, b, attr = '') => `<tr ${attr}><td>${name}</td><td><b>${b.pts}</b></td><td>${b.fg2m + b.fg3m}/${b.fg2a + b.fg3a}</td><td>${b.fg3m}/${b.fg3a}</td><td>${b.ftm}/${b.fta}</td><td>${b.oreb + b.dreb}</td><td>${b.ast}</td><td>${b.stl}</td><td>${b.blk}</td><td>${b.to}</td><td>${b.pf}</td></tr>`;
+  return `<div class="gmBox"><h4>Score</h4><table><tr><th></th>${d.quarters.map((_, i) => `<th>Q${i + 1}</th>`).join('')}<th>Final</th></tr>${['SACS', d.g].map((t, j) => `<tr class="sum"><td>${t}</td>${d.quarters.map(q => `<td>${q[j]}</td>`).join('')}<td>${d.final[j]}</td></tr>`).join('')}</table></div>
+    <div class="gmBox"><h4>Every player</h4><table><tr><th>Tap to watch</th><th>PTS</th><th>FG</th><th>3PT</th><th>FT</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TO</th><th>PF</th></tr>${rows.map(([n, b]) => tr(`<b>${n}</b> ${escapeHtml(frShort(n))}`, b, `data-n="${n}" tabindex="0"`)).join('')}${has ? tr('Team only', un) : ''}${tr('Team', sum, 'class="sum"')}</table></div>
+    <p class="gmNote">Final score checked against Hudl. Quarter scores and individual stats come from the film.${idle.length ? ' Nothing logged for ' + idle.map(n => escapeHtml(frShort(n))).join(', ') + '.' : ''}${has ? ' “Team only” includes plays without a verified jersey. Individual totals may be incomplete.' : ''}</p>`;
+}
+function gmScout(d) {
+  const s = d.scout, num = x => x.count === 1 ? 'seen once' : x.count ? x.count + (x.of ? ' of ' + x.of : ' times') : '';
+  const go = list => `<div class="scGo">${(list || []).map(e => e.clip ? `<button class="frBtn" data-clip="${e.clip}">▶ ${escapeHtml(e.label)}</button>` : e.ev != null && d.events[e.ev] ? `<button class="frBtn" data-ev="${e.ev}">▶ ${escapeHtml(e.label)}</button>` : `<small>${escapeHtml(e.label || '')} · no clip yet</small>`).join('') || '<small>no clip yet</small>'}</div>`;
+  const row = (tag, head, side, body) => `<details><summary>${tag}<span>${escapeHtml(head)}</span><small>${escapeHtml(side || '')} ⌄</small></summary>${body}</details>`;
+  const plain = list => (list || []).map(x => row('<span></span>', x.text, num(x), (x.when ? `<p>${escapeHtml(x.when)}</p>` : '') + go(x.evidence))).join('') || '<p class="gmNote">Nothing confirmed yet.</p>';
+  return `<div class="scHero">${escapeHtml(s.headline)}</div>
+    <div class="gmBox"><h4>How we beat them</h4>${(s.game_plan || []).map((x, i) => { const p = x.play && plays.find(p => p.id === x.play); return row(`<span class="scNum">${i + 1}</span>`, x.text, '', `<p>${escapeHtml(x.because)}</p>${p ? `<div class="scGo"><button class="frBtn" data-play="${p.id}">Our play: ${escapeHtml(p.name)}</button></div>` : ''}${go(x.evidence)}`); }).join('')}</div>
+    <div class="gmBox"><h4>Who to guard</h4>${(s.best_players || []).map(p => row(`<span class="scNum">#${p.num}</span>`, p.how, p.pts + ' pts', `<p><b>How to guard:</b> ${escapeHtml(p.guard)}</p>${go(p.evidence)}`)).join('') || '<p class="gmNote">No numbers confirmed yet.</p>'}</div>
+    <div class="gmBox"><h4>What they do a lot</h4>${plain(s.do_a_lot)}</div>
+    <div class="gmBox"><h4>Where they struggled</h4>${plain(s.struggled)}</div>
+    <p class="gmNote">From one game against ${escapeHtml(d.g)}. Numbers we couldn’t read are left out.</p>`;
+}
+
+// ---------------------------------------------------------------------------
+// Quiz me: the film stops right before the decision, you pick, then it shows what happened.
+// ---------------------------------------------------------------------------
+const qz = { on: false, all: null, list: [], i: 0, raf: 0, v: null, res: [], after: null };
+function qzPrepare(rows) {
+  return frExpand((rows || []).map(row => {
+    const match = row.q.match(/^(?:You['’]re |You've crossed half court as )?\{(\d+)\}/i);
+    return { ...row, role: match ? Number(match[1]) : null };
+  }));
+}
+const qzEligible = q => q.role == null || (me?.pick != null && Number(me.pick) === q.role);
+async function qzLoad() { if (!qz.all?.length) qz.all = qzPrepare(await frRead('quiz')).filter(q => q.options?.length === 3 && (q.clip || q.part)); return qz.all; }
+const qzKey = () => 'playiq.quiz.' + (me?.pick ?? me?.tap ?? 'team');
+const qzRead = () => { try { return { best: 0, miss: [], seen: {}, ...JSON.parse(localStorage.getItem(qzKey())) }; } catch { return { best: 0, miss: [], seen: {} }; } };
+const qzSave = s => { try { localStorage.setItem(qzKey(), JSON.stringify(s)); } catch {} };
+const qzShuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const qzMine = q => me?.pick != null && q.for?.includes(me.pick);
+// Missed ones come back first, then your own moments, then the team's, the least seen ones first.
+function qzPickList(all, n = 8) {
+  const s = qzRead(), order = l => qzShuffle(l).sort((a, b) => (s.seen[a.id] || 0) - (s.seen[b.id] || 0));
+  const miss = order(all.filter(q => s.miss.includes(q.id))).slice(0, 4), left = all.filter(q => !miss.includes(q));
+  const mine = order(left.filter(qzMine)), rest = order(left.filter(q => !qzMine(q) && !q.for?.length)), other = order(left.filter(q => !qzMine(q) && q.for?.length));
+  const chosen = [], repeat = [], clips = new Set();
+  for (const q of [...miss, ...mine, ...rest, ...other]) {
+    if (q.clip && clips.has(q.clip)) repeat.push(q);
+    else { chosen.push(q); if (q.clip) clips.add(q.clip); }
+  }
+  return chosen.concat(repeat).slice(0, n);
+}
+function qzStop() { if (!qz.on) return; qz.on = false; cancelAnimationFrame(qz.raf); qz.v?.pause(); wtPrev = 0; wtSave(); qz.v = null; }
+async function qzOpen(opt = {}) {
+  const game0 = fr.game;
+  const el = await frTake(); if (!el) return; const req = frRequest;
+  const all = (await qzLoad()).filter(qzEligible); if (req !== frRequest || !fr.open) return;
+  const pool = game0 === 'Both' || opt.only ? all : all.filter(q => q.game === game0);
+  const list = opt.only ? all.filter(q => opt.only.includes(q.id)) : qzPickList(pool.length ? pool : all);
+  if (!list.length) { toast('The quiz isn’t ready yet'); return openFilm(null, -1, { home: true }); }
+  Object.assign(qz, { on: true, list, i: 0, res: [], after: opt.after || null, v: null });
+  el.innerHTML = `<div class="frWrap qzPage"><div class="frMain"><div class="frTop"><button class="frBtn" id="qzBack">‹ Film</button><div class="qzPips">${list.map(() => '<i></i>').join('')}</div><button class="frX frBtn" id="frX" aria-label="Close film room">×</button></div>
+    <div class="frStage"><video id="frV" playsinline muted preload="auto"></video></div><div class="qzDock" id="qzDock" aria-live="polite"></div></div></div>`;
+  qz.v = $('#frV');
+  el.onclick = e => {
+    if (e.target === el) return closeFilm();
+    const b = e.target.closest('button');
+    if (!b) { if (e.target.closest('.frStage') && qz.step === 'lead') qzAsk(true); return; }
+    if (b.id === 'frX') return closeFilm();
+    if (b.id === 'qzBack') return qz.after ? qz.after() : openFilm(null, -1, { home: true });
+    if (b.dataset.o) return qzAnswer(Number(b.dataset.o));
+    if (b.id === 'qzNext') return qzNext();
+    if (b.id === 'qzAgain') return qzShow();
+    if (b.id === 'qzMiss') return qzOpen({ only: qz.res.filter(r => !r.ok).map(r => r.q.id) });
+    if (b.id === 'qzMore') return qzOpen();
+  };
+  qzLead(); qz.raf = requestAnimationFrame(qzFrame);
+}
+const qzSrc = (q, full) => q.clip ? frSrc(q.clip, full) : FILM_BASE + 'film/full/' + (frLite && q.light && !full ? 'light/' : '') + q.part;
+function qzLead() {
+  const q = qz.q = qz.list[qz.i], v = qz.v; qz.opts = qzShuffle([0, 1, 2]); qz.step = 'lead'; qz.pick = null;
+  $$('.qzPips i').forEach((p, i) => p.className = qz.res[i] ? qz.res[i].ok ? 'ok' : 'no' : i === qz.i ? 'now' : '');
+  const c = CLIPS.find(c => c.id === q.clip);
+  $('#qzDock').innerHTML = `<h3><small>${qzMine(q) ? 'Your moment' : 'Team'} · ${escapeHtml(q.game)}${c ? ` · Q${c.q}` : ''}</small>${escapeHtml(q.q)}</h3><div class="qzOpts wait">${qz.opts.map((o, i) => `<button class="qzOpt" data-o="${o}" disabled><i>${i + 1}</i><span>${escapeHtml(q.options[o])}</span></button>`).join('')}</div><div id="qzMoreBox"></div>`;
+  v.playbackRate = 1; qz.clip = { id: q.clip || 'full-' + q.game.toLowerCase(), g: q.game };
+  const same = v.dataset.id === (q.clip || q.part), at = Math.max(0, q.stop - 4);
+  v.dataset.id = q.clip || q.part; delete v.dataset.full;
+  if (same) { v.currentTime = at; v.play().catch(() => {}); } else frPut(v, qzSrc(q), at, true, qzSrc(q, true));
+  $('.frWrap').scrollTo({ top: 0 });
+}
+function qzAsk(jump) {
+  if (qz.step !== 'lead') return; qz.step = 'ask'; const v = qz.v; v.pause(); v.currentTime = qz.q.stop;
+  $('.qzOpts').classList.remove('wait'); $$('.qzOpt').forEach(b => b.disabled = false);
+}
+function qzAnswer(o) {
+  if (qz.step !== 'ask') return; const q = qz.q, ok = o === q.answer, s = qzRead();
+  qz.pick = o; qz.res[qz.i] = { q, ok }; s.seen[q.id] = (s.seen[q.id] || 0) + 1;
+  s.miss = ok ? s.miss.filter(x => x !== q.id) : [...new Set([...s.miss, q.id])]; qzSave(s);
+  $$('.qzOpt').forEach(b => { const x = Number(b.dataset.o); b.disabled = true; b.classList.add(x === q.answer ? 'ok' : x === o ? 'no' : 'dim'); if (x === q.answer) b.querySelector('i').textContent = '✓'; });
+  $$('.qzPips i')[qz.i].className = ok ? 'ok' : 'no';
+  const last = qz.i >= qz.list.length - 1;
+  $('#qzMoreBox').innerHTML = `<p class="qzWhy"><b>${ok ? 'Yes.' : 'Not this time.'} Here’s what happened</b>${escapeHtml(q.why)}</p><p class="qzWhy"><b>Next time</b>${escapeHtml(q.tip)}</p><div class="qzAct"><button class="frBtn" id="qzAgain">See it again</button><button class="frBtn frPrimary" id="qzNext">${last ? qz.after ? 'Next clip' : 'See my score' : 'Next'}</button></div>`;
+  if (matchMedia('(max-width:860px)').matches) $('.qzAct').scrollIntoView({ block: 'nearest', behavior: frReduced.matches ? 'instant' : 'smooth' });
+  qzShow();
+}
+function qzShow() { const v = qz.v, q = qz.q; if (!v) return; qz.step = 'show'; v.currentTime = Math.max(0, q.stop - (v.currentTime > q.stop + .3 ? 1.2 : 0)); v.playbackRate = .6; v.play().catch(() => {}); }
+function qzNext() {
+  if (qz.i < qz.list.length - 1) { qz.i++; return qzLead(); }
+  if (qz.after) return qz.after();
+  const ok = qz.res.filter(r => r.ok).length, n = qz.list.length, s = qzRead(), miss = qz.res.filter(r => !r.ok), best = Math.round(ok / n * 100); const up = best > s.best; if (up) { s.best = best; qzSave(s); }
+  qz.v.pause(); qz.step = 'end'; $$('.qzPips i').forEach((p, i) => p.className = qz.res[i].ok ? 'ok' : 'no');
+  $('#qzDock').innerHTML = `<div class="qzEnd"><h2>${ok} of ${n}</h2><p class="qzWhy">${up ? 'Your best so far.' : 'Your best is ' + s.best + '%.'}${miss.length ? ' These will come back next time:' : ' Every one right.'}</p>${miss.length ? '<ul>' + miss.map(r => `<li>${escapeHtml(r.q.tip)}</li>`).join('') + '</ul>' : ''}<div class="qzAct">${miss.length ? '<button class="frBtn" id="qzMore">New round</button><button class="frBtn frPrimary" id="qzMiss">Try the ones I missed</button>' : '<button class="frBtn frPrimary" id="qzMore">New round</button>'}</div></div>`;
+}
+function qzFrame(now) {
+  qz.raf = requestAnimationFrame(qzFrame); const v = qz.v, q = qz.q; if (!v) return;
+  frHealth(v, now); if (now - (qz.ui || 0) > 100) { qz.ui = now; wtTick(now, v, qz.clip); }
+  if (v.readyState < 2 || v.seeking || v.paused) return;
+  if (qz.step === 'lead' && v.currentTime >= q.stop) qzAsk();
+  else if (qz.step === 'show' && v.currentTime >= q.play_to + .4) v.pause();
+}
+addEventListener('keydown', e => {
+  if (!gm.on && !qz.on || !fr.open || !$('#whoAre').hidden || e.altKey || e.metaKey || e.ctrlKey || e.target.matches?.('select')) return;
+  const k = e.key, at = e.target.closest?.('button,tr[data-n]'); if ((k === ' ' || k === 'Enter') && at) { if (at.matches('tr')) { e.preventDefault(); at.click(); } e.stopImmediatePropagation(); return; }
+  let hit = true;
+  if (k === 'Escape') closeFilm();
+  else if (gm.on && gm.v) { if (k === ' ') gmToggle(); else if (k === 'ArrowLeft' || k === 'ArrowRight') gmSeek(gm.last + (k === 'ArrowLeft' ? -5 : 5), !gm.v.paused); else if (k === 'n') gmStep(1); else if (k === 'p') gmStep(-1); else hit = false; }
+  else if (qz.on) { if (/^[1-3]$/.test(k)) qzAnswer(qz.opts[k - 1]); else if (k === 'Enter' || k === ' ') { if (qz.step === 'lead') qzAsk(); else $('#qzNext')?.click(); } else hit = false; }
+  else hit = false;
+  if (hit) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
+
+// After a clip to work on: one quick question on that same moment, then the next clip.
+async function frOffer(c, next) {
+  const stage = fr.view?.stage, all = (await qzLoad()).filter(qzEligible); if (!stage || fr.clip !== c || !fr.view) return;
+  const q = all.find(q => q.clip === c.id && q.for?.includes(fr.player)) || all.find(q => q.clip === c.id);
+  const end = !next; stage.querySelector('.frOffer')?.remove();
+  stage.insertAdjacentHTML('beforeend', `<div class="frOffer"><div>${q ? '<b>Quick one on that moment?</b>' : `<b>${end ? 'That’s all your clips' : 'Next clip'}</b>`}<p>${escapeHtml(frReport(c)?.work || '')}</p><nav>${q ? '<button class="frBtn frPrimary" data-a="q">Ask me</button>' : ''}<button class="frBtn" data-a="again">See it again</button><button class="frBtn${q ? '' : ' frPrimary'}" data-a="next">${end ? 'My page' : 'Next clip'}</button></nav></div></div>`);
+  stage.querySelector('.frOffer').onclick = e => {
+    e.stopPropagation(); const a = e.target.closest('button')?.dataset.a; if (!a) return;
+    const n = fr.player, go = () => end ? openFilm(null, -1, { home: true, who: n }) : openFilm(next.id, next.i, { mine: true, who: n });
+    if (a === 'again') { stage.querySelector('.frOffer').remove(); return frReplay(); }
+    if (a === 'q') return qzOpen({ only: [q.id], after: go });
+    go();
+  };
+}
+// What came of the play, from the game log: the last logged moment inside this clip.
+function frResult(c) {
+  const d = gm.data[c.g], p = c.t.split(':').map(Number), s = p[0] * 3600 + p[1] * 60 + p[2]; if (!d) return '';
+  const e = d.events.filter(e => e.h >= s && e.h <= s + 14.5 && /make|miss|turnover|steal/.test(e.type)).pop();
+  return e ? `${gmWho(e, c.g)} ${gmLabel(e)} · ${gmScore(e)}` : '';
+}
+
+// ---------------------------------------------------------------------------
+// Who are you: one tap picks the person, for the whole app. Names come from the
+// film host's players file (players and coaches), never from this page.
+// ---------------------------------------------------------------------------
+const ID_KEY = 'playiq.me';
+const COACHES = frPeople?.coaches?.length ? frPeople.coaches : [{ id: 'p', name: 'Coach P' }];
+let whoThen = null;
+function idRead() {
+  let v = null;
+  try { v = JSON.parse(localStorage.getItem(ID_KEY)); } catch (e) {}
+  if (v?.num != null && (!frNumbers.length || frNumbers.includes(v.num))) return v;
+  if (v?.coach && COACHES.some(c => c.id === v.coach) || v?.look) return v;
+  const old = localStorage.getItem(frPickKey), n = frNumbers.find(x => String(x) === old);   // picked in the film room before this screen existed
+  return n == null ? null : { num: n };
+}
+function idApply(v) {
+  wtStop();
+  try { localStorage.setItem(ID_KEY, JSON.stringify(v)); localStorage.removeItem(frPickKey); localStorage.removeItem('piq_session'); } catch (e) {}
+  const coach = v.coach && COACHES.find(c => c.id === v.coach);
+  if (coach) me = { id: 'coach-' + coach.id, name: coach.name, user: coach.id, role: 'coach', tap: coach.id, toured: true };
+  else me = { id: v.num != null ? 'n' + v.num : 'guest', name: v.num != null ? who(v.num) : 'Guest', num: v.num != null ? String(v.num) : '', user: 'guest', role: 'player', guest: true, pick: v.num ?? null, pos: null, toured: !!localStorage.getItem('piq_guest_toured') };
+  applyUser();
+}
+async function idPick(v) {
+  const account = me && !me.guest && !me.tap;   // a password sign-in is live on this device
+  const then = whoThen;
+  if (game) quitGame();
+  if (mode !== 'watch') stopRun();
+  idApply(v); whoClose();
+  if (then && !v.coach) then(); else if (document.body.classList.contains('fr-open')) closeFilm();
+  if (cloud.on) {
+    cloud.unsub.forEach(f => f()); cloud.unsub = [];
+    if (account && cloud.auth?.currentUser) await F().signOut(cloud.auth).catch(() => {});
+    cloudGuest(); tapStart(); wtFlush();
+  }
+  if (!me.toured && !then && me.guest) setTimeout(() => { if (!document.body.classList.contains('fr-open')) startTour('player'); }, 700);
+}
+// A one-tap coach joins the same shared team. Nothing is sent up until the team's own copy has come down.
+async function tapStart() {
+  const mine = me; if (!cloud.on || !mine?.tap) return;
+  try {
+    if (!cloud.auth.currentUser?.isAnonymous) await F().signInAnonymously(cloud.auth);
+    const d = await F().getDocFromServer(dref('team', 'main'));
+    if (me !== mine) return;
+    applyTeam(d); mine.synced = true; cloudPushPublic();
+    cloud.unsub.push(F().onSnapshot(dref('team', 'main'), x => { if (me === mine) applyTeam(x); }, e => console.warn('team', e.code)));
+  } catch (e) { if (me === mine) { mine.synced = false; console.warn('coach sharing is off', e.code || e); } }
+  if (me === mine && uiMode === 'coach' && coachTab === 'watch') wtOpen();
+}
+function whoOpen(then = null) {
+  whoThen = then; wtStop(); $('#frV')?.pause(); $('#userMenu').style.display = 'none';
+  const el = $('#whoAre'), known = !!(me && (!me.guest || me.pick != null || idRead()));
+  let i = 0;
+  const one = (attr, badge, name, on) => `<button class="waOne${on ? ' on' : ''}" ${attr} style="--i:${i++}"><b>${escapeHtml(badge)}</b><span>${escapeHtml(name)}</span></button>`;
+  el.innerHTML = `<div class="waCard" role="dialog" aria-modal="true" aria-labelledby="waT"><div class="waHead"><h2 id="waT">Who are you?</h2>${known ? '<button class="waLink" data-x>Back</button>' : ''}</div>
+    <div class="waGrid">${frNumbers.map(n => one(`data-num="${n}"`, String(n), who(n).replace(/^#\d+$/, 'Number ' + n), me?.pick === n)).join('')}</div>
+    <div class="waGrid">${COACHES.map(c => one(`data-coach="${escapeHtml(c.id)}"`, c.name.replace(/^Coach\s+/i, '')[0] || 'C', c.name, me?.tap === c.id)).join('')}</div>
+    <div class="waFoot"><button class="waLink" data-look>Just looking</button><button class="waLink" data-pass>Coach password</button></div></div>`;
+  el.hidden = false; el.classList.remove('out'); el.scrollTop = 0;
+  el.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if ('x' in b.dataset) return whoClose();
+    if ('pass' in b.dataset) return showAuth('coach');
+    if ('look' in b.dataset) return idPick({ look: 1 });
+    b.classList.add('on');
+    if (b.dataset.coach && me?.role === 'coach' && (me.tap === b.dataset.coach || !me.tap && !me.dev && b.dataset.coach === 'p')) return whoClose();   // already in
+    idPick(b.dataset.coach ? { coach: b.dataset.coach } : { num: Number(b.dataset.num) });
+  };
+}
+function whoClose() {
+  const el = $('#whoAre'); whoThen = null; if (el.hidden || el.classList.contains('out')) return;
+  el.classList.add('out'); setTimeout(() => { if (el.classList.contains('out')) { el.hidden = true; el.innerHTML = ''; } }, 420);
+}
+
+// ---------------------------------------------------------------------------
+// Film time. Counts only while film is really moving on a visible screen, for the
+// player who is picked. Each sitting is one record that only ever grows, saved on
+// the device every few seconds and sent under the same id, so it is never doubled.
+// ---------------------------------------------------------------------------
+const WT = 'playiq.watch.', WT_IDLE = 15 * 60e3, WT_GAP = 30 * 60e3;
+let wt = null, wtPrev = 0, wtVideo = null, wtMedia = 0, wtLocal = 0, wtSent = 0, wtTimer = 0, wtTouch = Date.now(), wtOff = null, wtSpan = 'week';
+const wtBusy = new Set();
+for (const t of ['pointerdown', 'keydown', 'touchstart', 'wheel', 'mousemove']) addEventListener(t, () => wtTouch = Date.now(), { passive: true, capture: true });
+function wtTick(now, v = fr.view?.v, c = fr.clip) {
+  const n = me?.pick;
+  const on = n != null && c && v && !v.paused && !v.ended && !v.seeking && v.readyState > 2 && document.visibilityState === 'visible' && Date.now() - wtTouch < WT_IDLE;
+  if (!on) { if (wtPrev) { if (wt && v && v === wtVideo && !v.seeking) { const d = clamp((v.currentTime - wtMedia) / (v.playbackRate || 1), 0, Math.min((now - wtPrev) / 1000, 5)); wt.t += d; wt.g[c.g] = (wt.g[c.g] || 0) + d; wt.c[c.id] = (wt.c[c.id] || 0) + d; } wtPrev = 0; wtSave(); wtSoon(); } return; }
+  const at = Date.now();
+  if (!wt || wt.n !== n || at - wt.last > WT_GAP) wt = { id: n + '-' + at.toString(36) + Math.random().toString(36).slice(2, 7), n, start: at, last: at, t: 0, g: {}, c: {}, sent: 0 };
+  // the film's own clock says how much was seen; real time is the ceiling, so a jump ahead never counts
+  const moved = v === wtVideo ? (v.currentTime - wtMedia) / (v.playbackRate || 1) : 0;
+  const d = wtPrev ? clamp(moved, 0, Math.min((now - wtPrev) / 1000, 5)) : 0;
+  wtPrev = now; wtVideo = v; wtMedia = v.currentTime; wt.t += d; wt.last = Math.max(wt.last, at);
+  wt.g[c.g] = (wt.g[c.g] || 0) + d; wt.c[c.id] = (wt.c[c.id] || 0) + d;
+  if (at - wtLocal > 4000) wtSave();
+  if (at - wtSent > 30000) wtFlush();
+}
+function wtSave() {
+  if (!wt || wt.t < 1) return; wtLocal = Date.now();
+  try { localStorage.setItem(WT + wt.id, JSON.stringify(wt)); } catch (e) {}
+}
+function wtSoon() { clearTimeout(wtTimer); wtTimer = setTimeout(wtFlush, 4000); }
+function wtStop() { if (!wt) return; wtPrev = 0; wtSave(); wt = null; wtFlush(); }
+function wtAll() {
+  const out = [];
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(WT)) { try { out.push(JSON.parse(localStorage.getItem(k))); } catch (e) {} } }
+  return out.filter(r => r?.id && r.t > 0);
+}
+async function wtFlush() {
+  wtSent = Date.now(); clearTimeout(wtTimer); wtSave();
+  if (!cloud.on || !navigator.onLine) return;
+  const todo = wtAll().filter(r => r.t - r.sent > .5 && !wtBusy.has(r.id)); if (!todo.length) return;
+  try { if (!cloud.auth.currentUser) await F().signInAnonymously(cloud.auth); } catch (e) { return; }
+  for (const r of todo) {
+    wtBusy.add(r.id);
+    const r1 = x => Math.round(x * 10) / 10, map = o => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, r1(x)]));
+    try {
+      await F().setDoc(dref('watch', r.id), { n: r.n, start: r.start, last: r.last, t: r1(r.t), g: map(r.g), c: map(r.c) });
+      if (wt?.id === r.id) { wt.sent = r.t; wtSave(); }
+      else {   // more may have been watched while this was on its way
+        const cur = wtAll().find(x => x.id === r.id);
+        if (!cur || cur.t <= r.t) localStorage.removeItem(WT + r.id);
+        else { localStorage.setItem(WT + r.id, JSON.stringify({ ...cur, sent: r.t })); wtSoon(); }
+      }
+    } catch (e) { console.warn('film time not sent yet', e.code || e); }
+    wtBusy.delete(r.id);
+  }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { wtPrev = 0; wtFlush(); } });
+addEventListener('pagehide', () => { wtPrev = 0; wtSave(); });
+addEventListener('online', () => { wtFlush(); if (me?.tap && !me.synced) tapStart(); });
+
+const wtFmt = s => s < 60 ? Math.round(s) + 's' : s < 3600 ? Math.floor(s / 60) + 'm ' + String(Math.floor(s % 60)).padStart(2, '0') + 's' : Math.floor(s / 3600) + 'h ' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + 'm';
+function wtWhen(ts) {
+  const d = new Date(ts), day = x => new Date(x).setHours(0, 0, 0, 0), ago = Math.round((day(Date.now()) - day(ts)) / 864e5);
+  return (ago === 0 ? 'Today' : ago === 1 ? 'Yesterday' : d.toLocaleDateString([], { month: 'short', day: 'numeric' })) + ' ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+function wtClose() { wtOff?.(); wtOff = null; }
+function wtOpen() {
+  wtClose(); if (me?.role !== 'coach') return;
+  wtDraw([], cloud.on ? 'load' : 'off');
+  if (!cloud.on || !cloud.auth?.currentUser) return wtDraw([], 'off');
+  wtOff = F().onSnapshot(F().collection(cloud.db, 'watch'), s => { const rows = []; s.forEach(d => rows.push({ ...d.data(), id: d.id })); wtDraw(rows, 'on'); }, () => wtDraw([], 'off'));
+}
+function wtDraw(shared, state) {
+  const box = $('#c-watch'); if (!box || me?.role !== 'coach') return;
+  const open = new Set($$('#c-watch details[open]').map(d => d.dataset.n)), by = new Map();
+  for (const r of [...shared, ...wtAll()]) if (!by.has(r.id) || by.get(r.id).t < r.t) by.set(r.id, r);
+  const since = wtSpan === 'week' ? Date.now() - 7 * 864e5 : 0;
+  const rows = [...by.values()].filter(r => r.last >= since), nums = [...new Set([...frNumbers, ...rows.map(r => r.n)])];
+  const people = nums.map(n => {
+    const mine = rows.filter(r => r.n === n), g = {}, c = {};
+    for (const r of mine) { for (const k in r.g) g[k] = (g[k] || 0) + r.g[k]; for (const k in r.c) c[k] = (c[k] || 0) + r.c[k]; }
+    return { n, g, t: mine.reduce((a, r) => a + r.t, 0), clips: Object.keys(c).filter(k => c[k] >= 3 && !k.startsWith('full-')), full: Object.keys(c).filter(k => k.startsWith('full-')).reduce((a, k) => a + c[k], 0), last: Math.max(0, ...mine.map(r => r.last)), sits: mine.length };
+  }).sort((a, b) => b.t - a.t || a.n - b.n);
+  const top = Math.max(1, ...people.map(p => p.t));
+  box.innerHTML = `<div class="seg" id="wtSeg" style="margin-bottom:10px"><button data-s="week" class="${wtSpan === 'week' ? 'on' : ''}">Last 7 days</button><button data-s="all" class="${wtSpan === 'all' ? 'on' : ''}">All time</button></div>
+    ${state === 'off' ? '<div class="tip">Showing this device only. Film time from players’ phones isn’t connected yet.</div>' : state === 'load' ? '<div class="help">Loading…</div>' : ''}
+    ${people.map(p => `<details class="wtRow" data-n="${p.n}" ${open.has(String(p.n)) ? 'open' : ''}><summary><span class="wtNum">${p.n}</span><span><b>${escapeHtml(teamName(p.n))}</b><small>${p.last ? wtWhen(p.last) : 'No film yet'}</small><span class="wtBar"><i style="--w:${(p.t / top).toFixed(3)}"></i></span></span><strong>${p.t ? wtFmt(p.t) : '–'}</strong></summary>
+      <div class="wtMore">${p.t ? Object.entries(p.g).sort((a, b) => b[1] - a[1]).map(([g, t]) => `<div><span>${escapeHtml(g)}</span><b>${wtFmt(t)}</b></div>`).join('') + `<div><span>Clips watched</span><b>${p.clips.length} of ${CLIPS.length}</b></div>${p.full ? `<div><span>Full game</span><b>${wtFmt(p.full)}</b></div>` : ''}<div><span>Times sat down</span><b>${p.sits}</b></div>${p.clips.length ? '<p>' + p.clips.slice(0, 8).map(id => escapeHtml(CLIPS.find(c => c.id === id)?.title || id)).join(' · ') + (p.clips.length > 8 ? ' · +' + (p.clips.length - 8) + ' more' : '') + '</p>' : ''}` : '<p>Shows up after the first clip.</p>'}</div></details>`).join('')}
+    <p class="help">Only counts film that is playing on screen.</p>`;
+  $$('#wtSeg button').forEach(b => b.onclick = () => { wtSpan = b.dataset.s; wtDraw(shared, state); });
+}
+
+async function initAuth() {   // everyone taps their name once; a device already signed in as a coach goes straight in
+  const sid = localStorage.getItem('piq_session'), id = sid ? null : idRead();
+  if (id) idApply(id); else enterGuest(false);
+  if (sid) localStorage.setItem('piq_session', sid);
+  if (!id && !sid) whoOpen();
   const on = await cloud.ready;
   if (sid === 'dev') return enterDev('');
   if (on) {
     const user = await new Promise(res => { const off = F().onAuthStateChanged(cloud.auth, u => { off(); res(u); }); });
-    const acc = user && await cloudStart(user).catch(e => { console.warn(e); return null; });
-    if (acc) { me = acc; applyUser(); renderTeamCode(); cloudPushPublic(); return; }
-    cloudGuest();
+    const acc = user && !user.isAnonymous && !idRead() && await cloudStart(user).catch(e => { console.warn(e); return null; });
+    if (acc && !idRead()) { whoClose(); me = acc; localStorage.setItem('piq_session', acc.id); applyUser(); renderTeamCode(); cloudPushPublic(); return; }
+    cloudGuest(); tapStart(); wtFlush();
   } else {
     const acc = sid && loadUsers().find(u => u.id === sid);
     if (acc) { me = acc; localStorage.setItem('piq_session', sid); applyUser(); return; }
   }
-  if (!me.toured) setTimeout(() => startTour('player'), 400);
+  if (sid && !idRead()) whoOpen();
 }
 
 // ---------------------------------------------------------------------------
@@ -8034,7 +8931,7 @@ setTimeout(maybeDimHint, 1500);
 setQualMode(qualMode);
 try { renderer.compile(scene, camera); } catch (e) {}
 frame();
-window.__piq = { frLayout,frCamera,frFocused,frData,who,openFilm, closeFilm, get fr() { return fr; }, CLIPS, aiRenameLocal, aiScenLocal, renamePlay, playNamed, spokenFix, aiEdCmd, aiEditLocal, edClause, cutVia, aiDo, shrinkImg, fbLoad, fbOpen, fbSend, get ai() { return ai; }, get edSel() { return edSel; }, set playing(v) { playing = !!v; }, edMenu, edWhen, tmU, get plays() { return plays; }, aiPlayCmd, explainStep, get pace() { return pace; }, get slow() { return slowMo; }, get playing() { return playing; }, playNamed, aiOpenLocal, sayTone, aiSay, voice, speakable, speakChunks, teachParse, teachFind, aiIntent, aiWants, get play() { return play; }, renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
+window.__piq = { gm, gmOpen, gmLoad, qz, qzOpen, frMine, frGoLite, frHealth, get lite() { return frLite; }, get draws() { return renderer.info.render.frame; }, get court() { return { t: playTime, play: play.id, cam: camera.position.toArray(), q: qualLvl, raf: courtRaf }; }, frLayout,frCamera,frFocused,frData,who,openFilm, closeFilm, get fr() { return fr; }, get me() { return me; }, wtAll, CLIPS, aiRenameLocal, aiScenLocal, renamePlay, playNamed, spokenFix, aiEdCmd, aiEditLocal, edClause, cutVia, aiDo, shrinkImg, fbLoad, fbOpen, fbSend, get ai() { return ai; }, get edSel() { return edSel; }, set playing(v) { playing = !!v; }, edMenu, edWhen, tmU, get plays() { return plays; }, aiPlayCmd, explainStep, get pace() { return pace; }, get slow() { return slowMo; }, get playing() { return playing; }, playNamed, aiOpenLocal, sayTone, aiSay, voice, speakable, speakChunks, teachParse, teachFind, aiIntent, aiWants, get play() { return play; }, renderer, scene, get game() { return game; }, startGame, nextTrip, user, get run() { return run; }, camera, controls, get mode() { return mode; }, get playTime() { return playTime; }, set playTime(v) { playTime = v; }, offF, defF, setCam, startRun, setPace, hasModel: !!GLB, finishRunNow: () => { playTime = total + 1; }, get ed() { return ed; }, get edSel() { return edSel; }, set edSel(v) { edSel = v; }, edApplyStroke, edRead, edLoad, edDraw, setEdAct, setEdTool, setUiMode, setCoachTab, get play() { return play; }, setPlay, stepPath, scriptPos, describeStep, eMap: (x, y) => eMap(x, y), freePlay, startFree, aiRun, aiState, aiAsk, openPlaybook, closePlaybook, pbDraw };
 </script>
 </body>
 </html>

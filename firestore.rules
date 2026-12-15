@@ -6,12 +6,17 @@ rules_version = '2';
 //  team/public        the playbook only, readable without an account
 //  team/secret        the team code players need to make their own account - coaches only
 //  attempts/{id}      practice / game results
+//  watch/{id}         film time: one record per sitting, jersey number and seconds only. Coaches read it.
+//  A coach who taps his name has no password, so anyone with the link could do the same. He can save plays,
+//  recaps and numbers and read film time, but cannot touch accounts, passwords or the team code.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function userDoc(uid) { return /databases/$(database)/documents/users/$(uid); }
     function isMember() { return signedIn() && exists(userDoc(request.auth.uid)); }
     function isCoach() { return isMember() && get(userDoc(request.auth.uid)).data.role == 'coach'; }
+    function tapped() { return signedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous'; }
+    function teamKeysOnly() { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['plays', 'gamelog', 'roster', 'feedback', 'updated']); }
     function teamExists() { return exists(/databases/$(database)/documents/team/main); }
     function teamCode() { return get(/databases/$(database)/documents/team/secret).data.code; }
 
@@ -32,13 +37,15 @@ service cloud.firestore {
       allow delete: if isCoach();
     }
     match /team/main {
-      allow read: if isMember();
-      allow create, update: if isCoach();
+      allow read: if isMember() || tapped();
+      allow create: if isCoach();
+      allow update: if isCoach() || (tapped() && teamKeysOnly());
     }
     // a copy of just the playbook that anyone can read - players no longer sign in
     match /team/public {
       allow read: if true;
-      allow create, update: if isCoach();
+      allow create: if isCoach() || (tapped() && request.resource.data.keys().hasOnly(['plays', 'updated']));
+      allow update: if isCoach() || (tapped() && teamKeysOnly());
     }
     match /team/secret {
       allow read, write: if isCoach();
@@ -46,6 +53,19 @@ service cloud.firestore {
     match /attempts/{id} {
       allow read: if isMember();
       allow create: if isMember() && request.resource.data.uid == request.auth.uid;
+      allow delete: if isCoach();
+    }
+    match /watch/{id} {
+      function okWatch() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['n', 'start', 'last', 't', 'g', 'c']) && d.n is int && d.n >= 0 && d.n <= 99
+          && d.t is number && d.t >= 0 && d.t <= 43200 && d.start is number && d.last is number && d.last >= d.start
+          && d.g is map && d.g.size() <= 12 && d.c is map && d.c.size() <= 600;
+      }
+      allow read: if isCoach() || tapped();
+      allow create: if signedIn() && okWatch();
+      allow update: if signedIn() && okWatch() && request.resource.data.n == resource.data.n
+                    && request.resource.data.start == resource.data.start && request.resource.data.t >= resource.data.t;
       allow delete: if isCoach();
     }
   }
