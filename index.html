@@ -1714,6 +1714,39 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     #syncSlow{padding:6px 3px}
   }
 
+  .ovMode,.ovMode>div,.ovOptions,.ovOptions label span{display:flex;align-items:center;justify-content:space-between;gap:7px}
+  .ovMode{margin:8px 0;flex:none}
+  .ovMode>div{border-radius:12px;background:#1b1d22;padding:3px;gap:3px}
+  #filmRoom .ovMode button{border-radius:9px;color:#c2c8d2;min-height:32px;padding:0 15px}
+  #filmRoom .ovMode button[aria-pressed=true]{background:#e0e7f0;color:#11141a}
+  #ovHint{color:#b4c0d2;font-size:12px}
+  #filmRoom .lsScreen{width:min(100%,max(300px,calc((100dvh - 415px)*var(--ratio))))}
+  #filmRoom .lsScreen.ovOn{--ratio:1.777778!important;width:min(100%,max(300px,calc((100dvh - 465px)*var(--ratio))))}
+  .ovOn video{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+  #ovCanvas{position:relative;width:100%;height:100%;display:block;background:#10141c;cursor:pointer}
+  .ovOptions{padding:9px 0;gap:12px;flex:none}
+  .ovOptions label{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;font-size:11px;color:#c8cfdb;font-weight:600}
+  .ovOptions label:nth-child(2){color:#a1dafa}
+  .ovOptions select{width:100%;font:500 12px frGeist,system-ui,sans-serif;text-overflow:ellipsis;color:inherit;background:#1a1d22;padding:7px 5px;border:1px solid #ffffff24;border-radius:8px}
+  #ovOpacity{width:100%;height:30px;accent-color:#9fd3fc;margin:0}
+  #filmRoom.lsFull :is(.ovOptions,.ovMode){width:min(96%,1150px);margin:0}
+  #filmRoom.lsFull .lsScreen{width:min(100%,calc((100dvh - 155px)*var(--ratio)))}
+  #filmRoom.lsFull .lsScreen.ovOn{width:min(100%,calc((100dvh - 232px)*var(--ratio)))}
+  @media(max-width:780px){#filmRoom .lsScreen,#filmRoom .lsScreen.ovOn{width:100%}#ovHint{display:none}.ovMode>div{width:100%}.ovMode>div button{flex:1;white-space:nowrap}.ovOptions{display:grid;grid-template-columns:1fr 1fr;gap:5px}.ovOptions label:last-child{grid-column:1/-1;flex-direction:row;align-items:center;gap:15px}.ovOptions label span{white-space:nowrap}.ovOptions label input{min-width:0}.lsDetail{scroll-margin-top:104px}}
+  @media(max-height:510px) and (orientation:landscape){
+    #filmRoom.lsFull .lsScreen,#filmRoom.lsFull .lsScreen.ovOn{width:min(100%,calc((100dvh - 58px)*var(--ratio)))}
+    #filmRoom.lsFull .lsCompare{position:relative}
+    #filmRoom.lsFull .lsCompare :is(.ovMode,.ovOptions){width:max(90px,calc((100vw - (100dvh - 58px)*16/9)/2 - 14px));max-width:170px;position:absolute;top:6px;left:5px;z-index:2}
+    #filmRoom.lsFull .lsCompare .ovMode>div{flex-direction:column;width:100%}
+    #filmRoom.lsFull .lsCompare #ovHint{display:none}
+    #filmRoom.lsFull .lsCompare .ovOptions{display:flex;flex-direction:column;align-items:stretch;left:auto;right:5px}
+    #filmRoom.lsFull .lsCompare .ovOptions label{flex-direction:column;gap:4px}
+    #filmRoom.lsFull .ovMode button{width:100%;padding:0 2px;font-size:11px;white-space:normal}
+    #filmRoom.lsFull .lsCompare:has(.ovMode) .lsScreen{max-width:calc(100vw - 200px)}
+    #filmRoom.lsFull .ovOptions label span{font-size:10px;gap:1px}
+  }
+
+
 </style>
 <link rel="preconnect" href="https://playiq-film.vercel.app" crossorigin>
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
@@ -4333,13 +4366,13 @@ function frMatches(c,filter) {
 }
 
 // Guided review. A clip can be a good read and a mistake for different players.
-const lessonGroups = [{"key":"late","player":null,"kind":"fix","title":"Late to the shooter","why":"The corner opens while we watch the ball.","cue":"Move as the pass leaves, then slow down with a hand up.","ids":["f07","f09","f15","f01","f02","d13","d05","d06","d07"]},{"key":"trap","player":null,"kind":"fix","title":"Dribbling into two","why":"The second defender closes the gap before the next bounce.","cue":"Look up for the outlet or back out before the gap closes.","ids":["f20","d08","d09","d10"]},{"key":"screen","player":null,"kind":"good","title":"Using the high screen","why":"Waiting for the screen opens a shot or a pass to the roller.","cue":"Turn tight once the screen is set. Read the second defender.","ids":["f12","f16","d01"]},{"key":"run","player":null,"kind":"good","title":"Beating the help","why":"The next runner has space before the defense turns.","cue":"Look ahead early and keep the outside lane wide.","ids":["f08","d03","d04"]},{"key":"hand","player":null,"kind":"good","title":"Hands on the ball","why":"A defender stays in position and disrupts the next touch.","cue":"Stay square, then reach when the ball crosses in front.","ids":["f11","f21"]},{"key":"handle","player":2,"kind":"fix","title":"Crossing in traffic","why":"The defender can reach your next bounce when you switch hands.","cue":"Back out or pass before the defender crowds the ball.","ids":["f19","d10"]},{"key":"space","player":2,"kind":"good","title":"Clearing the lane","why":"Your cut or trail takes you out of the driving lane.","cue":"Keep moving away from the ball to leave a path inside.","ids":["f08","f12"]},{"key":"loose","player":2,"kind":"good","title":"Backing up the tip","why":"You move toward the loose ball while a teammate contests it.","cue":"Step toward the deflection and be ready for the next touch.","ids":["f11","f22"]},{"key":"double","player":10,"kind":"fix","title":"Dribbling into two","why":"You take another bounce while two defenders close in.","cue":"Find the open teammate as the second defender commits.","ids":["d08","d09"]},{"key":"pass","player":10,"kind":"good","title":"Drawing the help","why":"Two defenders turn to you. Your teammate is free.","cue":"Read the second defender and deliver the pass early.","ids":["d01","d02","d04"]},{"key":"recover","player":11,"kind":"fix","title":"Late to the shooter","why":"You are still inside as the pass travels out.","cue":"Take one help step, then recover as the ball leaves.","ids":["f07","f09","d07"]},{"key":"arc","player":11,"kind":"good","title":"Finding space outside","why":"You give the driver a target away from help.","cue":"Stay wide as the defense turns. Get your feet ready.","ids":["f05","d02"]},{"key":"escape","player":23,"kind":"good","title":"Giving the guard an outlet","why":"You show in space when the ball handler draws pressure.","cue":"Face the ball and show both hands before the trap closes.","ids":["d08","d09","d10"]},{"key":"corner","player":33,"kind":"change","title":"Two reads at the corner","why":"Compare the late start with the high hand on arrival.","cue":"Move while the pass is in the air. Arrive under control.","ids":["d13","d14"]}];
+const lessonGroups = [{"key":"late","player":null,"kind":"fix","title":"Late to the shooter","why":"The corner opens while we watch the ball.","cue":"Move as the pass leaves, then slow down with a hand up.","ids":["f07","f09","f15","f01","f02","d13","d05","d06","d07"]},{"key":"trap","player":null,"kind":"fix","title":"Dribbling into two","why":"The second defender closes the gap before the next bounce.","cue":"Look up for the outlet or back out before the gap closes.","ids":["f20","d08","d09","d10"]},{"key":"screen","player":null,"kind":"good","title":"Using the high screen","why":"Waiting for the screen opens a shot or a pass to the roller.","cue":"Turn tight once the screen is set. Read the second defender.","ids":["f12","f16","d01"]},{"key":"run","player":null,"kind":"good","title":"Beating the help","why":"The next runner has space before the defense turns.","cue":"Look ahead early and keep the outside lane wide.","ids":["f08","d03","d04"]},{"key":"hand","player":null,"kind":"good","title":"Hands on the ball","why":"A defender stays in position and disrupts the next touch.","cue":"Stay square, then reach when the ball crosses in front.","ids":["f11","f21"]},{"key":"handle","player":2,"kind":"fix","title":"Crossing in traffic","why":"The defender can reach your next bounce when you switch hands.","cue":"Back out or pass before the defender crowds the ball.","ids":["f19","d10"]},{"key":"space","player":2,"kind":"good","title":"Clearing the lane","why":"Your cut or trail takes you out of the driving lane.","cue":"Keep moving away from the ball to leave a path inside.","ids":["f08","f12"]},{"key":"loose","player":2,"kind":"good","title":"Backing up the tip","why":"You move toward the loose ball while a teammate contests it.","cue":"Step toward the deflection and be ready for the next touch.","ids":["f11","f22"]},{"key":"double","player":10,"kind":"fix","title":"Dribbling into two","why":"You take another bounce while two defenders close in.","cue":"Find the open teammate as the second defender commits.","ids":["d08","d09"]},{"key":"pass","player":10,"kind":"good","title":"Drawing the help","why":"Two defenders turn to you. Your teammate is free.","cue":"Read the second defender and deliver the pass early.","ids":["d01","d02","d04"]},{"key":"recover","player":11,"kind":"fix","title":"Late to the shooter","why":"You are still inside as the pass travels out.","cue":"Take one help step, then recover as the ball leaves.","ids":["f07","f09","d07"]},{"key":"arc","player":11,"kind":"good","title":"Finding space outside","why":"You give the driver a target away from help.","cue":"Stay wide as the defense turns. Get your feet ready.","ids":["f05","d02"]},{"key":"escape","player":23,"kind":"good","title":"Giving the guard an outlet","why":"You show in space when the ball handler draws pressure.","cue":"Face the ball and show both hands before the trap closes.","ids":["d08","d09","d10"]},{"key":"corner","player":33,"kind":"change","title":"Two reads at the corner","why":"Compare the late start with the high hand on arrival.","cue":"Move while the pass is in the air. Arrive under control.","ids":["d13","d14"]},{"key":"roll","player":15,"kind":"good","title":"Rolling behind help","why":"The guard draws a second defender. You have room to roll.","cue":"Watch how fast you turn from the screen toward the rim.","ids":["d01","d18","d19"]},{"key":"secure","player":21,"kind":"good","title":"Securing the ball in traffic","why":"Compare the baseline steal with the rebound on the near block.","cue":"Watch how you get to the ball before the crowd closes around you.","ids":["d20","d21"]},{"key":"top","player":30,"kind":"change","title":"Recovering to the top","why":"Compare two high-hand contests with the longer recovery on the return pass.","cue":"Watch your first step as the pass turns back toward the shooter.","ids":["d22","d23","d24"]}];
 const lessonState = { page:null, run:null, intro:0, speed:1 };
 const lessonNames = { all:'All clips', good:'What went well', fix:'What to fix', three:'Three key plays' };
 const lessonClock = c => c.t.split(':').reduce((a,s)=>60*a+Number(s),0);
 const lessonOrder = (a,b) => (a.g==='Danvers')-(b.g==='Danvers') || a.q-b.q || lessonClock(a)-lessonClock(b);
 const lessonAt = c => c.g+' · Q'+c.q+' · '+c.clock;
-const lessonLabel = g => g.kind==='good'?'Strength':g.kind==='fix'?'To fix':'Before & after';
+const lessonLabel = g => g.kind==='good'?'Strength':g.kind==='fix'?'To fix':g.key==='corner'?'Before & after':'Different reads';
 const lessonGood = (c,n) => frData.get(c.id)?.coaching?.[n]?.good??c.good;
 const lessonName = n => n==null?'Team film':frShort(n)+' · #'+n;
 function lessonRead(c,n) {
@@ -4398,7 +4431,7 @@ async function lessonHub({who:n,game,topic='patterns',key,run,at=0,compare=false
     <div class="lsScreen"><video id="syncFilm" playsinline muted preload="auto" aria-label="${escapeHtml(heading)}, synchronized comparison"></video>
     <div class="lsCells" aria-label="Open one clip">${list.map((c,i)=>`<button data-lesson-row="${i}" title="Open ${lessonAt(c)}" aria-label="Open clip ${i+1}, ${lessonAt(c)}"></button>`).join('')}</div>
     <div class="lsSyncError" hidden>Comparison unavailable. Watch the clips one by one.</div></div>
-    <div class="lsPlayback"><button class="lsSolid" id="syncToggle">▶ ${list.length===2?'Compare both':'Compare all '+list.length}</button><input id="syncSeek" aria-label="Comparison position" type="range" min="0" max="192" step="1" value="0"><select id="syncSlow" aria-label="Comparison speed" title="Playback speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select>${lessonFullButton()}</div>
+    <div class="lsPlayback"><button class="lsSolid" id="syncToggle">▶ ${list.length===2?'Compare both':'Compare all '+list.length}</button><input id="syncSeek" aria-label="Comparison position" type="range" min="0" max="191" step="1" value="0"><select id="syncSlow" aria-label="Comparison speed" title="Playback speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select>${lessonFullButton()}</div>
     <div class="lsSteps"><button id="lsOne">▶ Watch one by one</button><button id="lsNextGroup">${groups.length>1?'Next pattern ›':'All clips ›'}</button></div>
     <small class="lsTip">Tap a tile to open that play. ${list.some(x=>x.g==='Fenwick')?'Black vs Fenwick. ':''}${list.some(x=>x.g==='Danvers')?'White vs Danvers.':''}</small></div>`:
     `<div class="lsWatch"><span class="lsKicker">${list.length} ${list.length===1?'clip':'clips'} · Game order</span><h3>${heading}</h3>
@@ -4450,12 +4483,13 @@ async function lessonHub({who:n,game,topic='patterns',key,run,at=0,compare=false
     let touched=compare;
     const start=()=>v.play().catch(()=>{if(v.isConnected)toggle.textContent='▶ Play comparison';});
     v.onloadedmetadata=()=>{if(!touched)v.currentTime=3.08;};
-    v.ontimeupdate=()=>slider.value=Math.round(v.currentTime*30);
+    v.ontimeupdate=()=>slider.value=Math.min(191,Math.round(v.currentTime*30));
     v.onplay=v.onpause=()=>{toggle.textContent=v.paused?'▶ '+(list.length===2?'Compare both':'Compare all '+list.length):'Ⅱ Pause';};
     v.onerror=()=>{screen.querySelector('.lsSyncError').hidden=false;toggle.disabled=slider.disabled=slow.disabled=true;};
     toggle.onclick=()=>{if(!touched)v.currentTime=0;touched=true;v.paused?start():v.pause();};
     slider.oninput=()=>{touched=true;v.currentTime=slider.value/30;};
     slow.value=String(lessonState.speed);slow.onchange=()=>{lessonState.speed=v.defaultPlaybackRate=v.playbackRate=Number(slow.value);};slow.onchange();
+    compareOverlay(screen,v,g,()=>{const first=!touched;touched=true;return first;});
     v.src=FILM_BASE+'film/compare/'+g.file+'.mp4';v.loop=true;if(compare)start();
   }
   const activeGroup=el.querySelector('[data-group][aria-pressed=true]');if(activeGroup)activeGroup.parentElement.scrollLeft=activeGroup.offsetLeft-activeGroup.parentElement.offsetLeft;
@@ -4595,6 +4629,156 @@ function lessonKey(e){
   else if(k===' '&&$('#syncToggle')&&!e.target.closest?.('button,input'))$('#syncToggle').click();
   else return false;
   e.preventDefault();e.stopImmediatePropagation();return true;
+}
+
+
+// Read the exact source pixels from the synchronized grid, then cut out each moving body.
+// Match the start and apparent size of each player. Court positions are not measured distances.
+const overlapFiles=new Map();
+const compareTags={
+  late:['Both stay low','Help leaves the wing','Three on the drive','Return to the top','Open corner','Late first step','Watch the return','Two on the drive','Cross-court pass'],
+  corner:['Late first step','High hand on arrival'],top:['Kick-out contest','Long recovery','Swing-pass contest'],
+  secure:['Baseline steal','Rebound in traffic'],roll:['Bounce pass','Catch the lob','Give it back and roll'],
+  handle:['Crossover','Switch near half court'],trap:['Gap shuts','Sideline trap','Two at midcourt','Help reaches in'],
+  escape:['Middle outlet','Across the floor','Near the circle'],recover:['Both guards low','One extra step','Skip to the corner'],
+  double:['Sideline pressure','Two at midcourt'],pass:['Roller','Corner shooter','Trailing guard'],
+  screen:['Pull-up','Screen and three','Roll to the rim'],arc:['Relocate','Stay wide'],run:['Find the cut','Run wide','Trail the drive'],
+  hand:['Jump the return','Poke and finish'],loose:['Chase the tip','Step in'],space:['Trail wide','Clear the lane']
+};
+function compareOverlay(box,video,group,markStarted) {
+  const list=group.list, many=list.length>2;
+  const label=i=>compareTags[group.key]?.[group.ids.indexOf(list[i].id)]||lessonRead(list[i],group.player).title;
+  const slots=list.map((c,i)=>`<option value="${i}">${String(i+1).padStart(2,'0')} · ${escapeHtml(label(i))} · ${c.g.slice(0,3)} Q${c.q} ${c.clock}</option>`).join('');
+  box.insertAdjacentHTML('beforebegin',`<div class="ovMode"><div role="group" aria-label="Comparison view">
+    <button data-view="grid" aria-pressed="true">${list.length===2?'Side by side':'All '+list.length+' together'}</button><button data-view="overlay" aria-pressed="false">Overlay</button></div>
+    <small id="ovHint">Watch the rings at the pause.</small></div>`);
+  box.insertAdjacentHTML('afterbegin',`<canvas width="1152" height="648" id="ovCanvas" hidden aria-label="Synchronized player overlay"></canvas>`);
+  box.insertAdjacentHTML('afterend',`<div class="ovOptions" hidden>
+    <label>Solid<select aria-label="Solid play" id="ovMain">${slots}</select></label>
+    <label>Overlay<select aria-label="Overlay play" id="ovOther">${many?'<option value="-1">All other plays</option>':''}${slots}</select></label>
+    <label><span>Opacity <output id="ovPercent">38%</output></span><input type="range" id="ovOpacity" min="0" max="100" step="1" value="38" aria-label="Overlay opacity"></label></div>`);
+  const cv=$('#ovCanvas'),ctx=cv.getContext('2d',{alpha:false}),options=$('.ovOptions'),opacity=$('#ovOpacity'),percent=$('#ovPercent');
+  const grid=box.querySelector('.lsCells'),main=$('#ovMain'),other=$('#ovOther'),tip=$('#ovHint'),mode=$('.ovMode'),action=$('#syncToggle');
+  let on=false,paths=null,raf=0,last=-1,viewRequest=0;
+  main.value='0';other.value='1';
+  const cols=list.length>4?3:2,tw=cols===3?448:640,th=cols===3?252:360;
+  const tile=i=>{
+    const hd=video.videoWidth===1920,W=hd?1920/cols:tw,H=hd?W*9/16:th,pad=hd?0:2;
+    return [i%cols*W+pad,Math.floor(i/cols)*H+pad,W-2*pad,H-2*pad];
+  };
+  const paint=(force=false)=>{
+    if(!on||!paths||!video.isConnected||video.readyState<2||video.seeking)return;
+    const frame=Math.round(video.currentTime*30);
+    if(!force&&frame===last)return;
+    last=frame;
+    const a=+main.value,b=+other.value;
+    const active=b===-1?list.map((c,i)=>i).filter(i=>i!==a):[b];
+    const offset=frame<45?frame-67.5:frame<90?(frame-90)/2:frame<=114?0:frame<159?(frame-114)/2:frame-136.5;
+    const get=(i,t)=>{
+      const track=paths[i];
+      let k=Math.round((t-1)/2)*2+1;
+      return track[k]||track[k+2]||track[k-2]||null;
+    };
+    const anchor=i=>get(i,-9)||get(i,-5)||get(i,1)||get(i,3);
+    const base=anchor(a),focus=get(a,offset)||base;
+    if(!base||!focus)return;
+    // Do not zoom the court by the shape of a jump. Lock the scale at the initial step.
+    const zoom=frClamp(302/base[2],1.08,1.79);
+    const W=1920,H=1080,w=W/zoom,h=H/zoom;
+    const x=frClamp(base[0]-w*.5,0,W-w),y=frClamp(base[1]-base[2]*.5-h*.52,0,H-h);
+    const scale=cv.width/w;
+    ctx.setTransform(scale,0,0,scale,-x*scale,-y*scale);
+    ctx.drawImage(video,...tile(a),0,0,W,H);
+    const inside=(f)=>{const p=f[3];ctx.beginPath();ctx.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)ctx.lineTo(p[i],p[i+1]);ctx.closePath();};
+    const subject=get(a,offset);
+    if(subject){
+      inside(subject);ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2/scale;ctx.lineJoin='round';ctx.stroke();
+    }
+    const mix=Number(opacity.value)/100;
+    let visible=0;
+    for(const i of active){
+      const o=anchor(i),body=get(i,offset);
+      if(!o||!body||!mix)continue;
+      // Real silhouettes from this instant only. Never freeze a missing player on the floor.
+      const ratio=frClamp(base[2]/o[2],.4,2.5);
+      ctx.save();
+      ctx.translate(base[0],base[1]);ctx.scale(ratio,ratio);ctx.translate(-o[0],-o[1]);
+      inside(body);
+      ctx.save();ctx.clip();
+      ctx.globalAlpha=mix*(active.length>2?.78:1);
+      ctx.drawImage(video,...tile(i),0,0,W,H);
+      ctx.globalAlpha=mix*.53;ctx.fillStyle='#80cbff';ctx.fillRect(0,0,W,H);ctx.restore();
+      ctx.lineJoin='round';ctx.lineWidth=(active.length>2?1.6:2.5)/(ratio*scale);
+      ctx.strokeStyle='rgba(134,213,255,'+Math.min(1,mix*2.65)+')';ctx.stroke();
+      ctx.restore();visible++;
+    }
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.fillStyle='#0b1018';ctx.fillRect(0,0,cv.width,56);
+    ctx.font='600 24px system-ui';ctx.textBaseline='middle';ctx.fillStyle='#fff';
+    const caption=i=>String(i+1).padStart(2,'0')+'   '+label(i);
+    ctx.fillText('Solid   '+caption(a),22,29);
+    ctx.fillStyle='#9ad9ff';
+    ctx.fillText(b===-1?'Overlay   '+active.length+' other plays':'Overlay   '+caption(b),565,29);
+    ctx.fillStyle='#0b1018';ctx.fillRect(0,cv.height-57,cv.width,57);
+    ctx.fillStyle='#edf2f9';ctx.font='550 24px system-ui';
+    ctx.fillText(visible?group.cue:offset<0?'Watch the first step. The overlay appears at the read.':mix?'Follow the finish of the solid play.':'Only the solid play is visible.',22,cv.height-28,cv.width-44);
+  };
+  function tick(){
+    raf=0;if(!video.isConnected||!on)return;
+    paint();
+    if(!video.paused)raf=requestAnimationFrame(tick);
+  }
+  function replay(){if(!raf&&on)tick();}
+  function update(){
+    if(main.value===other.value)other.value=main.value==='0'?'1':'0';
+    for(const opt of other.options)opt.disabled=opt.value===main.value;
+    percent.textContent=opacity.value+'%';
+    paint(true);
+  }
+  for(const el of [main,other,opacity])el.oninput=update;
+  video.addEventListener('play',replay);
+  video.addEventListener('seeked',()=>{paint(true);replay();});
+  video.addEventListener('loadeddata',()=>paint(true));
+  function controls(){
+    if(!on)return;
+    action.textContent=video.paused?'▶ Play overlay':'Ⅱ Pause';
+  }
+  for(const e of ['pause','play'])video.addEventListener(e,controls);
+  mode.onclick=async e=>{
+    const pick=e.target.closest('[data-view]')?.dataset.view;if(!pick)return;
+    const enabled=pick==='overlay';
+    if(enabled===on){if(!enabled){viewRequest++;tip.textContent="Watch the rings at the pause.";}return;}const rev=++viewRequest;
+    if(enabled&&!paths){
+      tip.textContent='Preparing overlay…';
+      try{
+        if(!overlapFiles.has(group.file))overlapFiles.set(group.file,fetch(FILM_BASE+'film/compare/'+group.file+'.json').then(r=>{if(!r.ok)throw Error();return r.json();}));
+        paths=await overlapFiles.get(group.file);
+      }catch{overlapFiles.delete(group.file);tip.textContent='Overlay couldn’t load. Tap to retry.';return;}
+      if(!video.isConnected||rev!==viewRequest)return;
+    }
+    const first=markStarted(),time=first?1.05:video.currentTime,play=first||!video.paused;
+    on=enabled;
+    box.classList.toggle('ovOn',on);box.closest('.lsCompare').classList.toggle('ovPlaying',on);
+    for(const b of mode.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===pick);
+    cv.hidden=options.hidden=!on;grid.hidden=on;
+    tip.textContent=on?'Blue shows the other play. Match the first step.':'Watch the rings at the pause.';
+    $('.lsTip').textContent=on?'White outlines the main play. Blue shows the other play. The starting positions are aligned for timing.':'Tap a tile to open that play.';
+    const base=FILM_BASE+'film/compare/',regular=base+group.file+'.mp4';
+    const hd=on&&!frLite&&!navigator.connection?.saveData&& !/(^|-)2g|3g/.test(navigator.connection?.effectiveType||'');
+    const normalError=video.basicError||=video.onerror;
+    const changeSource=(src,allowFallback)=>{
+      video.onerror=allowFallback?()=>{if(rev===viewRequest)changeSource(regular,false);}:normalError;
+      video.onloadedmetadata=()=>{if(rev===viewRequest){video.currentTime=time;video.playbackRate=lessonState.speed;}};
+      if(!video.src.endsWith(src))video.src=src;
+      else if(first)video.currentTime=time;
+      if(play)video.play().catch(()=>{});else video.pause();
+    };
+    if(on){update();controls();}else action.textContent=play?'Ⅱ Pause':'▶ Play together';
+    changeSource(hd?base+'layers/'+group.file+'.mp4':regular,hd);
+    if(on)replay();
+    if(matchMedia('(max-width:780px)').matches&&!lessonRoom.classList.contains('lsFull'))box.closest('.lsDetail').scrollIntoView({block:'start',behavior:frReduced.matches?'instant':'smooth'});
+  };
+  cv.onclick=()=>action.click();update();
 }
 
 
@@ -7099,7 +7283,7 @@ $('#helpBtn').onclick = () => startTour(me?.role === 'coach' ? 'coach' : 'player
 // ---------------------------------------------------------------------------
 // Auto-update: version.txt holds the newest build. A page left open on an older one reloads itself – at once if nobody is in
 // the middle of something, otherwise as soon as they finish (or come back to the tab).
-const BUILD = '2026-12-15h';
+const BUILD = '2026-12-15i';
 { let newer = false;
   const busyNow = () => !!game || mode === 'run' || mode === 'countdown' || ai.busy || ai.live || (ed && uiMode === 'coach' && coachTab === 'draw') || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') || !!document.querySelector('.modal.show,.modal[open]');
   const go = () => { if (!newer || busyNow()) return; try { sessionStorage.setItem('piq_updated', '1'); } catch (e) {} const u = new URL(location.href); u.searchParams.set('v', Date.now().toString(36)); location.replace(u.toString()); };
@@ -9215,7 +9399,7 @@ async function frOffer(c, next) {
   };
 }
 // What came of the play, from the game log: the last logged moment inside this clip.
-const filmResults = {"d01":"danvers-003","d02":"danvers-007","d03":"danvers-044","d04":"danvers-100","d05":"danvers-067","d06":"danvers-101","d07":"danvers-102","f01":"fenwick-198","f02":"fenwick-201","d08":"danvers-060","d10":"danvers-115","f03":"fenwick-211","f04":"fenwick-232","f05":"fenwick-022","f06":"fenwick-027","f07":"fenwick-034","f08":"fenwick-035","f09":"fenwick-044","f10":"fenwick-075","f11":"fenwick-080","f12":"fenwick-082","f13":"fenwick-105","f14":"fenwick-152","f15":"fenwick-183","f16":"fenwick-188","f17":"fenwick-199","f18":"fenwick-205","f19":"fenwick-212","f20":"fenwick-220","f21":"fenwick-223","f22":"fenwick-228","f23":"fenwick-231","f24":"fenwick-235","d14":"danvers-opp-022","d15":"danvers-034","d12":"danvers-037","d13":"danvers-opp-021"};
+const filmResults = {"d01":"danvers-003","d02":"danvers-007","d03":"danvers-044","d04":"danvers-100","d05":"danvers-067","d06":"danvers-101","d07":"danvers-102","f01":"fenwick-198","f02":"fenwick-201","d08":"danvers-060","d10":"danvers-115","f03":"fenwick-211","f04":"fenwick-232","f05":"fenwick-022","f06":"fenwick-027","f07":"fenwick-034","f08":"fenwick-035","f09":"fenwick-044","f10":"fenwick-075","f11":"fenwick-080","f12":"fenwick-082","f13":"fenwick-105","f14":"fenwick-152","f15":"fenwick-183","f16":"fenwick-188","f17":"fenwick-199","f18":"fenwick-205","f19":"fenwick-212","f20":"fenwick-220","f21":"fenwick-223","f22":"fenwick-228","f23":"fenwick-231","f24":"fenwick-235","d14":"danvers-opp-022","d15":"danvers-034","d12":"danvers-037","d13":"danvers-opp-021","d18":"danvers-009","d19":"danvers-015","d20":"danvers-048","d21":"danvers-120","d22":"danvers-opp-011","d23":"danvers-020","d24":"danvers-opp-017","d25":"danvers-026"};
 function frResult(c) {
   const id=filmResults[c.id],d=gm.data[c.g];
   const e=id&&d?.events.find(ev=>ev.id===id);
